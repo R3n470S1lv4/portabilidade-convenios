@@ -1,0 +1,33 @@
+# Segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*credentials*.csv
+*accessKeys*.csv
+.netrc
+.git-credentials
+
+# Claude Code (configuração pessoal)
+.claude/settings.local.json
+
+# Java
+target/
+*.class
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# IDE, SO e logs
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
