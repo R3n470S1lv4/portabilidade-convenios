@@ -7,10 +7,10 @@ Este arquivo orienta a **sessão principal**, que coordena os agentes. Se você 
 |---|---|---|---|
 | 1 | `analista-requisitos` | Requisitos, regras e critérios de aceite | `docs/requisitos/` |
 | 2 | `arquiteto-java` | Arquitetura, contratos, ADRs e tarefas | `docs/arquitetura/` |
-| 3 | `dev-java` | Código com TDD e relatório por tarefa | `docs/implementacao/` |
+| 3 | `dev-java` (backend) e `dev-react` (frontend) | Código com TDD e relatório por tarefa | `docs/implementacao/` |
 
 - Uma demanda nova segue as três etapas, **uma por vez**. Comece em outra etapa se o usuário pedir ou se o documento da anterior já existir.
-- Na etapa 3, chame o `dev-java` **uma vez por tarefa**, na ordem do arquiteto. Nunca rode agentes em paralelo na mesma pasta.
+- Na etapa 3, chame o agente indicado na tarefa, **uma vez por tarefa**, na ordem do arquiteto. Nunca rode agentes em paralelo na mesma pasta.
 
 ## Acompanhamento pelo usuário
 O usuário quer conhecer e decidir cada passo. **Nunca avance de etapa ou de tarefa sem o OK dele.**

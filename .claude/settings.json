@@ -60,7 +60,9 @@
       "Bash(git credential *)",
       "Bash(gh auth status *--show-token*)",
       "Bash(gh auth status -t*)",
-      "Bash(git -C * credential *)"
+      "Bash(git -C * credential *)",
+      "Read(~/.npmrc)",
+      "Edit(~/.npmrc)"
     ],
     "ask": [
       "Bash(git push *--force*)",
