@@ -26,9 +26,7 @@ export function ResultadoDaConsulta<T>({ consulta, carregando, children }: Props
       {/* Sempre na página: leitores de tela só anunciam o que muda em uma região que já existia. */}
       <div role="status">
         {semDados && isFetching && <p>{carregando}</p>}
-        {!semDados && error && (
-          <p className="aviso-discreto">Não foi possível atualizar. Os dados podem ter mudado; tentando de novo.</p>
-        )}
+        {!semDados && error && <p className="aviso-discreto">{descreverFalhaNaAtualizacao(error)}</p>}
       </div>
       {semDados && !isFetching && error && (
         <AvisoDeErro erro={error}>
@@ -38,4 +36,9 @@ export function ResultadoDaConsulta<T>({ consulta, carregando, children }: Props
       {!semDados && children(data)}
     </div>
   );
+}
+
+function descreverFalhaNaAtualizacao(erro: Error): string {
+  const explicacao = valeTentarDeNovo(erro) ? 'Os dados podem ter mudado; tentando de novo.' : erro.message;
+  return `Não foi possível atualizar. ${explicacao}`;
 }

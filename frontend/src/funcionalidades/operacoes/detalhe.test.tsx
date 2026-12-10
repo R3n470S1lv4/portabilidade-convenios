@@ -202,6 +202,20 @@ describe('detalhe da operação', () => {
       expect(relogio.contarChamadas()).toBe(2);
     });
 
+    it('um erro definitivo mantém os dados, é explicado e encerra as tentativas', async () => {
+      const relogio = simularRelogio();
+      simularOperacao(responderOperacao(PENDENTE), naoEncontrar);
+      renderizarAplicacao('/operacoes/OP-1');
+      await screen.findByText('Pendente');
+
+      await relogio.avancar(2000);
+
+      expect(await screen.findByText(AVISO)).toHaveTextContent('Não foi possível atualizar. Texto do backend.');
+      expect(screen.getByText('Pendente')).toBeVisible();
+      await relogio.avancar(10_000);
+      expect(relogio.contarChamadas()).toBe(2);
+    });
+
     it.each([
       ['de rede', falhar],
       ['5xx', () => responderProblema(500, { codigo: 'ERRO_INTERNO', detail: 'Erro inesperado.' })],
