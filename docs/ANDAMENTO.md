@@ -6,7 +6,7 @@ Branch: `feature/portabilidade-convenios`
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
-   - Feitas: T-01 (aguardando OK do usuário)
+   - Feitas: T-01 (aprovada; PR #1)
    - Pendentes: T-02 a T-14
 
 ## Decisões aprovadas
@@ -24,4 +24,4 @@ Branch: `feature/portabilidade-convenios`
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-Usuário dá o OK para a T-02 (arquivo em `docs/arquitetura/tarefas/`).
+Usuário faz o merge da PR #1; depois, iniciar a T-02, já aprovada (`docs/arquitetura/tarefas/T-02-central-contrato.md`).
