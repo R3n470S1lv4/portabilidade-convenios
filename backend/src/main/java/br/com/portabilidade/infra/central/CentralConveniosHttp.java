@@ -38,6 +38,9 @@ class CentralConveniosHttp implements CentralConvenios {
     private static final int SEM_CONTEUDO = 204;
     private static final int RECUSADO = 422;
 
+    // O tamanho da coluna que guarda o identificador.
+    private static final int TAMANHO_MAXIMO_DO_AUTORIZACAO_ID = 255;
+
     private final ClienteCentral cliente;
     private final URI url;
     private final JsonMapper json;
@@ -108,8 +111,12 @@ class CentralConveniosHttp implements CentralConvenios {
     }
 
     private String lerAutorizacaoId(RespostaCentral resposta) {
-        String autorizacaoId = ler(resposta, AutorizacaoRecebida.class).autorizacaoId();
-        return obterCampoObrigatorio("autorizacaoId", autorizacaoId);
+        AutorizacaoRecebida recebida = ler(resposta, AutorizacaoRecebida.class);
+        String autorizacaoId = obterCampoObrigatorio("autorizacaoId", recebida.autorizacaoId());
+        if (autorizacaoId.length() > TAMANHO_MAXIMO_DO_AUTORIZACAO_ID) {
+            throw inesperada("autorizacaoId longo demais");
+        }
+        return autorizacaoId;
     }
 
     private List<Parcela> lerParcelas(RespostaCentral resposta) {
