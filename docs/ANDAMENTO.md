@@ -6,7 +6,7 @@ Branch: `feature/portabilidade-convenios`
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
-   - Em andamento: T-01
+   - Feitas: T-01 (aguardando OK do usuário)
    - Pendentes: T-02 a T-14
 
 ## Decisões aprovadas
@@ -21,4 +21,4 @@ Branch: `feature/portabilidade-convenios`
 - Node.js: necessário a partir da T-10
 
 ## Próximo passo
-`dev-java` conclui a T-01 (`docs/arquitetura/tarefas/T-01-fundacao.md`); depois, OK do usuário para a T-02.
+Usuário dá o OK para a T-02 (arquivo em `docs/arquitetura/tarefas/`).
