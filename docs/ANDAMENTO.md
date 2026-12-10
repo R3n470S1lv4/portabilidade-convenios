@@ -17,6 +17,7 @@ Branch: `feature/t-04-cliente-central` (uma branch e uma PR por tarefa, a partir
 - DB-04: sem login; uso local, dados fictícios e limitação declarada no README
 - Persistência do backend: Spring Data JPA no lugar de JdbcClient, por ser o mais comum no mercado; H2 e Flyway continuam (ADR-03)
 - A Central não recusa parcela inexistente ou liquidada; quem checa é o backend, na T-06
+- Valor da parcela: `ABERTA` exige maior que zero; liquidada com zero é aceita e não esconde as demais; negativo é sempre recusado (RN-09)
 
 ## Em aberto (não bloqueia)
 - Prazo de entrega
