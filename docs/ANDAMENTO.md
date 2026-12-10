@@ -7,7 +7,7 @@ Branch: `feature/t-10-frontend-base` (uma branch e uma PR por tarefa, a partir d
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
    - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8), T-07 (PR #9), T-08 (PR #10), T-09 (PR #11); o backend está completo
-   - T-10: implementada, revisada e com os 7 apontamentos corrigidos; aguarda o OK do usuário e a PR
+   - T-10: implementada, revisada e com os 7 apontamentos corrigidos; PR #12 aberta, aguarda o merge do usuário
    - Pendentes: T-11 a T-14
 
 ## Decisões aprovadas
@@ -43,4 +43,4 @@ Branch: `feature/t-10-frontend-base` (uma branch e uma PR por tarefa, a partir d
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-O usuário dá o OK da T-10. Com ele: abrir a PR; o usuário revisa e faz o merge. Depois, T-11 em branch nova a partir da `main`.
+O usuário revisa e faz o merge da PR #12. Depois, T-11 em branch nova a partir da `main`.
