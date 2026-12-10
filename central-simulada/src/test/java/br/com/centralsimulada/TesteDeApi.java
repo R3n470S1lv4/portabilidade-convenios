@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.ContextConfiguration;
 
-/** Base dos testes que sobem a Central e a chamam por HTTP, com relógio controlado. */
+/** Base dos testes que sobem a Central e a chamam por HTTP, com relógio, espera e sorteio controlados. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ContextConfiguration(initializers = ChaveDeTeste.class)
 @Import(TesteDeApi.Configuracao.class)
@@ -20,6 +20,12 @@ public abstract class TesteDeApi {
 
     @Autowired
     protected RelogioDeTeste relogio;
+
+    @Autowired
+    protected EsperaDeTeste espera;
+
+    @Autowired
+    protected SorteioDeTeste sorteio;
 
     protected ClienteDaCentral central;
 
@@ -34,6 +40,13 @@ public abstract class TesteDeApi {
         central = new ClienteDaCentral(porta, assinador, relogio);
     }
 
+    // O contexto é compartilhado entre as classes de teste.
+    @BeforeEach
+    void reiniciarControles() {
+        espera.reiniciar();
+        sorteio.reiniciar();
+    }
+
     @TestConfiguration
     static class Configuracao {
 
@@ -41,6 +54,18 @@ public abstract class TesteDeApi {
         @Primary
         RelogioDeTeste relogioDeTeste() {
             return new RelogioDeTeste();
+        }
+
+        @Bean
+        @Primary
+        EsperaDeTeste esperaDeTeste() {
+            return new EsperaDeTeste();
+        }
+
+        @Bean
+        @Primary
+        SorteioDeTeste sorteioDeTeste() {
+            return new SorteioDeTeste();
         }
     }
 }

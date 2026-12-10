@@ -3,7 +3,6 @@ package br.com.centralsimulada.operacao;
 import br.com.centralsimulada.assinatura.FiltroAssinatura;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import java.time.Clock;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,18 +23,18 @@ class OperacaoController {
     private static final String SEGUNDOS_ATE_NOVA_CONSULTA = "2";
 
     private final Operacoes operacoes;
-    private final Clock relogio;
+    private final Atendimento atendimento;
 
-    OperacaoController(Operacoes operacoes, Clock relogio) {
+    OperacaoController(Operacoes operacoes, Atendimento atendimento) {
         this.operacoes = operacoes;
-        this.relogio = relogio;
+        this.atendimento = atendimento;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.ACCEPTED)
     Registro registrar(@RequestHeader(FiltroAssinatura.IDEMPOTENCIA) @NotBlank String chave,
             @Valid @RequestBody PedidoPortabilidade pedido) {
-        return new Registro(operacoes.registrar(chave, pedido).protocolo());
+        return new Registro(atendimento.registrar(chave, pedido).protocolo());
     }
 
     @GetMapping("/{protocolo}")
@@ -50,8 +49,14 @@ class OperacaoController {
         return ResponseEntity.status(HttpStatus.CONFLICT).build();
     }
 
+    @ExceptionHandler(OperacaoRecusadaException.class)
+    @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT)
+    Recusa operacaoRecusada(OperacaoRecusadaException recusa) {
+        return new Recusa(recusa.motivo());
+    }
+
     private ResponseEntity<SituacaoResposta> situacaoAtual(Operacao operacao) {
-        return operacao.consultar(relogio.instant())
+        return atendimento.consultar(operacao)
                 .map(SituacaoResposta::de)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent()
@@ -59,5 +64,8 @@ class OperacaoController {
     }
 
     record Registro(String protocolo) {
+    }
+
+    record Recusa(String motivo) {
     }
 }

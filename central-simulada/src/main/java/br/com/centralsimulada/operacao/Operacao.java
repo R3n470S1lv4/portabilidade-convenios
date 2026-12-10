@@ -23,6 +23,10 @@ public class Operacao {
         return protocolo;
     }
 
+    String beneficiarioId() {
+        return pedido.beneficiarioId();
+    }
+
     boolean temConteudo(PedidoPortabilidade outro) {
         return pedido.equals(outro);
     }
