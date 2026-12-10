@@ -9,6 +9,7 @@ import {
 } from '../../testes/operacoes';
 import { renderizarAplicacao } from '../../testes/renderizarAplicacao';
 import { responderProblema } from '../../testes/servidor';
+import { obterTexto } from '../../testes/texto';
 
 const AVISO = /^Não foi possível atualizar/;
 const falhar = () => HttpResponse.error();
@@ -24,7 +25,7 @@ const esperarLinha = async (id: string) => {
 };
 
 const obterCelulas = (linha: HTMLElement) =>
-  within(linha).getAllByRole('cell').map(({ textContent }) => textContent?.replace(/ /g, ' '));
+  within(linha).getAllByRole('cell').map(obterTexto);
 
 describe('painel de operações', () => {
   it('mostra os dados de cada operação, na ordem recebida', async () => {

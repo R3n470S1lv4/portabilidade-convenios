@@ -10,10 +10,10 @@ import {
 } from '../../testes/operacoes';
 import { renderizarAplicacao } from '../../testes/renderizarAplicacao';
 import { responderProblema } from '../../testes/servidor';
+import { obterTexto } from '../../testes/texto';
 
 const falhar = () => HttpResponse.error();
 const AVISO = /^Não foi possível atualizar/;
-const normalizar = (texto: string | null | undefined) => texto?.replace(/ /g, ' ');
 
 async function abrir(operacao: Operacao) {
   simularOperacao(responderOperacao(operacao));
@@ -22,9 +22,9 @@ async function abrir(operacao: Operacao) {
 }
 
 /** Valor que acompanha o termo na lista de dados. */
-const obterDado = (termo: string) => normalizar(screen.getByText(termo, { selector: 'dt' }).nextElementSibling?.textContent);
+const obterDado = (termo: string) => obterTexto(screen.getByText(termo, { selector: 'dt' }).nextElementSibling);
 const obterEventos = () =>
-  within(screen.getByRole('list', { name: 'Trilha' })).getAllByRole('listitem').map(({ textContent }) => textContent ?? '');
+  within(screen.getByRole('list', { name: 'Trilha' })).getAllByRole('listitem').map(obterTexto);
 
 describe('detalhe da operação', () => {
   afterEach(restaurarRelogio);
@@ -39,7 +39,7 @@ describe('detalhe da operação', () => {
     expect(obterDado('Valor total')).toBe('R$ 1.250,30');
     expect(obterDado('Criada em')).toBe('01/03/2026, 12:30');
     const [, ...parcelas] = within(screen.getByRole('table')).getAllByRole('row');
-    expect(parcelas.map((linha) => within(linha).getAllByRole('cell').map(({ textContent }) => normalizar(textContent)))).toEqual([
+    expect(parcelas.map((linha) => within(linha).getAllByRole('cell').map(obterTexto))).toEqual([
       ['P1', 'CONV-1', '31/12/2026', 'R$ 1.250,10'],
       ['P2', 'CONV-2', '31/01/2027', 'R$ 0,20'],
     ]);
