@@ -1,6 +1,7 @@
 package br.com.portabilidade.infra.web;
 
 import java.beans.PropertyEditorSupport;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.InitBinder;
@@ -14,7 +15,7 @@ class EspacosDasPontas {
 
     /** Texto ausente continua nulo, para a validação recusá-lo. */
     static String remover(String texto) {
-        return texto == null ? null : texto.trim();
+        return StringUtils.trim(texto);
     }
 
     @InitBinder

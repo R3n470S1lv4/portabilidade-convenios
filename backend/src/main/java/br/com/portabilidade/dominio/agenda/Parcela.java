@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.regex.Pattern;
+import org.apache.commons.lang3.StringUtils;
 
 /** Parcela da agenda. O status é texto porque pertence à Central, que pode criar outros. */
 public record Parcela(String parcelaId, String convenioId, BigDecimal valor, LocalDate dataDesconto, String status) {
@@ -43,8 +44,7 @@ public record Parcela(String parcelaId, String convenioId, BigDecimal valor, Loc
     }
 
     private static void validarCampoObrigatorio(String nomeDoCampo, String valorDoCampo) {
-        boolean naoFoiPreenchido = valorDoCampo == null || valorDoCampo.isBlank();
-        if (naoFoiPreenchido) {
+        if (StringUtils.isBlank(valorDoCampo)) {
             throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
         }
     }
