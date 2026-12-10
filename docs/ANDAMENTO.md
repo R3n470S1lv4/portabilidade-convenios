@@ -1,13 +1,12 @@
 # Andamento: portabilidade-convenios
 
-Branch: `feature/t-12-painel-detalhe` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
+Branch: `feature/t-13-nova-tentativa` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
 
 ## Etapa atual
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
-   - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8), T-07 (PR #9), T-08 (PR #10), T-09 (PR #11), T-10 (PR #12), T-11 (PR #13); o backend está completo
-   - Em andamento: T-12, concluída e revisada (4 apontamentos opcionais, todos corrigidos), aguardando o merge da PR
+   - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8), T-07 (PR #9), T-08 (PR #10), T-09 (PR #11), T-10 (PR #12), T-11 (PR #13), T-12 (PR #14); o backend está completo
    - Pendentes: T-13 (próxima) e T-14
 
 ## Decisões aprovadas
@@ -44,4 +43,4 @@ Branch: `feature/t-12-painel-detalhe` (uma branch e uma PR por tarefa, a partir 
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-O usuário revisa e faz o merge da PR da T-12. Depois, a partir da `main` atualizada, criar a branch da T-13 e, com o OK do usuário, chamar o agente indicado na tarefa (em `docs/arquitetura/tarefas/`), avisando dos pontos de atenção e do PATH do Node.
+Com o OK do usuário, chamar o `dev-react` para a T-13 (`docs/arquitetura/tarefas/T-13-frontend-nova-tentativa.md`), na branch acima, já criada, avisando dos pontos de atenção e do PATH do Node. Ao fim: `revisor-codigo`, conferir os testes, apresentar e oferecer a PR; o usuário revisa e faz o merge.
