@@ -58,7 +58,7 @@ Ou copie `.env.example` para `.env` e preencha com um texto aleatório de 32 car
 
 ### Com Docker (opcional)
 
-Em vez dos passos acima, sem instalar Java nem Node. **Pré-requisito**: Docker com Compose v2; só a porta 5173 precisa estar livre. Crie a chave (passo 1) e, na raiz:
+Em vez dos passos acima, sem instalar Java nem Node. **Pré-requisito**: Docker 28 ou mais novo, com Compose v2 (nos anteriores, outra máquina da rede local poderia alcançar a porta, e não há login); só a porta 5173 precisa estar livre. Crie a chave (passo 1) e, na raiz:
 
 ```bash
 docker compose up --build    # sobe tudo em http://127.0.0.1:5173
@@ -66,7 +66,7 @@ docker compose down          # para e mantém o banco
 docker compose down -v       # para e apaga o banco
 ```
 
-Todos precisam do `.env`, inclusive para parar. O `down` apaga a memória da Central: espere as operações pendentes terminarem antes de parar (ver [limitações](#trade-offs-e-limitações)). O banco do Docker fica em um volume próprio, separado dos dados da execução com Maven.
+Todos precisam do `.env`, inclusive para parar. Parar, com `Ctrl+C` ou `down`, apaga a memória da Central: espere as operações pendentes terminarem antes (ver [limitações](#trade-offs-e-limitações)). O banco do Docker fica em um volume próprio, separado dos dados da execução com Maven.
 
 ### Testes
 
