@@ -2,12 +2,18 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PENDENTE, responderOperacao, responderPainel, simularOperacao, simularPainel } from './testes/operacoes';
 import { renderizarAplicacao } from './testes/renderizarAplicacao';
 import { servidor } from './testes/servidor';
 
 const obterMenu = () => within(screen.getByRole('navigation', { name: 'Principal' }));
 
 describe('rotas', () => {
+  beforeEach(() => {
+    simularPainel(responderPainel());
+    simularOperacao(responderOperacao(PENDENTE));
+  });
+
   it.each([
     ['/', 'Operações'],
     ['/operacoes', 'Operações'],

@@ -1,0 +1,41 @@
+import type { UseQueryResult } from '@tanstack/react-query';
+import { type ReactNode, useRef } from 'react';
+import { valeTentarDeNovo } from '../../api/erros';
+import { AvisoDeErro } from '../../componentes/AvisoDeErro';
+
+type Props<T> = {
+  readonly consulta: UseQueryResult<T>;
+  readonly carregando: string;
+  readonly children: (dados: T) => ReactNode;
+};
+
+/** Mostra os dados, o carregamento ou o erro. Com dados na tela, a falha vira só um aviso. */
+export function ResultadoDaConsulta<T>({ consulta, carregando, children }: Props<T>) {
+  const { data, error, isFetching, refetch } = consulta;
+  const conteudo = useRef<HTMLDivElement>(null);
+  const semDados = data === undefined;
+
+  function tentarDeNovo() {
+    // O botão usado some com o aviso.
+    conteudo.current?.focus();
+    void refetch();
+  }
+
+  return (
+    <div ref={conteudo} tabIndex={-1}>
+      {/* Sempre na página: leitores de tela só anunciam o que muda em uma região que já existia. */}
+      <div role="status">
+        {semDados && isFetching && <p>{carregando}</p>}
+        {!semDados && error && (
+          <p className="aviso-discreto">Não foi possível atualizar. Os dados podem ter mudado; tentando de novo.</p>
+        )}
+      </div>
+      {semDados && !isFetching && error && (
+        <AvisoDeErro erro={error}>
+          {valeTentarDeNovo(error) && <button type="button" onClick={tentarDeNovo}>Tentar de novo</button>}
+        </AvisoDeErro>
+      )}
+      {!semDados && children(data)}
+    </div>
+  );
+}
