@@ -16,8 +16,11 @@ import java.io.IOException;
 import java.net.http.HttpConnectTimeoutException;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
 class FalhasDaCentralTest extends TesteDaCentral {
 
@@ -29,7 +32,7 @@ class FalhasDaCentralTest extends TesteDaCentral {
         central.close();
 
         assertThat(cliente.consultar("PROT-1"))
-                .isEqualTo(consultaComFalha(INDISPONIBILIDADE, "erro de rede (ConnectException)"));
+                .isEqualTo(consultaComFalha(INDISPONIBILIDADE, "erro de rede"));
     }
 
     @Test
@@ -37,7 +40,18 @@ class FalhasDaCentralTest extends TesteDaCentral {
         CentralConvenios cliente = clienteCujaConexaoFalhaCom(new IOException("conexão perdida"));
 
         assertThat(cliente.consultar("PROT-1"))
-                .isEqualTo(consultaComFalha(INDISPONIBILIDADE, "erro de rede (IOException)"));
+                .isEqualTo(consultaComFalha(INDISPONIBILIDADE, "erro de rede"));
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void origemDoErroDeRedeVaiParaOLogSemAMensagem(CapturedOutput saida) {
+        CentralConvenios cliente = clienteCujaConexaoFalhaCom(new IOException("conexão perdida"));
+
+        cliente.consultar("PROT-1");
+
+        assertThat(saida).contains("Erro de rede ao chamar a Central: IOException");
+        assertThat(saida).doesNotContain("conexão perdida", "PROT-1");
     }
 
     @ParameterizedTest
