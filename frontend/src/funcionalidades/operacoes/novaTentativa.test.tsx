@@ -114,6 +114,7 @@ describe('aviso de falha e nova tentativa', () => {
       expect(screen.getByText(ANALISE)).toBeVisible();
       expect(obterBotao()).toBeEnabled();
       expect(screen.queryByText(/falha|Não conseguimos/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Última tentativa/)).not.toBeInTheDocument();
     });
 
     it('na nova tentativa, só o botão desabilitado', async () => {
