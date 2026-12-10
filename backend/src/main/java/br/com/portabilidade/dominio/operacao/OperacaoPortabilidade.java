@@ -134,6 +134,10 @@ public final class OperacaoPortabilidade {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
+    public boolean foiRejeitada() {
+        return situacao.status() == StatusOperacao.REJEITADA;
+    }
+
     public boolean temOMesmoConteudo(String impressaoConteudo) {
         return solicitacao.impressaoConteudo().equals(impressaoConteudo);
     }

@@ -55,7 +55,10 @@ public final class Acompanhamento {
                 primeiraConsultaEm, agora);
     }
 
-    /** A Central respondeu, sem decisão. A espera pedida por ela, até um máximo, substitui a da política; zero se não pediu. */
+    /**
+     * A Central respondeu, sem decisão. A espera pedida por ela, até um máximo, substitui a da política; zero se não
+     * pediu.
+     */
     Acompanhamento aposConsultaPendente(Duration esperaPedida, PoliticaAcompanhamento politica, Instant agora) {
         if (estaParado()) {
             return comUltimaTentativaEm(agora);

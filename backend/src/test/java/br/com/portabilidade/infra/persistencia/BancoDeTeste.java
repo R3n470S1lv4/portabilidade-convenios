@@ -32,6 +32,11 @@ public final class BancoDeTeste {
                 beneficiarioId, parcelaId, UUID.randomUUID());
     }
 
+    /** Como se outro processo tivesse gravado a operação. */
+    public void incrementarVersao(UUID operacaoId) {
+        jdbc.update("update operacao set versao = versao + 1 where id = ?", operacaoId);
+    }
+
     public int contarAutorizacoes() {
         return contarLinhas("autorizacao");
     }
