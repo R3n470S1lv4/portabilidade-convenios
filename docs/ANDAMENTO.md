@@ -7,7 +7,7 @@ Branch: `feature/t-14-readme-entrega` (uma branch e uma PR por tarefa, a partir 
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
    - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8), T-07 (PR #9), T-08 (PR #10), T-09 (PR #11), T-10 (PR #12), T-11 (PR #13), T-12 (PR #14), T-13 (PR #15); backend e frontend estão completos
-   - Pendente: T-14 (próxima e última)
+   - Em andamento: T-14 (última): entregue, revisada e corrigida na branch acima; aguarda o OK do usuário e a PR
 
 ## Decisões aprovadas
 - DB-01: sem resposta da Central, a operação continua PENDENTE, com aviso claro ao usuário final e botão "tentar de novo"
@@ -28,18 +28,20 @@ Branch: `feature/t-14-readme-entrega` (uma branch e uma PR por tarefa, a partir 
 - Erros 4xx sem código próprio (404, 405, 415): `REQUISICAO_INVALIDA`
 - Valor da parcela: `ABERTA` exige maior que zero; liquidada com zero é aceita e não esconde as demais; negativo é sempre recusado (RN-09)
 - Espera pedida pela Central (`Retry-After`): no máximo 1 minuto
+- Banco H2 com `WRITE_DELAY=0`: a morte do processo não perde operação confirmada; queda de energia segue como limitação declarada
 - Erro inesperado nosso em uma operação: repete a cada 30 s, sem limite, por ora
 
 ## Em aberto (não bloqueia)
 - Prazo de entrega
+- `docs/uso-de-ia.md`: o usuário completa prompts da sessão principal, tempo gasto e entregas recusadas
+- PDF do desafio em `docs/`, fora do Git: o usuário decide se entra
 - Node.js 24.24.0 está instalado via nvm, fora do PATH: `export PATH="$HOME/.nvm/versions/node/v24.24.0/bin:$PATH"`
 
-## Pontos de atenção para as próximas tarefas
-- Painel, detalhe (T-12) e aviso com nova tentativa (T-13) só foram testados com respostas simuladas: falta testar com o backend e a Central reais
+## Pontos de atenção
 - O `fetch` não tem tempo limite: se o backend aceitar a conexão e não responder, a tela espera (na T-13, "Tentando..." fica até recarregar)
 
 ## Evoluções futuras (não implementar agora)
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-Com o OK do usuário, chamar o `dev-java` para a T-14 (`docs/arquitetura/tarefas/T-14-readme-entrega.md`), na branch acima, já criada, avisando dos pontos de atenção e do PATH do Node. Ao fim: `revisor-codigo`, conferir os testes, apresentar e oferecer a PR; o usuário revisa e faz o merge.
+Com o OK do usuário: push e PR da T-14; o usuário revisa e faz o merge. Depois, tornar o repositório público (com o OK dele) e enviar o link.
