@@ -33,16 +33,16 @@ class ConsultaDeOperacoesApiTest extends TesteDeAcompanhamento {
 
     @Test
     void painelListaDaMaisRecenteParaAMaisAntiga() {
-        String antiga = obterId(criarOperacao(CHAVE, pedidoDe("P01", "P02")));
+        String antiga = obterId(criarOperacao(CHAVE, pedidoDe("P01", "P03")));
         avancarSegundos(60);
-        String recente = obterId(criarOperacao(OUTRA_CHAVE, pedidoDe("P03")));
+        String recente = obterId(criarOperacao(OUTRA_CHAVE, pedidoDe("P02")));
 
         assertThat(listarOperacoes()).hasStatus(200).bodyJson().isStrictlyEqualTo("""
                 {"operacoes": [
-                  {"id": "%s", "beneficiarioId": "BENEF-001", "quantidadeParcelas": 1, "valorTotal": 300.30,
+                  {"id": "%s", "beneficiarioId": "BENEF-001", "quantidadeParcelas": 1, "valorTotal": 200.20,
                    "status": "PENDENTE", "situacaoAcompanhamento": "AUTOMATICO",
                    "criadaEm": "2030-01-10T02:31:00Z"},
-                  {"id": "%s", "beneficiarioId": "BENEF-001", "quantidadeParcelas": 2, "valorTotal": 300.30,
+                  {"id": "%s", "beneficiarioId": "BENEF-001", "quantidadeParcelas": 2, "valorTotal": 400.40,
                    "status": "PENDENTE", "situacaoAcompanhamento": "AUTOMATICO",
                    "criadaEm": "2030-01-10T02:30:00Z"}]}
                 """.formatted(recente, antiga));
