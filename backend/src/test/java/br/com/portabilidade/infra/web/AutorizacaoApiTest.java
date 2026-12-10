@@ -25,7 +25,6 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
-@ExtendWith(OutputCaptureExtension.class)
 class AutorizacaoApiTest extends TesteDaApi {
 
     private static final String AUTORIZACAO = """
@@ -57,6 +56,7 @@ class AutorizacaoApiTest extends TesteDaApi {
 
     // A Central só responde quando as duas chamadas chegaram: ambas passaram pela consulta local sem achar nada.
     @Test
+    @ExtendWith(OutputCaptureExtension.class)
     void autorizacoesSimultaneasGravamUmaSo(CapturedOutput saida) {
         CyclicBarrier asDuasChegaram = new CyclicBarrier(2);
         when(central.autorizar("BENEF-001", "CONV-A")).thenAnswer(chamada -> {
@@ -71,7 +71,8 @@ class AutorizacaoApiTest extends TesteDaApi {
         assertThat(respostas).allSatisfy(resposta ->
                 assertThat(resposta).bodyJson().isStrictlyEqualTo(AUTORIZACAO));
         assertThat(banco.contarAutorizacoes()).isEqualTo(1);
-        assertThat(saida).doesNotContain("Unique index");
+        // Ao recusar a segunda gravação, o banco repete os valores na mensagem de erro.
+        assertThat(saida).doesNotContain("BENEF-001", "CONV-A", "AUT-1");
     }
 
     @Test
