@@ -33,4 +33,22 @@ class AgendaApiTest extends TesteDeApi {
         assertThat(resposta.codigo()).isEqualTo(200);
         assertThat(resposta.corpo()).isEqualTo("[]");
     }
+
+    @Test
+    void beneficiarioSemParcelasTemAgendaVazia() {
+        Resposta resposta = central.get("/beneficiarios/BENEF-SEM-PARCELAS/agenda");
+
+        assertThat(resposta.codigo()).isEqualTo(200);
+        assertThat(resposta.corpo()).isEqualTo("[]");
+    }
+
+    @Test
+    void agendaForaRespondeSempre503() {
+        for (int consulta = 1; consulta <= 3; consulta++) {
+            Resposta resposta = central.get("/beneficiarios/BENEF-AGENDA-FORA/agenda");
+
+            assertThat(resposta.codigo()).isEqualTo(503);
+            assertThat(resposta.corpo()).isEmpty();
+        }
+    }
 }

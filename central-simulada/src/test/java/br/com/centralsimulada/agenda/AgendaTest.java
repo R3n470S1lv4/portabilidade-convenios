@@ -34,6 +34,24 @@ class AgendaTest {
         assertThat(parcelas).allMatch(p -> p.valor().scale() == 2 && p.valor().signum() > 0);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"BENEF-CONFIRMA", "BENEF-REJEITA", "BENEF-REJEITA-JA", "BENEF-TIMEOUT", "BENEF-INSTAVEL",
+        "BENEF-INDISPONIVEL", "BENEF-LENTO"})
+    void cenarioPrevisivelTemSeisParcelasAbertasEFuturasNoConvenioA(String beneficiario) {
+        LocalDate hoje = LocalDate.parse("2026-12-31");
+
+        List<Parcela> parcelas = agendaEm(hoje).doBeneficiario(beneficiario);
+
+        assertThat(parcelas).extracting(Parcela::parcelaId).containsExactly(
+                beneficiario + "-P01", beneficiario + "-P02", beneficiario + "-P03",
+                beneficiario + "-P04", beneficiario + "-P05", beneficiario + "-P06");
+        assertThat(parcelas).extracting(Parcela::convenioId).containsOnly("CONV-A");
+        assertThat(parcelas).extracting(Parcela::status).containsOnly(StatusParcela.ABERTA);
+        assertThat(parcelas).extracting(Parcela::dataDesconto)
+                .allMatch(data -> data.isAfter(hoje))
+                .doesNotHaveDuplicates();
+    }
+
     private static Agenda agendaEm(LocalDate hoje) {
         return new Agenda(Clock.fixed(hoje.atTime(12, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
     }

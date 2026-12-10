@@ -61,6 +61,13 @@ class AutorizacaoApiTest extends TesteDeApi {
         assertThat(autorizar("BENEF-SEM-ASSINATURA", "CONV-A").codigo()).isEqualTo(201);
     }
 
+    @Test
+    void convenioForaRespondeSempre503() {
+        for (int chamada = 1; chamada <= 3; chamada++) {
+            assertThat(autorizar("BENEF-CONFIRMA", "CONV-FORA").codigo()).isEqualTo(503);
+        }
+    }
+
     private Resposta autorizar(String beneficiario, String convenio) {
         return central.post("/autorizacoes", corpo(beneficiario, convenio));
     }
