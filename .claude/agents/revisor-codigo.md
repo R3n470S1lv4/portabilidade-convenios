@@ -54,6 +54,7 @@ Ao revisar qualquer trecho de código, avalie-o sob as seguintes lentes:
 
 5. **Tratamento de Erros e Resiliência:**
    - Casos de borda, entradas inválidas e falhas externas são tratados de forma explícita e segura?
+   - O código do diff lança ou captura exceção genérica (`RuntimeException`, `IllegalArgumentException`, `IllegalStateException`) em regra de negócio, invariante ou integração? Aponte cada ocorrência nova ou alterada, como 🟡, e sugira a exceção dedicada. Veja "Exceções dedicadas" em `.claude/agents/dev-java.md`.
    - O código falha rápido e com mensagens diagnósticas úteis, sem engolir exceções silenciosamente?
 
 # Tom e Metodologia de Feedback

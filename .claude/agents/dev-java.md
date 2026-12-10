@@ -50,7 +50,7 @@ Sua responsabilidade é **implementar tarefas técnicas com alta qualidade de c�
      // Prefira: a chamada conta o que faz, validarCampoObrigatorio("banco", banco)
      private static void validarCampoObrigatorio(String nomeDoCampo, String valor) {
          if (StringUtils.isBlank(valor)) {
-             throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
+             throw new ContaRecebimentoInvalidaException(nomeDoCampo + " é obrigatório");
          }
      }
      ```
@@ -171,6 +171,10 @@ Sua responsabilidade é **implementar tarefas técnicas com alta qualidade de c�
   - Vale em todas as camadas, inclusive no domínio. Use sempre o `StringUtils` do Commons, nunca o homônimo do Spring.
   - O Commons Lang já está aprovado: declare `commons-lang3` no `pom.xml` do módulo que o usar, sem versão (o Spring Boot a define). Outra biblioteca é dependência nova e precisa ser escalada.
   - Confira se o utilitário tem **o mesmo comportamento** do código que substitui. Não altere código fora do escopo da tarefa só para aplicar esta regra.
+- **Exceções dedicadas ao negócio, nunca genéricas**: regra de negócio, invariante do domínio ou falha de integração violada lança uma exceção própria, com nome que diz o que aconteceu (ex.: `ParcelaInvalidaException`, `SemAutorizacaoException`). Não lance `RuntimeException`, `IllegalArgumentException`, `IllegalStateException` nem `NullPointerException` nesses casos.
+  - **Uma por conceito, não uma por campo**: `ParcelaInvalidaException` com mensagem clara, e não uma classe para cada campo. Crie outra só quando quem captura precisar tratá-la de forma diferente.
+  - **Capture a exceção específica**: `catch (IllegalArgumentException e)` ou `catch (RuntimeException e)` pode esconder um defeito do nosso código como se fosse erro de negócio.
+  - No domínio, a exceção não depende de Spring nem de HTTP; a tradução para status fica na borda. Não leve dado sensível (ex.: conta) na mensagem.
 - **`static` em método privado que não usa o objeto**: se o método `private` só usa os parâmetros (nenhum campo nem método de instância), declare-o `static`. Assim, quem lê sabe que ele não depende do estado do objeto, e o compilador garante isso.
   - Evite `static` em método **público** com regra de negócio ou com acesso a banco, rede ou relógio: ele esconde a dependência e dificulta o teste. Fábricas nomeadas do domínio e utilitários puros continuam `static`.
   - Não altere código fora do escopo da tarefa só para aplicar esta regra.
