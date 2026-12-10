@@ -1,13 +1,12 @@
 # Andamento: portabilidade-convenios
 
-Branch: `feature/t-07-estados` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
+Branch: `feature/t-08-processador` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
 
 ## Etapa atual
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
-   - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8)
-   - Em revisão pelo usuário, na PR: T-07
+   - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8), T-07 (PR #9)
    - Pendentes: T-08 (próxima) a T-14
 
 ## Decisões aprovadas
@@ -43,4 +42,4 @@ Branch: `feature/t-07-estados` (uma branch e uma PR por tarefa, a partir da `mai
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-O usuário revisa a PR da T-07 e faz o merge. Depois, quando ele pedir: criar a branch da T-08 a partir da `main` atualizada e chamar o `dev-java` (`docs/arquitetura/tarefas/T-08-processador.md`). Ao fim: `revisor-codigo`, conferir os testes, apresentar e oferecer a PR.
+Quando o usuário pedir: chamar o `dev-java` para a T-08 (`docs/arquitetura/tarefas/T-08-processador.md`), na branch acima, já criada, avisando dos pontos de atenção da T-08. Ao fim: `revisor-codigo`, conferir os testes, apresentar e oferecer a PR; o usuário revisa e faz o merge.
