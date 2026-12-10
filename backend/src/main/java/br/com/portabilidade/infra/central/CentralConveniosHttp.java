@@ -21,7 +21,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import org.springframework.util.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
@@ -197,7 +197,7 @@ class CentralConveniosHttp implements CentralConvenios {
     }
 
     private static String obterCampoObrigatorio(String nomeDoCampo, String valor) {
-        if (!StringUtils.hasText(valor)) {
+        if (StringUtils.isBlank(valor)) {
             throw inesperada(nomeDoCampo + " ausente");
         }
         return valor;
