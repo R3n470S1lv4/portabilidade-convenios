@@ -75,12 +75,24 @@ class ErrosDaApiTest extends TesteDaApi {
     }
 
     @Test
-    void erroDoBancoNaoRevelaOValorNaRespostaNemNoLog(CapturedOutput saida) {
+    void erroInesperadoRegistraNoLogAClasseExternaEADaCausa(CapturedOutput saida) {
+        IllegalArgumentException causa = new IllegalArgumentException(DETALHE_TECNICO);
+        when(central.autorizar(any(), any())).thenThrow(new IllegalStateException(DETALHE_TECNICO, causa));
+
+        assertProblema(registrarAutorizacao("BENEF-001", "CONV-A"), 500, "ERRO_INTERNO");
+        assertThat(saida).contains("IllegalStateException", "IllegalArgumentException")
+                .doesNotContain("SQLState", DETALHE_TECNICO);
+    }
+
+    @Test
+    void erroDoBancoRegistraNoLogSoAClasseEOsCodigos(CapturedOutput saida) {
         String idLongoDemais = DETALHE_TECNICO.repeat(20);
         when(central.autorizar(any(), any())).thenReturn(idLongoDemais);
 
         assertProblema(registrarAutorizacao("BENEF-001", "CONV-A"), 500, "ERRO_INTERNO");
-        assertThat(saida).doesNotContain(DETALHE_TECNICO);
+        assertThat(saida)
+                .contains("DataIntegrityViolationException", "SQLState 22001", "código 22001")
+                .doesNotContain(DETALHE_TECNICO);
     }
 
     @Test

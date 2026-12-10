@@ -2,9 +2,11 @@ package br.com.portabilidade.infra.web;
 
 import br.com.portabilidade.aplicacao.SemAutorizacaoException;
 import br.com.portabilidade.aplicacao.porta.FalhaCentralException;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSourceResolvable;
@@ -115,6 +117,22 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
         Throwable causa = NestedExceptionUtils.getMostSpecificCause(erro);
         Throwable semMensagem = new Throwable(causa.getClass().getName());
         semMensagem.setStackTrace(causa.getStackTrace());
-        LOG.error("Erro inesperado", semMensagem);
+        LOG.error("Erro inesperado: {}{}", erro.getClass().getName(), descreverErroSql(erro), semMensagem);
+    }
+
+    /** Devolve só os códigos do banco, ou vazio se a falha não veio dele. */
+    private static String descreverErroSql(Throwable erro) {
+        return buscarErroSql(erro)
+                .map(sql -> " (SQLState " + sql.getSQLState() + ", código " + sql.getErrorCode() + ")")
+                .orElse("");
+    }
+
+    private static Optional<SQLException> buscarErroSql(Throwable erro) {
+        for (Throwable atual = erro; atual != null; atual = atual.getCause()) {
+            if (atual instanceof SQLException erroSql) {
+                return Optional.of(erroSql);
+            }
+        }
+        return Optional.empty();
     }
 }
