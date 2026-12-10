@@ -90,6 +90,20 @@ class EstadosDaOperacaoTest {
         }
 
         @Test
+        void reativaOAcompanhamentoParadoPorFalha() {
+            OperacaoPortabilidade operacao = semProtocolo();
+            registrarFalha(operacao, RECUSA_TECNICA, AGORA);
+
+            operacao.registrarProtocolo(PROTOCOLO, POLITICA, MAIS_TARDE);
+
+            assertThat(operacao.acompanhamento().situacao()).isEqualTo(AUTOMATICO);
+            assertThat(operacao.acompanhamento().falhasConsecutivas()).isZero();
+            validarProximaExecucao(operacao, MAIS_TARDE.plusSeconds(2));
+            assertThat(tiposDosEventos(operacao))
+                    .containsExactly(TipoEvento.FALHA_INTEGRACAO, TipoEvento.PROTOCOLO_RECEBIDO);
+        }
+
+        @Test
         void oSegundoProtocoloEhIgnorado() {
             OperacaoPortabilidade operacao = comProtocolo();
             Acompanhamento antes = operacao.acompanhamento();
@@ -279,10 +293,12 @@ class EstadosDaOperacaoTest {
         @EnumSource(value = SituacaoAcompanhamento.class, names = {"FALHA_INTEGRACAO", "EM_ANALISE_PROLONGADA"})
         void falhaTardiaNaoReativaOAcompanhamentoParado(SituacaoAcompanhamento parada) {
             OperacaoPortabilidade operacao = parada(parada);
+            int falhasAntes = operacao.acompanhamento().falhasConsecutivas();
 
             registrarFalha(operacao, INDISPONIBILIDADE, MAIS_TARDE);
 
             validarRespostaSemProximaExecucao(operacao, parada);
+            assertThat(operacao.acompanhamento().falhasConsecutivas()).isEqualTo(falhasAntes);
             assertThat(tiposDosEventos(operacao)).containsExactly(TipoEvento.FALHA_INTEGRACAO);
         }
 
