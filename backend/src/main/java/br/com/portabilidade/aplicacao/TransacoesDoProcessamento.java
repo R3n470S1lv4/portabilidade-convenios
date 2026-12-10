@@ -9,7 +9,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,11 +22,11 @@ class TransacoesDoProcessamento {
     private final Duration duracaoDaTomada;
 
     TransacoesDoProcessamento(FilaDeOperacoes fila, PoliticaAcompanhamento politica, Clock relogio,
-            @Value("${portabilidade.processador.duracao-da-tomada}") Duration duracaoDaTomada) {
+            ParametrosDoProcessamento parametros) {
         this.fila = fila;
         this.politica = politica;
         this.relogio = relogio;
-        this.duracaoDaTomada = duracaoDaTomada;
+        this.duracaoDaTomada = parametros.duracaoDaTomada();
     }
 
     /** Se o processo cair depois disto, a operação volta a ficar pronta ao fim da tomada. */

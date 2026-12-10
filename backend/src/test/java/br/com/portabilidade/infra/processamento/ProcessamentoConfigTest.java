@@ -1,6 +1,7 @@
 package br.com.portabilidade.infra.processamento;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.timeout;
@@ -17,6 +18,8 @@ import java.time.Instant;
 import java.util.UUID;
 import org.apache.commons.lang3.ArrayUtils;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -45,6 +48,15 @@ class ProcessamentoConfigTest {
         try (ConfigurableApplicationContext aplicacao = iniciar("--portabilidade.processador.habilitado=false")) {
             assertThat(aplicacao.getBeansOfType(AgendadorDeOperacoes.class)).isEmpty();
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"threads=0", "lote=0", "lote=-1", "intervalo=0s", "duracao-da-tomada=0s",
+        "duracao-da-tomada=-1s", "prazo-de-encerramento=0s"})
+    void naoSobeComParametroQueNaoSejaMaiorQueZero(String parametro) {
+        Throwable erro = catchThrowable(() -> iniciar("--portabilidade.processador." + parametro).close());
+
+        assertThat(erro).rootCause().hasMessageContaining("deve ser maior que zero");
     }
 
     private static ConfigurableApplicationContext iniciar(String... opcoes) {

@@ -1,5 +1,6 @@
 package br.com.portabilidade.infra.processamento;
 
+import br.com.portabilidade.aplicacao.ParametrosDoProcessamento;
 import br.com.portabilidade.aplicacao.ProcessarOperacao;
 import br.com.portabilidade.aplicacao.porta.FilaDeOperacoes;
 import br.com.portabilidade.aplicacao.porta.VersaoDaOperacao;
@@ -35,13 +36,13 @@ class AgendadorDeOperacoes {
     private final Set<UUID> distribuidas = ConcurrentHashMap.newKeySet();
 
     AgendadorDeOperacoes(FilaDeOperacoes fila, ProcessarOperacao processarOperacao, Clock relogio,
-            ProcessadorProperties propriedades) {
+            ParametrosDoProcessamento parametros) {
         this.fila = fila;
         this.processarOperacao = processarOperacao;
         this.relogio = relogio;
-        this.lote = propriedades.lote();
-        this.prazoDeEncerramento = propriedades.prazoDeEncerramento();
-        this.threads = criarThreads(propriedades.threads());
+        this.lote = parametros.lote();
+        this.prazoDeEncerramento = parametros.prazoDeEncerramento();
+        this.threads = criarThreads(parametros.threads());
     }
 
     private static ThreadPoolExecutor criarThreads(int quantidade) {

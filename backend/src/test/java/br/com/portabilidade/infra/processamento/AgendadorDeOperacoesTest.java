@@ -14,6 +14,7 @@ import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import br.com.portabilidade.aplicacao.ParametrosDoProcessamento;
 import br.com.portabilidade.aplicacao.ProcessarOperacao;
 import br.com.portabilidade.aplicacao.porta.FilaDeOperacoes;
 import br.com.portabilidade.aplicacao.porta.VersaoDaOperacao;
@@ -41,6 +42,8 @@ class AgendadorDeOperacoesTest {
     private static final Instant AGORA = Instant.parse("2030-01-10T15:00:00Z");
     private static final int LIMITE_EM_MILISSEGUNDOS = 10_000;
     private static final int LOTE = 10;
+    private static final Duration INTERVALO = Duration.ofMillis(500);
+    private static final Duration DURACAO_DA_TOMADA = Duration.ofSeconds(30);
     private static final VersaoDaOperacao PRIMEIRA = new VersaoDaOperacao(new UUID(0, 1), 0);
     private static final VersaoDaOperacao SEGUNDA = new VersaoDaOperacao(new UUID(0, 2), 0);
     private static final VersaoDaOperacao TERCEIRA = new VersaoDaOperacao(new UUID(0, 3), 0);
@@ -218,7 +221,7 @@ class AgendadorDeOperacoesTest {
     private AgendadorDeOperacoes agendadorCom(int threads, Duration prazoDeEncerramento) {
         Clock relogio = Clock.fixed(AGORA, ZoneOffset.UTC);
         return new AgendadorDeOperacoes(fila, processarOperacao, relogio,
-                new ProcessadorProperties(threads, LOTE, prazoDeEncerramento));
+                new ParametrosDoProcessamento(INTERVALO, threads, LOTE, DURACAO_DA_TOMADA, prazoDeEncerramento));
     }
 
     private void prontas(VersaoDaOperacao... prontas) {
