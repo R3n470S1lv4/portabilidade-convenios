@@ -1,4 +1,5 @@
-import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
+import { type MutationKey, useMutation, useMutationState, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { ErroDaApi } from '../../api/erros';
 import { type Operacao, tentarNovamente } from '../../api/operacoes';
 import { chaveDaOperacao } from './consultas';
@@ -7,8 +8,8 @@ import { chaveDaOperacao } from './consultas';
 export function useNovaTentativa(id: string, ultimaTentativaEm: string | null) {
   const queryClient = useQueryClient();
   const chave = chaveDaOperacao(id);
-  const mutationKey = ['nova-tentativa', id];
-  const { mutate, error, variables } = useMutation({
+  const mutationKey = chaveDoEnvio(id);
+  const { mutate } = useMutation({
     mutationKey,
     mutationFn: (_ultimaTentativaEm: string | null) => tentarNovamente(id),
     onSuccess: async (aceita) => {
@@ -20,8 +21,16 @@ export function useNovaTentativa(id: string, ultimaTentativaEm: string | null) {
     onError: (falha) => ehOperacaoFinalizada(falha) ? queryClient.invalidateQueries({ queryKey: chave }) : undefined,
   });
 
-  // Conta também o envio feito antes de o operador sair da tela e voltar.
-  const enviando = useIsMutating({ mutationKey }) > 0;
+  // Lido de todos os envios, e não do `useMutation`, que esquece o seu se o operador sai da tela e volta.
+  const ultimoEnvio = useMutationState({ filters: { mutationKey } }).at(-1);
+  const erro = ultimoEnvio?.error ?? null;
+
+  // Ao sair, esquece os envios terminados: o erro já visto não deve reaparecer na volta.
+  useEffect(() => () => {
+    const envios = queryClient.getMutationCache();
+    envios.findAll({ mutationKey: chaveDoEnvio(id), predicate: ({ state }) => state.status !== 'pending' })
+      .forEach((envio) => envios.remove(envio));
+  }, [queryClient, id]);
 
   function tentar() {
     // O `enviando` só muda no próximo render: não barra o segundo clique de um clique duplo.
@@ -30,9 +39,13 @@ export function useNovaTentativa(id: string, ultimaTentativaEm: string | null) {
     }
   }
 
-  const erroVale = error !== null && !ehOperacaoFinalizada(error) && variables === ultimaTentativaEm;
+  const erroVale = erro !== null && !ehOperacaoFinalizada(erro) && ultimoEnvio?.variables === ultimaTentativaEm;
 
-  return { enviando, erro: erroVale ? error : null, tentar };
+  return { enviando: ultimoEnvio?.status === 'pending', erro: erroVale ? erro : null, tentar };
+}
+
+function chaveDoEnvio(id: string): MutationKey {
+  return ['nova-tentativa', id];
 }
 
 function foiDecidida(operacao: Operacao | undefined): boolean {

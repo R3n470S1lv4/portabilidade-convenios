@@ -288,6 +288,86 @@ describe('aviso de falha e nova tentativa', () => {
       expect(pedidos).toHaveLength(2);
     });
 
+    describe('ao sair da tela', () => {
+      const falhar: Resposta = () => responderProblema(500, { codigo: 'ERRO_INTERNO', detail: 'Erro inesperado.' });
+
+      const sair = async (roteador: Awaited<ReturnType<typeof abrir>>) => {
+        await act(() => roteador.navigate('/autorizacoes'));
+        await screen.findByRole('heading', { level: 1, name: /autorização/i });
+      };
+
+      it('se o envio falha depois da volta, explica e libera o botão', async () => {
+        const volta = segurar(responderOperacao(COM_FALHA));
+        const tentativa = segurar(falhar);
+        simularOperacao(responderOperacao(COM_FALHA), volta.responder);
+        simularTentativa(tentativa.responder);
+        const roteador = await abrir();
+        await userEvent.click(obterBotao());
+        await tentativa.chegou;
+        await sair(roteador);
+        await act(() => roteador.navigate('/operacoes/OP-1'));
+        await buscarTentando();
+        await volta.chegou;
+
+        tentativa.soltar();
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('Erro inesperado.');
+        expect(obterBotao()).toBeEnabled();
+      });
+
+      it('se o envio falha antes da volta, explica', async () => {
+        const volta = segurar(responderOperacao(COM_FALHA));
+        const tentativa = segurar(falhar);
+        simularOperacao(responderOperacao(COM_FALHA), volta.responder);
+        simularTentativa(tentativa.responder);
+        const roteador = await abrir();
+        await userEvent.click(obterBotao());
+        await tentativa.chegou;
+        await sair(roteador);
+        tentativa.soltar();
+        await aguardarResposta();
+
+        await act(() => roteador.navigate('/operacoes/OP-1'));
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('Erro inesperado.');
+        expect(obterBotao()).toBeEnabled();
+        await volta.chegou;
+      });
+
+      it('o erro já visto não reaparece', async () => {
+        const volta = segurar(responderOperacao(COM_FALHA));
+        simularOperacao(responderOperacao(COM_FALHA), volta.responder);
+        simularTentativa(falhar);
+        const roteador = await abrir();
+        await userEvent.click(obterBotao());
+        await screen.findByRole('alert');
+        await sair(roteador);
+
+        await act(() => roteador.navigate('/operacoes/OP-1'));
+
+        expect(await buscarBotao()).toBeEnabled();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        await volta.chegou;
+      });
+
+      it('o envio e o erro de uma operação não aparecem em outra', async () => {
+        const tentativa = segurar(falhar);
+        simularOperacao(responderOperacao(COM_FALHA), responderOperacao({ ...COM_FALHA, id: 'OP-2' }));
+        simularTentativa(tentativa.responder);
+        const roteador = await abrir();
+        await userEvent.click(obterBotao());
+        await tentativa.chegou;
+
+        await act(() => roteador.navigate('/operacoes/OP-2'));
+        await screen.findByText('OP-2');
+        expect(obterBotao()).toBeEnabled();
+        tentativa.soltar();
+        await aguardarResposta();
+
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      });
+    });
+
     it('o erro não reaparece se, mesmo assim, a tentativa aconteceu e falhou', async () => {
       const relogio = simularRelogio();
       simularOperacao(responderOperacao(COM_FALHA), responderOperacao(TENTANDO), responderOperacao(COM_NOVA_FALHA));
