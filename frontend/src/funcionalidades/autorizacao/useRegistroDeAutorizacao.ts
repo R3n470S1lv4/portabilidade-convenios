@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { registrarAutorizacao } from '../../api/autorizacoes';
 import {
   type Campo,
@@ -18,7 +19,10 @@ export function useRegistroDeAutorizacao(aoInvalidar: (campo: Campo) => void) {
 
   function mostrarErros(novosErros: ErrosDosCampos): boolean {
     const campo = obterPrimeiroCampoComErro(novosErros);
-    setErros(novosErros);
+    // Aplicados já, para o campo receber o foco com o erro associado. A limpeza antes recria os alertas:
+    // sem ela, uma mensagem igual à anterior não seria anunciada.
+    flushSync(() => setErros({}));
+    flushSync(() => setErros(novosErros));
     if (campo === undefined) {
       return false;
     }

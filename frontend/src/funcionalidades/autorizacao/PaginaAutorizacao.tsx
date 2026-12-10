@@ -1,5 +1,6 @@
 import { type SubmitEvent, useRef } from 'react';
 import { valeTentarDeNovo } from '../../api/erros';
+import { BotaoDeEnvio } from '../../componentes/BotaoDeEnvio';
 import { CampoDeTexto } from '../../componentes/CampoDeTexto';
 import { Pagina } from '../../componentes/Pagina';
 import type { Campo } from './pedido';
@@ -40,7 +41,7 @@ export function PaginaAutorizacao() {
           aoMudar={(valor) => mudar('convenioId', valor)}
         />
         {erroGeral && <p role="alert" className="aviso aviso-erro">{erroGeral.message}</p>}
-        <button type="submit" disabled={enviando}>{obterTextoDoBotao(enviando, erroGeral)}</button>
+        <BotaoDeEnvio enviando={enviando}>{obterTextoDoBotao(enviando, erroGeral)}</BotaoDeEnvio>
       </form>
       {/* Sempre na página: leitores de tela só anunciam o que muda em uma região que já existia. */}
       <div role="status">

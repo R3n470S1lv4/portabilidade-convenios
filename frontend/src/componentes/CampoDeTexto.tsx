@@ -25,7 +25,7 @@ export function CampoDeTexto({ nome, rotulo, valor, erro, somenteLeitura, aoMuda
         aria-invalid={erro !== undefined}
         aria-describedby={erro === undefined ? undefined : idDoErro}
       />
-      {erro !== undefined && <p id={idDoErro} className="campo-erro">{erro}</p>}
+      {erro !== undefined && <p id={idDoErro} role="alert" className="campo-erro">{erro}</p>}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -101,8 +101,40 @@ describe('tela de autorização', () => {
     await waitFor(() => expect(campoConvenio()).toHaveAccessibleDescription('não é aceito'));
     expect(campoConvenio()).toHaveFocus();
     expect(campoBeneficiario()).toBeValid();
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    // Só o erro do campo é anunciado: a mensagem geral seria repetição.
+    expect(screen.getAllByRole('alert').map((alerta) => alerta.textContent)).toEqual(['não é aceito']);
     expect(botaoRegistrar()).toBeEnabled();
+  });
+
+  it('com o foco já no campo, cada envio inválido anuncia o erro de novo', async () => {
+    renderizarAplicacao('/autorizacoes');
+    await userEvent.click(campoBeneficiario());
+
+    await userEvent.keyboard('{Enter}');
+    const [primeiro] = screen.getAllByRole('alert');
+    expect(primeiro).toHaveTextContent('Preencha este campo.');
+    await userEvent.keyboard('{Enter}');
+
+    const [segundo] = screen.getAllByRole('alert');
+    expect(segundo).toHaveTextContent('Preencha este campo.');
+    // Um alerta só é lido ao entrar na página, então precisa ser outro elemento.
+    expect(segundo).not.toBe(primeiro);
+  });
+
+  it('o campo recebe o foco já marcado como inválido e com a descrição', async () => {
+    renderizarAplicacao('/autorizacoes');
+    let aoFocar: unknown;
+    campoBeneficiario().addEventListener('focus', ({ currentTarget }) => {
+      const campo = currentTarget as HTMLInputElement;
+      aoFocar = {
+        invalido: campo.getAttribute('aria-invalid'),
+        descrito: campo.hasAttribute('aria-describedby'),
+      };
+    });
+
+    await userEvent.click(botaoRegistrar());
+
+    expect(aoFocar).toEqual({ invalido: 'true', descrito: true });
   });
 
   it('o erro 400 sem campo conhecido aparece como mensagem geral', async () => {
@@ -161,5 +193,38 @@ describe('tela de autorização', () => {
     expect(await screen.findByText('AUT-9')).toBeVisible();
     expect(botaoRegistrar()).toBeEnabled();
     expect(pedidos).toHaveLength(1);
+  });
+
+  describe('foco durante o envio pelo botão', () => {
+    /** O jsdom mantém o foco no botão que se desabilita; os navegadores o perdem. */
+    const perderFocoComoNoNavegador = () => act(() => (document.activeElement as HTMLElement).blur());
+
+    it.each([
+      ['sucesso', () => responderSucesso(201), 'Registrar autorização'],
+      ['falha', () => HttpResponse.error(), 'Tentar de novo'],
+    ])('volta ao botão após %s', async (_caso, responder, texto) => {
+      const resposta = Promise.withResolvers<Response>();
+      simularApi(() => resposta.promise);
+      await preencherEEnviar();
+      expect(await screen.findByRole('button', { name: 'Registrando...' })).toBeDisabled();
+      perderFocoComoNoNavegador();
+
+      resposta.resolve(responder());
+
+      await waitFor(() => expect(screen.getByRole('button', { name: texto })).toHaveFocus());
+    });
+
+    it('fica onde o usuário o colocou', async () => {
+      const resposta = Promise.withResolvers<Response>();
+      simularApi(() => resposta.promise);
+      const usuario = await preencherEEnviar();
+      await screen.findByRole('button', { name: 'Registrando...' });
+      await usuario.click(campoBeneficiario());
+
+      resposta.resolve(responderSucesso(201));
+
+      expect(await screen.findByText('AUT-9')).toBeVisible();
+      expect(campoBeneficiario()).toHaveFocus();
+    });
   });
 });
