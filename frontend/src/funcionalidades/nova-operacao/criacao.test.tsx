@@ -209,6 +209,18 @@ describe('criação da operação', () => {
     expect(envios).toHaveLength(1);
   });
 
+  it('editar no instante do envio não descarta a resposta', async () => {
+    simularAgenda(responderAgenda(P1, P2));
+    simularCriacao(responderCriada());
+    const { roteador } = await preencher();
+
+    // Sem pausa: a edição chega antes de a tela ser bloqueada.
+    fireEvent.click(botaoConfirmar());
+    fireEvent.change(campo('Conta'), { target: { value: '1' } });
+
+    await waitFor(() => expect(roteador.state.location.pathname).toBe('/operacoes/OP-1'));
+  });
+
   it('sair da tela durante o envio não traz o operador de volta', async () => {
     const resposta = Promise.withResolvers<Response>();
     simularAgenda(responderAgenda(P1, P2));
