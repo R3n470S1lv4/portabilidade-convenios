@@ -1,6 +1,6 @@
 # Andamento: portabilidade-convenios
 
-Branch: `docs/testes-funcionais` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
+Branch: `feature/docker` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
 
 ## Etapa atual
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
@@ -10,8 +10,10 @@ Branch: `docs/testes-funcionais` (uma branch e uma PR por tarefa, a partir da `m
    - Todas as tarefas têm merge, e também as PRs #17 (`docs/uso-de-ia.md`) e #18 (perfil do revisor)
 4. Testes funcionais (demanda inteira): **executados em 10/12/2026**, **aprovado** após o reteste: os 70 cenários passaram. Relatório em `docs/testes/2026-12-10-demanda-inteira.html`
    - Ciclo QA → dev: 0 rodadas, 0 defeitos `Crítica`. DEF-01 (Baixa) corrigido, revisado e retestado; nenhum defeito aberto
+5. Docker Compose (nova demanda): arquitetura **feita, aguarda OK** (ADR-13); T-15 **pendente** (`docs/arquitetura/tarefas/T-15-docker.md`)
 
 ## Decisões aprovadas
+- Docker é opção adicional: Maven e Node continuam, e o H2 fica, em volume
 - DB-01: sem resposta da Central, a operação continua PENDENTE, com aviso claro ao usuário final e botão "tentar de novo"
 - DB-02: conta de recebimento passa a valer na confirmação, registrada na plataforma, sem chamada extra à Central
 - DB-03: autorização vale só para o convênio informado; o backend filtra os demais (evolução futura: filtro na própria Central)
@@ -47,4 +49,4 @@ Branch: `docs/testes-funcionais` (uma branch e uma PR por tarefa, a partir da `m
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-O usuário revisa a branch `docs/testes-funcionais` e decide o push e a PR. Depois, tornar o repositório público (com o OK dele) e enviar o link.
+O usuário aprova o ADR-13 e a T-15; depois, o `dev-java` a implementa. O Docker não está instalado nesta máquina: decidir quem testa a subida antes do merge. Por fim, tornar o repositório público (com o OK dele) e enviar o link.
