@@ -45,6 +45,23 @@ class ParcelaTest {
                 .isThrownBy(() -> new Parcela("P01", "CONV-A", BigDecimal.TEN, DATA, ausente));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"P/01", "P 01", " P01", "P01 ", "P.01", "parcela-ã", "P01\n",
+        "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP"})
+    void recusaParcelaIdForaDoFormato(String invalido) {
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new Parcela(invalido, "CONV-A", BigDecimal.TEN, DATA, "ABERTA"))
+                .withMessageNotContaining(invalido);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"P", "Parcela_01-a", "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP"})
+    void aceitaParcelaIdNoFormato(String valido) {
+        Parcela parcela = new Parcela(valido, "CONV-A", BigDecimal.TEN, DATA, "ABERTA");
+
+        assertThat(parcela.parcelaId()).isEqualTo(valido);
+    }
+
     @Test
     void recusaValorOuDataAusente() {
         BigDecimal semValor = null;

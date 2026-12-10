@@ -95,6 +95,13 @@ class CentralConveniosHttpTest extends TesteDaCentral {
     }
 
     @Test
+    void umParcelaIdForaDoFormatoTornaAAgendaInteiraInvalida() {
+        String comBarraNoId = PARCELA.replace("P01", "P/01");
+
+        assertAgendaInesperada("[" + PARCELA + ", " + comBarraNoId + "]");
+    }
+
+    @Test
     void agendaComParcelaLiquidadaZeradaDevolveTodas() {
         String liquidada = parcela("0", "LIQUIDADA");
 
