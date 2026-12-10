@@ -1,9 +1,9 @@
 # Requisitos: Plataforma de Portabilidade de Convênios
 
 Fonte: PDF "Desafio Técnico — Desenvolvedor(a) Fullstack (React + Java)", mantido fora do repositório.
-Situação: **em validação**, com 4 dúvidas bloqueantes (seção 8).
+Situação: **pronto para a arquitetura**. As 4 dúvidas bloqueantes foram decididas pelo usuário (seção 8).
 
-Como ler: **[PDF]** é exigência do desafio. **[DB-xx]** é ponto que aguarda decisão do usuário, escrito conforme a recomendação. **[P-xx]** é premissa nossa, que pode ser trocada. Os números de tempo e tentativa são premissas.
+Como ler: **[PDF]** é exigência do desafio. **[DB-xx]** é decisão do usuário (seção 8). **[P-xx]** é premissa nossa, que pode ser trocada. Os números de tempo e tentativa são premissas.
 
 ## 1. Problema e objetivo
 
@@ -30,6 +30,7 @@ A solução deve conduzir esse processo da autorização do beneficiário até a
 | Operação de portabilidade | Pedido para transferir uma ou mais parcelas de um beneficiário à nova credora |
 | Credor cessionário | A nova credora: a empresa que usa a plataforma |
 | Conta de recebimento | Banco, agência e conta onde a nova credora receberá as parcelas |
+| Conta solicitada / vigente | Solicitada: informada no pedido, ainda sem valer. Vigente: passou a valer para as parcelas, após a confirmação |
 | Protocolo | Identificador que a Central devolve ao aceitar o pedido para análise; não significa confirmação |
 | Chave de idempotência | Identificador de uma intenção de operação, repetido em todos os seus reenvios |
 | Trilha de eventos | Histórico de uma operação, que só recebe inclusões |
@@ -69,12 +70,14 @@ O operador informa o beneficiário e vê as parcelas com valor, data de desconto
 
 - **CA-02.1** Dado um beneficiário autorizado com parcelas futuras, quando a agenda é consultada, então cada parcela mostra valor em reais, data, convênio, status e se é elegível.
 - **CA-02.2** Dado um beneficiário sem autorização, quando a agenda é consultada, inclusive por chamada direta ao backend, então o acesso é negado com orientação de registrar o opt-in e nenhuma parcela é revelada.
-- **CA-02.3** Dada autorização só para CONV-A, quando a agenda traz parcelas de CONV-A e CONV-B, então só as de CONV-A são exibidas [DB-03].
+- **CA-02.3** Dada autorização só para CONV-A, quando a agenda traz parcelas de CONV-A e CONV-B, então o backend devolve e a tela exibe só as de CONV-A [DB-03].
 - **CA-02.4** Dada uma agenda vazia, quando consultada, então aparece "nenhum desconto futuro encontrado".
 - **CA-02.5** Dada a Central em falha, quando a agenda é consultada, então aparece erro de integração com opção de tentar de novo.
+- **CA-02.6** Dado CA-02.3, quando o operador registra a autorização para CONV-B e consulta de novo, então vê as parcelas dos dois convênios.
+- **CA-02.7** Dada uma agenda só com parcelas de convênios não autorizados, quando consultada, então o resultado é o do CA-02.4, sem revelar que elas existem.
 
 ### RF-03 Selecionar parcelas e iniciar operação [PDF]
-O operador seleciona parcelas elegíveis, informa a conta de recebimento e confirma. O sistema cria a operação como PENDENTE, registra o primeiro evento, envia-a assinada à Central e guarda o protocolo.
+O operador seleciona parcelas elegíveis, informa a conta de recebimento e confirma. O sistema cria a operação como PENDENTE, com a conta como **solicitada** [DB-02], registra o primeiro evento, envia-a assinada à Central e guarda o protocolo.
 
 **Exceções**: seleção vazia, conta incompleta ou parcela inelegível são recusadas sem criar operação; reenvio devolve a operação existente (RN-04); falha no envio segue o RF-06.
 
@@ -89,14 +92,15 @@ O operador seleciona parcelas elegíveis, informa a conta de recebimento e confi
 ### RF-04 Acompanhar confirmação e atualizar conta [PDF]
 A plataforma consulta a Central, sem ação do operador, até a decisão final. O operador vê o status em uma lista de operações e no detalhe de cada uma.
 
-Na **confirmação**, a conta informada passa a ser a conta de recebimento das parcelas [DB-02]. Na **rejeição**, a conta não muda e as parcelas voltam a poder ser elegíveis (RN-02).
+Na **confirmação**, a conta solicitada passa a vigente para as parcelas, sem nova chamada à Central [DB-02]. Na **rejeição**, nada muda na conta e as parcelas voltam a poder ser elegíveis (RN-02).
 
 - **CA-04.1** Dada uma operação com protocolo, quando a Central ainda responde pendente (status PENDENTE ou 204), então ela continua PENDENTE e nova consulta é agendada, respeitando `Retry-After` quando enviado.
-- **CA-04.2** Dada uma operação PENDENTE, quando a Central confirma, então passa a CONFIRMADA, a conta de recebimento das parcelas é atualizada e os dois fatos entram na trilha.
-- **CA-04.3** Dada uma operação PENDENTE, quando a Central rejeita, então passa a REJEITADA com o motivo visível, a conta não muda e as parcelas são liberadas.
+- **CA-04.2** Dada uma operação PENDENTE, quando a Central confirma, então passa a CONFIRMADA, a conta solicitada passa a vigente para as parcelas, a trilha registra "confirmada" e "conta atualizada" e nenhuma chamada extra é feita à Central.
+- **CA-04.3** Dada uma operação PENDENTE, quando a Central rejeita, então passa a REJEITADA com o motivo visível, a conta não passa a vigente, não há evento "conta atualizada" e as parcelas são liberadas.
 - **CA-04.4** Dada uma operação CONFIRMADA ou REJEITADA, quando chega outra resposta da Central, então o status não muda e a conta não é atualizada de novo.
 - **CA-04.5** Dada a tela aberta em operação PENDENTE, quando o status muda na plataforma, então a tela reflete isso em até 5 s, sem recarregar [P-03].
 - **CA-04.6** Dada uma operação PENDENTE, quando a plataforma é reiniciada, então o acompanhamento é retomado sem novo registro na Central [P-04].
+- **CA-04.7** Dada uma operação, quando o detalhe é aberto, então mostra só a conta nova, com a situação: "solicitada" se PENDENTE, "vigente" se CONFIRMADA, "não aplicada" se REJEITADA. A conta antiga não é mostrada, pois a Central não a informa.
 
 ### RF-05 Painel e trilha de eventos [PDF]
 O painel lista todas as operações, da mais recente à mais antiga, com identificador, beneficiário, quantidade e valor total das parcelas, status e data. O detalhe mostra a trilha em ordem cronológica: data e hora, tipo de evento, status anterior e novo (quando muda) e retorno da Central.
@@ -114,8 +118,14 @@ O operador distingue "a Central negou" de "não conseguimos falar com a Central"
 
 - **CA-06.1** Dada uma rejeição, quando o operador vê a operação, então lê o motivo da Central ou, se ausente, "motivo não informado".
 - **CA-06.2** Dada falha temporária, quando a Central volta antes de se esgotarem as tentativas, então a operação segue sem ação do operador.
-- **CA-06.3** Dadas tentativas esgotadas, quando o operador vê a operação, então ela está PENDENTE com sinal de falha e botão de nova tentativa, as parcelas seguem reservadas e nunca aparece como REJEITADA.
+- **CA-06.3** Dadas tentativas esgotadas por falha, quando o operador abre a operação, então ela está PENDENTE (nunca REJEITADA), as parcelas seguem reservadas e um aviso visível, sem precisar abrir a trilha, informa:
+  1. o problema: "Não conseguimos obter a resposta da Central de Convênios. Sua solicitação está salva, mas ainda não sabemos se foi aceita";
+  2. o que fazer: "Você pode tentar novamente agora ou voltar mais tarde. Não é preciso criar outra solicitação";
+  3. a data e hora da última tentativa e o botão "Tentar de novo".
 - **CA-06.4** Dado CA-06.3, quando o operador tenta de novo, então a mesma operação é retomada: reenvio com a mesma chave se não há protocolo, consulta de status se há.
+- **CA-06.7** Dado CA-06.3, quando o operador sai e volta em outro momento, mesmo após reinício da plataforma, então o aviso e o botão continuam lá; no painel, a operação aparece sinalizada.
+- **CA-06.8** Dada uma nova tentativa em andamento, quando o operador clica outra vez, então não se inicia outra: o botão fica desabilitado com "Tentando...". Se falhar de novo, o aviso volta com a data e hora atualizadas; se a Central responder, o aviso some.
+- **CA-06.9** Dado que a Central responde, mas segue pendente até o fim do acompanhamento automático (RNF-03), quando o operador abre a operação, então o aviso diz "A Central ainda está analisando sua solicitação. Você pode verificar novamente agora ou mais tarde", com o mesmo botão, sem falar em falha.
 - **CA-06.5** Dada resposta fora do contrato (status desconhecido, corpo ilegível, protocolo ausente ou assinatura inválida), quando recebida, então é tratada como falha, sem mudar o status.
 - **CA-06.6** Dado qualquer erro, quando exibido, então o texto é em português e sem detalhe técnico interno.
 
@@ -130,12 +140,12 @@ Simulador que segue o contrato da seção 7, com dados iniciais fictícios.
 
 ## 5. Regras de negócio
 
-- **RN-01 Autorização prévia**: só se consulta a agenda ou se porta parcela de beneficiário e convênio autorizados [DB-03].
+- **RN-01 Autorização prévia**: só se consulta a agenda ou se porta parcela de beneficiário e convênio autorizados. A autorização vale só para o convênio informado, e o backend descarta as parcelas de outros convênios devolvidas pela Central [DB-03].
 - **RN-02 Elegibilidade**: parcela com status ABERTA, data de desconto posterior a hoje (horário de Brasília), convênio autorizado e fora de operação PENDENTE ou CONFIRMADA. É verificada no momento do pedido [P-06].
 - **RN-03 Operação**: tem um beneficiário, ao menos uma parcela sem repetição e uma conta de destino completa. Pode reunir convênios diferentes e é decidida por inteiro [P-07].
 - **RN-04 Idempotência**: mesma chave e mesmo conteúdo resultam em uma única operação, na plataforma e na Central; mesma chave com conteúdo diferente é conflito.
 - **RN-05 Estados**: só são permitidas PENDENTE → CONFIRMADA e PENDENTE → REJEITADA. Os estados finais não mudam, e só a Central decide: falta de resposta nunca vira rejeição.
-- **RN-06 Conta de recebimento**: só muda com a confirmação, uma única vez por operação.
+- **RN-06 Conta de recebimento**: nasce solicitada e só passa a vigente com a confirmação, uma única vez por operação; na rejeição, nunca [DB-02].
 - **RN-07 Trilha imutável**: eventos só são incluídos. Toda mudança de status gera evento; não existe uma sem o outro.
 - **RN-08 Dados protegidos**: conta exibida só com os 2 últimos dígitos após o envio [P-08]; segredos nunca aparecem em tela, trilha, log ou erro.
 - **RN-09 Valores**: em reais, com 2 casas; o total é a soma exata das parcelas.
@@ -176,21 +186,22 @@ Volume, disponibilidade e tempo de resposta não foram informados; assume-se uso
 - [ ] README: bibliotecas externas e justificativas
 - [ ] README: como foi feita a simulação/integração com a Central
 - [ ] README: trade-offs
+- [ ] README: limitação declarada: sem login, só para uso local com dados fictícios [DB-04]
 - [ ] README: o que faria com mais tempo
 - [ ] Documentação do harness de IA: specs, decisões arquiteturais, prompts e restrições, e resultados que orientaram a implementação. **O "como" a IA foi usada será avaliado**
 - [ ] Testes dos cenários críticos passando
 - [ ] Preparação para o code review e a apresentação (decisões, trade-offs, evoluções)
 
-## 8. Dúvidas
+## 8. Decisões e premissas
 
-### Bloqueantes (decidir antes da arquitetura)
+### Decididas pelo usuário
 
-| ID | Pergunta ao usuário | Recomendação | Alternativa e impacto |
+| ID | Pergunta | Decisão | Alternativa descartada |
 |---|---|---|---|
-| DB-01 | Se a Central não responder após todas as tentativas, como fica a operação? O PDF só prevê pendente, confirmada e rejeitada | Continua PENDENTE com aviso de falha e botão "tentar de novo". Preserva os 3 status e evita liberar parcela que a Central talvez tenha aceitado | Criar o status FALHA: mais explícito, mas vai além do PDF e exige regra para confirmação tardia |
-| DB-02 | O que é "atualizar a conta de recebimento"? O PDF pede, mas o contrato não traz chamada para isso | Ao confirmar, a plataforma registra a conta informada como conta vigente daquelas parcelas, sem nova chamada | Acrescentar uma chamada à Central: integração mais completa, porém com mais um ponto de falha e de retry |
-| DB-03 | O opt-in vale só para o convênio informado ou para toda a agenda do beneficiário? O contrato pede convênio no opt-in, mas a agenda é por beneficiário | Só para o convênio informado: respeita o consentimento dado | Toda a agenda: mais simples, mas expõe convênios não autorizados |
-| DB-04 | A plataforma deve ter login? O PDF não menciona | Sem login, só execução local com dados fictícios, declarado no README como limitação. A trilha não identifica o operador | Login simples: a trilha mostra quem fez, mas aumenta o escopo |
+| DB-01 | Como fica a operação se a Central não responder? | Continua PENDENTE, com aviso claro e botão "Tentar de novo" (CA-06.3 a CA-06.9) | Criar o status FALHA: vai além do PDF e exige regra para confirmação tardia |
+| DB-02 | O que é "atualizar a conta de recebimento"? | Conta solicitada passa a vigente na confirmação, sem chamada extra; só a conta nova é exibida (RF-04, RN-06) | Nova chamada à Central: mais um ponto de falha |
+| DB-03 | Qual o alcance da autorização? | Só o convênio informado; o backend filtra os demais (RN-01) | Toda a agenda: exporia convênios não autorizados |
+| DB-04 | Haverá login? | Não: uso local, dados fictícios e limitação declarada no README | Login simples: aumentaria o escopo |
 
 ### Não bloqueantes (seguimos com a premissa se não houver objeção)
 
@@ -219,7 +230,7 @@ Pontos que pedem decisão de arquitetura:
 4. Mudança de status e evento da trilha são indivisíveis (RN-07).
 5. A resposta 204 não tem corpo, e as consultas GET também não: definir o que é assinado (RNF-01).
 6. Testes sem espera real nem sorte (RNF-07, CA-07.3).
-7. Se o DB-04 ficar sem login, os serviços devem ficar acessíveis só na máquina local.
+7. Sem login [DB-04], os serviços devem ficar acessíveis só na máquina local.
 
 ## 10. Rastreabilidade
 
