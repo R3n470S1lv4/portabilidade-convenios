@@ -13,7 +13,8 @@ spring:
       include-binding-errors: never
   datasource:
     # O H2 só aceita caminho absoluto ou iniciado por "./" em PORTABILIDADE_DADOS.
-    url: jdbc:h2:file:${PORTABILIDADE_DADOS:./dados}/portabilidade;LOCK_TIMEOUT=5000
+    # WRITE_DELAY=0: sem ele, o H2 grava em disco com atraso, e a morte do processo perde o que já foi confirmado.
+    url: jdbc:h2:file:${PORTABILIDADE_DADOS:./dados}/portabilidade;LOCK_TIMEOUT=5000;WRITE_DELAY=0
   flyway:
     enabled: true
   h2:
