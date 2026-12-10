@@ -1,13 +1,12 @@
 # Andamento: portabilidade-convenios
 
-Branch: `feature/t-11-nova-operacao` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
+Branch: `feature/t-12-painel-detalhe` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
 
 ## Etapa atual
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
-   - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8), T-07 (PR #9), T-08 (PR #10), T-09 (PR #11), T-10 (PR #12); o backend está completo
-   - Em andamento: T-11, implementada, revisada e com os seis apontamentos corrigidos; falta o merge da PR #13
+   - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8), T-07 (PR #9), T-08 (PR #10), T-09 (PR #11), T-10 (PR #12), T-11 (PR #13); o backend está completo
    - Pendentes: T-12 (próxima) a T-14
 
 ## Decisões aprovadas
@@ -36,11 +35,11 @@ Branch: `feature/t-11-nova-operacao` (uma branch e uma PR por tarefa, a partir d
 - Node.js 24.24.0 está instalado via nvm, fora do PATH: `export PATH="$HOME/.nvm/versions/node/v24.24.0/bin:$PATH"`
 
 ## Pontos de atenção para as próximas tarefas
-- T-11 e T-12: id com barra (`%2F`) na URL devolve 400 em HTML; validar `?beneficiario=` e `:id` com `frontend/src/identificador.ts` antes de usá-los
+- T-12: id com barra (`%2F`) na URL devolve 400 em HTML; validar `:id` com `frontend/src/identificador.ts` antes de usá-los
 - O `fetch` não tem tempo limite: se o backend aceitar a conexão e não responder, a tela espera
 
 ## Evoluções futuras (não implementar agora)
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-O usuário revisa a PR da T-11 e faz o merge. Depois, com o OK dele, criar a branch da T-12 a partir da `main` e chamar o `dev-react` (tarefa em `docs/arquitetura/tarefas/`), avisando dos pontos de atenção e do PATH do Node. Ao fim: `revisor-codigo`, conferir os testes, apresentar e oferecer a PR.
+Com o OK do usuário, chamar o `dev-react` para a T-12 (`docs/arquitetura/tarefas/T-12-frontend-painel-detalhe.md`), na branch acima, já criada, avisando dos pontos de atenção e do PATH do Node. Ao fim: `revisor-codigo`, conferir os testes, apresentar e oferecer a PR; o usuário revisa e faz o merge.
