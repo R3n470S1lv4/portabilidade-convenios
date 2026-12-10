@@ -20,5 +20,8 @@ Branch: `feature/portabilidade-convenios`
 - Prazo de entrega
 - Node.js: necessário a partir da T-10
 
+## Evoluções futuras (não implementar agora)
+- Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
+
 ## Próximo passo
 Usuário dá o OK para a T-02 (arquivo em `docs/arquitetura/tarefas/`).
