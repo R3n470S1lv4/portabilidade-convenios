@@ -1,13 +1,14 @@
 # Andamento: portabilidade-convenios
 
-Branch: `feature/portabilidade-convenios`
+Branch: `feature/t-02-central-contrato` (uma branch e uma PR por tarefa, a partir da `main`)
 
 ## Etapa atual
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
-   - Feitas: T-01 (aprovada; PR #1)
-   - Pendentes: T-02 a T-14
+   - Feitas: T-01 (aprovada; PR #1, merge feito)
+   - Aguardando OK do usuário: T-02
+   - Pendentes: T-03 a T-14
 
 ## Decisões aprovadas
 - DB-01: sem resposta da Central, a operação continua PENDENTE, com aviso claro ao usuário final e botão "tentar de novo"
@@ -24,4 +25,4 @@ Branch: `feature/portabilidade-convenios`
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-Usuário faz o merge da PR #1; depois, iniciar a T-02, já aprovada (`docs/arquitetura/tarefas/T-02-central-contrato.md`).
+Usuário revisa e aprova a T-02; depois, T-03 (`docs/arquitetura/tarefas/T-03-central-cenarios.md`), em branch nova a partir da `main`.
