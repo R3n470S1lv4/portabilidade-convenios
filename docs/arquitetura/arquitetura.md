@@ -111,7 +111,7 @@ Nenhuma transação de banco fica aberta durante chamada à Central.
 - **Idempotência e concorrência**: chave gerada pela tela, com unicidade garantida pelo banco; a mesma chave segue até a Central (ADR-04).
 - **Falhas da Central**: `INDISPONIBILIDADE`, `TIMEOUT`, `RESPOSTA_INESPERADA`, `RECUSA_TECNICA`. Só uma resposta com assinatura válida pode confirmar ou rejeitar.
 - **Segredo**: `CENTRAL_HMAC_SECRET`, por variável de ambiente ou `.env` (ignorado pelo Git). Sem ela, as aplicações não sobem. Nenhum valor no repositório.
-- **Sem login [DB-04]**: serviços só em `127.0.0.1`, sem CORS, sem Actuator e sem console H2.
+- **Sem login [DB-04]**: serviços só em `127.0.0.1` (no Docker, só a porta do frontend é publicada, ADR-13), sem CORS, sem Actuator e sem console H2.
 - **Tempo e sorte**: `Clock` e `RandomGenerator` injetados; agendador desligado nos testes.
 
 ## 6. Rastreabilidade
@@ -125,7 +125,7 @@ Nenhuma transação de banco fica aberta durante chamada à Central.
 | RF-06, RNF-03, RNF-04 | T-04, T-07 a T-09, T-13 |
 | RF-07 | T-02, T-03 |
 | RNF-01, RNF-08 | T-01, T-02, T-04 |
-| Entregáveis | T-14 |
+| Entregáveis | T-14, T-15 (Docker, opcional) |
 
 ## 7. Riscos e dívidas aceitas
 
