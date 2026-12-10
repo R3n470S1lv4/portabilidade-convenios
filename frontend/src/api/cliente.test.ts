@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { responderProblema, servidor } from '../testes/servidor';
-import { enviar } from './cliente';
+import { buscar, enviar } from './cliente';
 import { ErroDaApi, MENSAGEM_SERVIDOR_INACESSIVEL, ServidorInacessivel } from './erros';
 
 const obterErro = () => enviar('/exemplo', {}).then(
@@ -22,6 +22,28 @@ describe('cliente HTTP', () => {
       status: 201,
       corpo: { recebido: { a: 1 }, tipo: 'application/json' },
     });
+  });
+
+  it('envia também os cabeçalhos pedidos', async () => {
+    servidor.use(http.post('/api/exemplo', ({ request }) => HttpResponse.json({
+      chave: request.headers.get('Idempotency-Key'),
+      tipo: request.headers.get('Content-Type'),
+    })));
+
+    expect((await enviar('/exemplo', {}, { 'Idempotency-Key': 'C1' })).corpo)
+      .toEqual({ chave: 'C1', tipo: 'application/json' });
+  });
+
+  it('busca e devolve o corpo', async () => {
+    servidor.use(http.get('/api/exemplo', () => HttpResponse.json({ a: 1 })));
+
+    expect(await buscar('/exemplo')).toEqual({ a: 1 });
+  });
+
+  it('a busca falha com os mesmos erros tipados', async () => {
+    servidor.use(http.get('/api/exemplo', () => responderProblema(403, { codigo: 'SEM_AUTORIZACAO', detail: 'Não.' })));
+
+    await expect(buscar('/exemplo')).rejects.toMatchObject({ status: 403, codigo: 'SEM_AUTORIZACAO' });
   });
 
   it('converte problem+json em erro tipado', async () => {
