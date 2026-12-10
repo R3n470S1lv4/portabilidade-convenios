@@ -25,6 +25,9 @@ node_modules/
 dist/
 coverage/
 
+# Banco local (H2)
+dados/
+
 # IDE, SO e logs
 .idea/
 *.iml
