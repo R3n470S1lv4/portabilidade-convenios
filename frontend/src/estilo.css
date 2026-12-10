@@ -1,0 +1,161 @@
+:root {
+  --texto: #1c2733;
+  --texto-suave: #4a5866;
+  --fundo: #f5f7f9;
+  --superficie: #ffffff;
+  --borda: #76838f;
+  --principal: #0b5394;
+  --principal-forte: #083d6e;
+  --erro: #a61b1b;
+  --erro-fundo: #fdecec;
+  --sucesso: #1b6e3c;
+  --sucesso-fundo: #e8f5ec;
+
+  color: var(--texto);
+  background: var(--fundo);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--principal);
+}
+
+:focus-visible {
+  outline: 3px solid #d97706;
+  outline-offset: 2px;
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 2rem;
+  padding: 0.75rem 1rem;
+  background: var(--superficie);
+  border-bottom: 1px solid #d5dbe1;
+}
+
+.cabecalho-marca {
+  margin: 0;
+  font-weight: 700;
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.menu a {
+  padding: 0.25rem 0;
+  color: var(--texto-suave);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.menu a:hover,
+.menu a[aria-current] {
+  color: var(--principal);
+  border-bottom-color: currentColor;
+}
+
+.pagina {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.formulario {
+  display: grid;
+  gap: 1rem;
+  max-width: 28rem;
+  margin-bottom: 1.5rem;
+}
+
+.campo label {
+  display: block;
+  font-weight: 600;
+}
+
+.campo input {
+  width: 100%;
+  padding: 0.5rem;
+  color: inherit;
+  font: inherit;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+}
+
+.campo input[aria-invalid='true'] {
+  border: 2px solid var(--erro);
+}
+
+.campo-erro {
+  margin: 0.25rem 0 0;
+  color: var(--erro);
+}
+
+button {
+  justify-self: start;
+  padding: 0.5rem 1.25rem;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  background: var(--principal);
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--principal-forte);
+}
+
+button:disabled {
+  background: #5c6874;
+  cursor: not-allowed;
+}
+
+.aviso {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid;
+}
+
+.aviso p {
+  margin: 0 0 0.5rem;
+}
+
+.aviso-erro {
+  background: var(--erro-fundo);
+  border-color: var(--erro);
+}
+
+.aviso-sucesso {
+  background: var(--sucesso-fundo);
+  border-color: var(--sucesso);
+}
+
+.identificador {
+  font-size: 1.25rem;
+}
+
+.so-leitor-de-tela {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

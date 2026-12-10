@@ -1,14 +1,14 @@
 # Andamento: portabilidade-convenios
 
-Branch: `feature/t-09-api-acompanhamento` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
+Branch: `feature/t-10-frontend-base` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
 
 ## Etapa atual
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
-   - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8), T-07 (PR #9), T-08 (PR #10)
-   - Em revisão pelo usuário: T-09 (PR #11), 541 testes do backend passando; `revisor-codigo` sem 🔴 nem 🟡, e os dois 🔵 de código corrigidos
-   - Pendentes: T-10 (próxima) a T-14
+   - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8), T-07 (PR #9), T-08 (PR #10), T-09 (PR #11); o backend está completo
+   - T-10: implementada, revisada e com os 7 apontamentos corrigidos; PR #12 aberta, aguarda o merge do usuário
+   - Pendentes: T-11 a T-14
 
 ## Decisões aprovadas
 - DB-01: sem resposta da Central, a operação continua PENDENTE, com aviso claro ao usuário final e botão "tentar de novo"
@@ -33,13 +33,14 @@ Branch: `feature/t-09-api-acompanhamento` (uma branch e uma PR por tarefa, a par
 
 ## Em aberto (não bloqueia)
 - Prazo de entrega
-- Node.js: necessário a partir da T-10
+- Node.js 24.24.0 está instalado via nvm, fora do PATH: `export PATH="$HOME/.nvm/versions/node/v24.24.0/bin:$PATH"`
 
 ## Pontos de atenção para as próximas tarefas
-- T-10: id com barra (`%2F`) na URL devolve 400 em HTML; validar o id na tela e não presumir JSON em todo erro
+- T-11 e T-12: id com barra (`%2F`) na URL devolve 400 em HTML; validar `?beneficiario=` e `:id` com `frontend/src/identificador.ts` antes de usá-los
+- O `fetch` não tem tempo limite: se o backend aceitar a conexão e não responder, a tela espera
 
 ## Evoluções futuras (não implementar agora)
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-O usuário revisa a PR #11 e faz o merge. Depois, com o OK dele, a T-10 (`docs/arquitetura/tarefas/T-10-frontend-base-autorizacao.md`), com o `dev-react`, em branch nova a partir da `main`. A T-10 exige Node.js, ainda não instalado.
+O usuário revisa e faz o merge da PR #12. Depois, T-11 em branch nova a partir da `main`.
