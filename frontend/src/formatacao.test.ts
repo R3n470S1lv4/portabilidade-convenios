@@ -3,15 +3,19 @@ import { formatarData, formatarDataHora, formatarMoeda } from './formatacao';
 
 describe('formatação', () => {
   it('mostra a moeda em reais', () => {
-    expect(formatarMoeda(1234.5)).toBe('R$ 1.234,50');
+    expect(formatarMoeda(1234.5)).toBe('R$\u00a01.234,50');
   });
 
   it('mostra a data simples sem passar por fuso', () => {
     expect(formatarData('2026-03-01')).toBe('01/03/2026');
   });
 
+  // Sem isto, o teste seguinte passaria em uma máquina em São Paulo mesmo se o fuso fosse esquecido.
+  it('é testada em um fuso que não é o da tela (TZ no vite.config.ts)', () => {
+    expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe('America/Los_Angeles');
+  });
+
   it('mostra data e hora no horário de São Paulo, qualquer que seja o fuso da máquina', () => {
-    expect(new Date('2026-03-01T01:30:00Z').getHours()).toBe(17);
     expect(formatarDataHora('2026-03-01T01:30:00Z')).toBe('28/02/2026, 22:30');
   });
 });
