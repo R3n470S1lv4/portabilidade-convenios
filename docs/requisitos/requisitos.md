@@ -203,6 +203,8 @@ Volume, disponibilidade e tempo de resposta não foram informados; assume-se uso
 | DB-03 | Qual o alcance da autorização? | Só o convênio informado; o backend filtra os demais (RN-01) | Toda a agenda: exporia convênios não autorizados |
 | DB-04 | Haverá login? | Não: uso local, dados fictícios e limitação declarada no README | Login simples: aumentaria o escopo |
 
+**Nota sobre a DB-03**: o desafio não prevê a agenda com convênios não autorizados nem pede o filtro. É interpretação nossa: o opt-in informa o convênio, mas a consulta da agenda não. **Evolução (com mais tempo)**: a Central oferecer a agenda filtrada por convênio (ex.: `GET /beneficiarios/{beneficiarioId}/agenda?convenioId=...`), sem enviar dados não autorizados; o filtro do backend ficaria como proteção extra.
+
 ### Não bloqueantes (seguimos com a premissa se não houver objeção)
 
 | ID | Premissa recomendada |

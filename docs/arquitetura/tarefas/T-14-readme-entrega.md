@@ -13,7 +13,7 @@ Desafio técnico fullstack (React + Java). O avaliador vai executar, ler e condu
    - como a Central foi simulada e o contrato adaptado (assinatura no cabeçalho, `Idempotency-Key`);
    - decisões, bibliotecas com justificativa, trade-offs;
    - **limitações**: sem login, só uso local com dados fictícios; conta sem criptografia no H2 local; Central em memória;
-   - o que faria com mais tempo: login e perfis, PostgreSQL, contêineres e CI, métricas, criptografia da conta, revogação do opt-in, paginação.
+   - o que faria com mais tempo: login e perfis, PostgreSQL, contêineres e CI, métricas, criptografia da conta, revogação do opt-in, paginação, agenda filtrada por convênio na própria Central (explicar a DB-03 e sua nota, requisitos, seção 8).
 2. **`docs/uso-de-ia.md`**: o fluxo (requisitos, arquitetura, implementação por tarefa, com OK humano), papel de cada agente, prompts e restrições (aponte `CLAUDE.md` e `.claude/agents/`), specs, e exemplos **reais**, com arquivo ou commit, de resultados que orientaram a implementação. Não invente: o que não achar registrado, liste no relatório para o usuário completar.
 3. **`docs/apresentacao.md`** (até 2 páginas): roteiro da demonstração, decisões com defesa e crítica, perguntas prováveis do code review com resposta curta.
 4. **Verificação**: suíte completa (Java e frontend) e, com Central e backend no ar, uma passada por `BENEF-CONFIRMA`, `BENEF-REJEITA`, `BENEF-TIMEOUT` e `BENEF-INDISPONIVEL` (com nova tentativa) por `curl`, conferindo status e trilha; reinício do backend no meio de uma operação (CA-04.6). Encerre só os processos que iniciou.

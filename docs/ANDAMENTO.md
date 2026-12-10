@@ -10,7 +10,7 @@ Branch: `feature/portabilidade-convenios`
 ## Decisões aprovadas
 - DB-01: sem resposta da Central, a operação continua PENDENTE, com aviso claro ao usuário final e botão "tentar de novo"
 - DB-02: conta de recebimento passa a valer na confirmação, registrada na plataforma, sem chamada extra à Central
-- DB-03: autorização vale só para o convênio informado; o backend filtra os demais
+- DB-03: autorização vale só para o convênio informado; o backend filtra os demais (evolução futura: filtro na própria Central)
 - DB-04: sem login; uso local, dados fictícios e limitação declarada no README
 
 ## Em aberto (não bloqueia)
