@@ -7,7 +7,7 @@ Branch: `feature/t-03-central-cenarios` (uma branch e uma PR por tarefa, a parti
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
    - Feitas e com merge: T-01 (PR #1), T-02 (PR #2)
-   - Em andamento: T-03
+   - Em revisão na PR: T-03
    - Pendentes: T-04 a T-14
 
 ## Decisões aprovadas
@@ -26,4 +26,4 @@ Branch: `feature/t-03-central-cenarios` (uma branch e uma PR por tarefa, a parti
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-Concluir a T-03 com o `dev-java` (`docs/arquitetura/tarefas/T-03-central-cenarios.md`). Ao fim: conferir os testes, apresentar e oferecer a PR; o usuário revisa na PR antes de aprovar e faz o merge.
+Usuário revisa a PR da T-03 e faz o merge. Depois: branch nova a partir da `main` e T-04, cliente da Central (`docs/arquitetura/tarefas/T-04-cliente-central.md`), com o `dev-java`.
