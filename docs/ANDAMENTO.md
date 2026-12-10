@@ -7,7 +7,7 @@ Branch: `feature/refatoracao-nulos-excecoes` (uma branch e uma PR por tarefa, a 
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
    - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7)
-   - Em andamento: refatoração de nulos e exceções, antes da T-07
+   - Em revisão pelo usuário, na PR: refatoração de nulos e exceções (`docs/implementacao/refatoracao-nulos-excecoes.md`)
    - Pendentes: T-07 (próxima) a T-14
 
 ## Decisões aprovadas
@@ -16,6 +16,7 @@ Branch: `feature/refatoracao-nulos-excecoes` (uma branch e uma PR por tarefa, a 
 - DB-03: autorização vale só para o convênio informado; o backend filtra os demais (evolução futura: filtro na própria Central)
 - DB-04: sem login; uso local, dados fictícios e limitação declarada no README
 - Persistência do backend: Spring Data JPA no lugar de JdbcClient, por ser o mais comum no mercado; H2 e Flyway continuam (ADR-03)
+- Exceções dedicadas ao negócio, uma por conceito; as genéricas ficam só para falha técnica (ex.: SHA-256 indisponível, configuração inválida)
 - Sem Lombok, nem para o log: continua o `LoggerFactory` (motivo no ADR-12)
 - A Central não recusa parcela inexistente ou liquidada; quem checa é o backend, na T-06
 - Id de parcela fora do formato: falha da Central (502), mesmo derrubando a agenda inteira
@@ -37,7 +38,4 @@ Branch: `feature/refatoracao-nulos-excecoes` (uma branch e uma PR por tarefa, a 
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-1. Concluir a refatoração, sem mudar o comportamento. O `dev-java` aplica ao código existente duas regras do seu perfil: as 28 checagens `== null`/`!= null` e as 30 exceções genéricas de negócio, domínio ou integração. As 10 de falha técnica (ex.: SHA-256 indisponível, chave de configuração) ficam. Ex.: `CentralConveniosHttp` deve capturar `ParcelaInvalidaException`, não `IllegalArgumentException`.
-2. Depois, quando o usuário pedir, a T-07 (`docs/arquitetura/tarefas/T-07-estados.md`).
-
-Ao fim de cada uma: `revisor-codigo`, conferir os testes, apresentar e oferecer a PR.
+O usuário revisa a PR da refatoração e faz o merge. Depois, quando ele pedir: criar a branch da T-07 a partir da `main` atualizada e chamar o `dev-java` (`docs/arquitetura/tarefas/T-07-estados.md`). Ao fim: `revisor-codigo`, conferir os testes, apresentar e oferecer a PR.
