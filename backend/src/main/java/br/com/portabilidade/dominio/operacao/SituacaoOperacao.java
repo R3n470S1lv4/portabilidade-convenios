@@ -60,19 +60,19 @@ public final class SituacaoOperacao {
 
     private static void validarStatus(StatusOperacao status) {
         if (Objects.isNull(status)) {
-            throw new IllegalArgumentException("status é obrigatório");
+            throw new SituacaoOperacaoInvalidaException("status é obrigatório");
         }
     }
 
     private static void validarMotivoSoNaRejeicao(StatusOperacao status, String motivoRejeicao) {
         if (Objects.nonNull(motivoRejeicao) && status != StatusOperacao.REJEITADA) {
-            throw new IllegalArgumentException("só a operação rejeitada tem motivo de rejeição");
+            throw new SituacaoOperacaoInvalidaException("só a operação rejeitada tem motivo de rejeição");
         }
     }
 
     private static void validarContaVigenteSoNaConfirmacao(StatusOperacao status, Instant contaVigenteDesde) {
         if (Objects.nonNull(contaVigenteDesde) && status != StatusOperacao.CONFIRMADA) {
-            throw new IllegalArgumentException("só a operação confirmada tem conta vigente");
+            throw new SituacaoOperacaoInvalidaException("só a operação confirmada tem conta vigente");
         }
     }
 }

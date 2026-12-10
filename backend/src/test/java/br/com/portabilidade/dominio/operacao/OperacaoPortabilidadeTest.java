@@ -1,7 +1,7 @@
 package br.com.portabilidade.dominio.operacao;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -84,7 +84,7 @@ class OperacaoPortabilidadeTest {
 
     @Test
     void parcelaRepetidaEhRecusada() {
-        assertThatIllegalArgumentException()
+        assertThatExceptionOfType(SolicitacaoPortabilidadeInvalidaException.class)
                 .isThrownBy(() -> solicitacaoDe(PARCELA_DE_MARCO, parcela("P01", "1.00", "2030-04-05")))
                 .withMessageContaining("duas vezes");
     }
@@ -92,19 +92,21 @@ class OperacaoPortabilidadeTest {
     @ParameterizedTest
     @NullAndEmptySource
     void semParcelasEhRecusada(List<ParcelaDaOperacao> semParcelas) {
-        assertThatIllegalArgumentException().isThrownBy(() -> solicitacao(semParcelas, CONTA));
+        assertThatExceptionOfType(SolicitacaoPortabilidadeInvalidaException.class)
+                .isThrownBy(() -> solicitacao(semParcelas, CONTA));
     }
 
     @Test
     void semContaEhRecusada() {
-        assertThatIllegalArgumentException().isThrownBy(() -> solicitacao(List.of(PARCELA_DE_MARCO), null));
+        assertThatExceptionOfType(SolicitacaoPortabilidadeInvalidaException.class)
+                .isThrownBy(() -> solicitacao(List.of(PARCELA_DE_MARCO), null));
     }
 
     @Test
     void soARejeitadaTemMotivoESoAConfirmadaTemContaVigente() {
-        assertThatIllegalArgumentException().isThrownBy(
+        assertThatExceptionOfType(SituacaoOperacaoInvalidaException.class).isThrownBy(
                 () -> SituacaoOperacao.reconstruir(StatusOperacao.CONFIRMADA, "PROT-1", "motivo", AGORA));
-        assertThatIllegalArgumentException().isThrownBy(
+        assertThatExceptionOfType(SituacaoOperacaoInvalidaException.class).isThrownBy(
                 () -> SituacaoOperacao.reconstruir(StatusOperacao.PENDENTE, "PROT-1", null, AGORA));
     }
 

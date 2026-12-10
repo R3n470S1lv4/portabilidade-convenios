@@ -40,43 +40,43 @@ public record Parcela(String parcelaId, String convenioId, BigDecimal valor, Loc
         validarCampoObrigatorio("parcelaId", parcelaId);
         boolean foraDoFormato = !FORMATO_DO_PARCELA_ID.matcher(parcelaId).matches();
         if (foraDoFormato) {
-            throw new IllegalArgumentException("parcelaId fora do formato");
+            throw new ParcelaInvalidaException("parcelaId fora do formato");
         }
     }
 
     private static void validarCampoObrigatorio(String nomeDoCampo, String valorDoCampo) {
         if (StringUtils.isBlank(valorDoCampo)) {
-            throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
+            throw new ParcelaInvalidaException(nomeDoCampo + " é obrigatório");
         }
     }
 
     private static void validarDataDesconto(LocalDate dataDesconto) {
         if (Objects.isNull(dataDesconto)) {
-            throw new IllegalArgumentException("dataDesconto é obrigatória");
+            throw new ParcelaInvalidaException("dataDesconto é obrigatória");
         }
     }
 
     // Antes da conversão: com um expoente enorme, como 1e50000000, o setScale levaria dezenas de segundos.
     private static void validarGrandezaDoValor(BigDecimal valor) {
         if (Objects.isNull(valor)) {
-            throw new IllegalArgumentException("valor é obrigatório");
+            throw new ParcelaInvalidaException("valor é obrigatório");
         }
         // Em long, porque com expoentes extremos a subtração não cabe em int.
         long digitosInteiros = (long) valor.precision() - valor.scale();
         boolean grandezaExcessiva = digitosInteiros > MAXIMO_DE_DIGITOS_INTEIROS || valor.scale() > ESCALA_MAXIMA;
         if (grandezaExcessiva) {
-            throw new IllegalArgumentException("valor tem dígitos demais");
+            throw new ParcelaInvalidaException("valor tem dígitos demais");
         }
     }
 
     private static void validarValorPermitidoNoStatus(BigDecimal valor, String status) {
         boolean negativo = valor.signum() < 0;
         if (negativo) {
-            throw new IllegalArgumentException("valor não pode ser negativo");
+            throw new ParcelaInvalidaException("valor não pode ser negativo");
         }
         boolean abertaSemValor = status.equals(ABERTA) && valor.signum() == 0;
         if (abertaSemValor) {
-            throw new IllegalArgumentException("parcela aberta deve ter valor maior que zero");
+            throw new ParcelaInvalidaException("parcela aberta deve ter valor maior que zero");
         }
     }
 
@@ -85,7 +85,7 @@ public record Parcela(String parcelaId, String convenioId, BigDecimal valor, Loc
         try {
             return valor.setScale(CASAS_DECIMAIS, RoundingMode.UNNECESSARY);
         } catch (ArithmeticException e) {
-            throw new IllegalArgumentException("valor deve ter no máximo " + CASAS_DECIMAIS + " casas decimais", e);
+            throw new ParcelaInvalidaException("valor deve ter no máximo " + CASAS_DECIMAIS + " casas decimais", e);
         }
     }
 }

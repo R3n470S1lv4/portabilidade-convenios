@@ -8,6 +8,7 @@ import br.com.portabilidade.aplicacao.porta.PedidoPortabilidade;
 import br.com.portabilidade.aplicacao.porta.ResultadoConsulta;
 import br.com.portabilidade.aplicacao.porta.ResultadoRegistro;
 import br.com.portabilidade.dominio.agenda.Parcela;
+import br.com.portabilidade.dominio.agenda.ParcelaInvalidaException;
 import br.com.portabilidade.dominio.operacao.MotivoRejeicao;
 import br.com.portabilidade.infra.central.MensagensCentral.AutorizacaoRecebida;
 import br.com.portabilidade.infra.central.MensagensCentral.ParcelaRecebida;
@@ -134,7 +135,7 @@ class CentralConveniosHttp implements CentralConvenios {
         }
         try {
             return recebida.paraDominio();
-        } catch (IllegalArgumentException e) {
+        } catch (ParcelaInvalidaException e) {
             throw inesperada("parcela inválida");
         }
     }
@@ -222,7 +223,7 @@ class CentralConveniosHttp implements CentralConvenios {
 
     private static void validarIdentificadorNoCaminho(String identificador) {
         if (mudariaOCaminho(identificador)) {
-            throw new IllegalArgumentException("identificador não pode ser . ou ..");
+            throw new IdentificadorInvalidoException("identificador não pode ser . ou ..");
         }
     }
 

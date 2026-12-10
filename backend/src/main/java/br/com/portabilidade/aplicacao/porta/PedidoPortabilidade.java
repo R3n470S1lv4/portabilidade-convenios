@@ -21,13 +21,13 @@ public record PedidoPortabilidade(UUID chaveIdempotencia, String beneficiarioId,
 
     private static void validarChaveIdempotencia(UUID chaveIdempotencia) {
         if (Objects.isNull(chaveIdempotencia)) {
-            throw new IllegalArgumentException("chaveIdempotencia é obrigatória");
+            throw new PedidoPortabilidadeInvalidoException("chaveIdempotencia é obrigatória");
         }
     }
 
     private static void validarParcelas(List<String> parcelas) {
         if (ObjectUtils.isEmpty(parcelas)) {
-            throw new IllegalArgumentException("ao menos uma parcela é obrigatória");
+            throw new PedidoPortabilidadeInvalidoException("ao menos uma parcela é obrigatória");
         }
         for (String parcelaId : parcelas) {
             validarCampoObrigatorio("parcelaId", parcelaId);
@@ -36,13 +36,13 @@ public record PedidoPortabilidade(UUID chaveIdempotencia, String beneficiarioId,
 
     private static void validarContaRecebimento(ContaRecebimento contaRecebimento) {
         if (Objects.isNull(contaRecebimento)) {
-            throw new IllegalArgumentException("contaRecebimento é obrigatória");
+            throw new PedidoPortabilidadeInvalidoException("contaRecebimento é obrigatória");
         }
     }
 
     private static void validarCampoObrigatorio(String nomeDoCampo, String valor) {
         if (StringUtils.isBlank(valor)) {
-            throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
+            throw new PedidoPortabilidadeInvalidoException(nomeDoCampo + " é obrigatório");
         }
     }
 

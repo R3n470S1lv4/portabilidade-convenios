@@ -1,7 +1,7 @@
 package br.com.portabilidade.dominio.operacao;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -26,8 +26,11 @@ class ContaRecebimentoTest {
     @NullSource
     @ValueSource(strings = {"", "  "})
     void recusaContaIncompleta(String ausente) {
-        assertThatIllegalArgumentException().isThrownBy(() -> new ContaRecebimento(ausente, "0042", "98765-4"));
-        assertThatIllegalArgumentException().isThrownBy(() -> new ContaRecebimento("001", ausente, "98765-4"));
-        assertThatIllegalArgumentException().isThrownBy(() -> new ContaRecebimento("001", "0042", ausente));
+        assertThatExceptionOfType(ContaRecebimentoInvalidaException.class)
+                .isThrownBy(() -> new ContaRecebimento(ausente, "0042", "98765-4"));
+        assertThatExceptionOfType(ContaRecebimentoInvalidaException.class)
+                .isThrownBy(() -> new ContaRecebimento("001", ausente, "98765-4"));
+        assertThatExceptionOfType(ContaRecebimentoInvalidaException.class)
+                .isThrownBy(() -> new ContaRecebimento("001", "0042", ausente));
     }
 }

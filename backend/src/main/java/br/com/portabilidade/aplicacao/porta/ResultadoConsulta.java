@@ -13,7 +13,7 @@ public sealed interface ResultadoConsulta {
         public Pendente {
             boolean esperaInvalida = Objects.isNull(espera) || espera.isNegative();
             if (esperaInvalida) {
-                throw new IllegalArgumentException("espera deve ser zero ou positiva");
+                throw new EsperaInvalidaException("espera deve ser zero ou positiva");
             }
         }
 

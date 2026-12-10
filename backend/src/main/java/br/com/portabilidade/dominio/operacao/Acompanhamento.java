@@ -48,7 +48,7 @@ public final class Acompanhamento {
 
     private static void validarCampoObrigatorio(String nomeDoCampo, Object valor) {
         if (Objects.isNull(valor)) {
-            throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
+            throw new AcompanhamentoInvalidoException(nomeDoCampo + " é obrigatório");
         }
     }
 

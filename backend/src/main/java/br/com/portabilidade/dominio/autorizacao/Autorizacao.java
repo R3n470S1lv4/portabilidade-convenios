@@ -19,13 +19,13 @@ public record Autorizacao(String autorizacaoId, String beneficiarioId, String co
 
     private static void validarCampoObrigatorio(String nomeDoCampo, String valor) {
         if (StringUtils.isBlank(valor)) {
-            throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
+            throw new AutorizacaoInvalidaException(nomeDoCampo + " é obrigatório");
         }
     }
 
     private static void validarRegistradaEm(Instant registradaEm) {
         if (Objects.isNull(registradaEm)) {
-            throw new IllegalArgumentException("registradaEm é obrigatória");
+            throw new AutorizacaoInvalidaException("registradaEm é obrigatória");
         }
     }
 }

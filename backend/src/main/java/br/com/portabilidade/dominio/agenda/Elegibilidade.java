@@ -18,7 +18,7 @@ public sealed interface Elegibilidade {
 
         public Inelegivel {
             if (Objects.isNull(motivo)) {
-                throw new IllegalArgumentException("motivo é obrigatório");
+                throw new ElegibilidadeInvalidaException("motivo é obrigatório");
             }
         }
 

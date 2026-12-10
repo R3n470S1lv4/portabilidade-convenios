@@ -17,20 +17,20 @@ public record ParcelaDaOperacao(String parcelaId, String convenioId, BigDecimal 
 
     private static void validarCampoObrigatorio(String nomeDoCampo, String valorDoCampo) {
         if (StringUtils.isBlank(valorDoCampo)) {
-            throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
+            throw new ParcelaDaOperacaoInvalidaException(nomeDoCampo + " é obrigatório");
         }
     }
 
     private static void validarValor(BigDecimal valor) {
         boolean positivo = Objects.nonNull(valor) && valor.signum() > 0;
         if (!positivo) {
-            throw new IllegalArgumentException("valor deve ser maior que zero");
+            throw new ParcelaDaOperacaoInvalidaException("valor deve ser maior que zero");
         }
     }
 
     private static void validarDataDesconto(LocalDate dataDesconto) {
         if (Objects.isNull(dataDesconto)) {
-            throw new IllegalArgumentException("dataDesconto é obrigatória");
+            throw new ParcelaDaOperacaoInvalidaException("dataDesconto é obrigatória");
         }
     }
 }

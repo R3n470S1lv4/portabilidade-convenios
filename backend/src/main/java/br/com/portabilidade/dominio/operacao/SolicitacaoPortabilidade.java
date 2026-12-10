@@ -27,30 +27,30 @@ public record SolicitacaoPortabilidade(UUID chaveIdempotencia, String impressaoC
 
     private static void validarChaveIdempotencia(UUID chaveIdempotencia) {
         if (Objects.isNull(chaveIdempotencia)) {
-            throw new IllegalArgumentException("chaveIdempotencia é obrigatória");
+            throw new SolicitacaoPortabilidadeInvalidaException("chaveIdempotencia é obrigatória");
         }
     }
 
     private static void validarCampoObrigatorio(String nomeDoCampo, String valor) {
         if (StringUtils.isBlank(valor)) {
-            throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
+            throw new SolicitacaoPortabilidadeInvalidaException(nomeDoCampo + " é obrigatório");
         }
     }
 
     private static void validarParcelas(List<ParcelaDaOperacao> parcelas) {
         if (ObjectUtils.isEmpty(parcelas)) {
-            throw new IllegalArgumentException("ao menos uma parcela é obrigatória");
+            throw new SolicitacaoPortabilidadeInvalidaException("ao menos uma parcela é obrigatória");
         }
         long idsDistintos = parcelas.stream().map(ParcelaDaOperacao::parcelaId).distinct().count();
         boolean temRepetida = idsDistintos < parcelas.size();
         if (temRepetida) {
-            throw new IllegalArgumentException("a mesma parcela não pode aparecer duas vezes");
+            throw new SolicitacaoPortabilidadeInvalidaException("a mesma parcela não pode aparecer duas vezes");
         }
     }
 
     private static void validarContaRecebimento(ContaRecebimento contaRecebimento) {
         if (Objects.isNull(contaRecebimento)) {
-            throw new IllegalArgumentException("contaRecebimento é obrigatória");
+            throw new SolicitacaoPortabilidadeInvalidaException("contaRecebimento é obrigatória");
         }
     }
 

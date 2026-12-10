@@ -2,6 +2,7 @@ package br.com.portabilidade.infra.central;
 
 import br.com.portabilidade.aplicacao.porta.PedidoPortabilidade;
 import br.com.portabilidade.dominio.agenda.Parcela;
+import br.com.portabilidade.dominio.agenda.ParcelaInvalidaException;
 import br.com.portabilidade.dominio.operacao.ContaRecebimento;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -44,7 +45,7 @@ final class MensagensCentral {
     record ParcelaRecebida(String parcelaId, String convenioId, BigDecimal valor, LocalDate dataDesconto,
             String status) {
 
-        /** @throws IllegalArgumentException se a parcela for inválida */
+        /** @throws ParcelaInvalidaException se a parcela for inválida */
         Parcela paraDominio() {
             return new Parcela(parcelaId, convenioId, valor, dataDesconto, status);
         }
