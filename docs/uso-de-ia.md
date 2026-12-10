@@ -37,14 +37,13 @@ Cada regra é rastreável. Exemplo, o duplo clique: `CA-03.4` ([requisitos](requ
 
 ## Resultados que orientaram a implementação
 
-**A pessoa mudou o rumo da IA**
+**Decisões e correções da pessoa**
 
 | O que houve | Efeito | Registro |
 |---|---|---|
 | A arquitetura propunha `JdbcClient` | Trocado por Spring Data JPA, mais comum no mercado | `d1e6549`, ADR-03 |
 | Central sem resposta: criar o status FALHA? | Não: segue PENDENTE, com aviso e nova tentativa | DB-01, ADR-06 |
 | Lombok, avaliado na T-05 | Recusado: ganho pequeno | `a1b8f7b`, ADR-12 |
-| Comentário na PR #4: o nome do método `exigirTexto` era estranho | Método renomeado, e a regra de nomes foi para o perfil do agente | `7dd188d`, [T-04](implementacao/T-04.md) |
 | Preferência por utilitários a comparações com `null` e por exceções de negócio | Regras no perfil e refatoração | `b87554d`, `d8df5bb`, PR #8 |
 
 **A revisão achou o que os testes não viam**
@@ -52,8 +51,9 @@ Cada regra é rastreável. Exemplo, o duplo clique: `CA-03.4` ([requisitos](requ
 | Problema | Correção |
 |---|---|
 | Um valor como `1e50000000` vindo da Central travava a consulta (20 s no teste) | `ffe3249` |
+| O nome do método `exigirTexto` não dizia o que ele fazia (comentário na PR #4) | Renomeado em `ffe3249`; a regra de nomes foi para o perfil do agente em `7dd188d` |
 | A conta podia aparecer no log em DEBUG | `3d90ef0` |
-| Uma gravação com dados antigos podia desfazer uma decisão final | `3a5b882` |
+| Risco ainda sem efeito: a porta de gravação permitia que dados antigos desfizessem uma decisão final | `3a5b882` |
 | Erro da nova tentativa sumia para quem saía da tela e voltava | `b642dfd` |
 
 **Os testes foram testados.** Em várias tarefas, defeitos foram postos de propósito para ver se os testes acusavam. Na T-08, 9 de 10 foram pegos, e o décimo revelou uma conferência que faltava. Na T-11, um de 11 passou, e o teste foi corrigido.
@@ -61,7 +61,7 @@ Cada regra é rastreável. Exemplo, o duplo clique: `CA-03.4` ([requisitos](requ
 **O que a IA errou**
 
 - Testes instáveis: um teste da T-12 deixava uma consulta vazar para o seguinte (`40807a8`).
-- Confiança em um teste que não imitava a realidade: o ADR-05 diz que nada se perde numa queda, e os testes concordavam. O teste de reinício encerrava a aplicação **de forma ordenada**. Só na T-14, matando o processo, apareceu a perda do último segundo de gravações ([T-14](implementacao/T-14.md)).
+- Confiança em um teste que não imitava a realidade: o ADR-05 diz que nada se perde numa queda, e os testes concordavam. O teste de reinício encerrava a aplicação **de forma ordenada**. Só na T-14, matando o processo, apareceu a perda das últimas gravações, corrigida em `2b27637` com um teste que mata o processo ([T-14](implementacao/T-14.md)).
 
 ## Aprendizados
 

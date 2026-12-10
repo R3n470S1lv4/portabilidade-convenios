@@ -134,8 +134,8 @@ Alternativas descartadas nos [ADRs](docs/arquitetura/adr/ADRs.md).
 
 - **Sem login** e sem HTTPS: uso local, com dados fictícios.
 - **Conta bancária sem criptografia** no H2 local, pois é necessária para reenviar o pedido. Nas telas e na API aparece mascarada.
-- **Queda abrupta do backend** (processo morto, falta de energia): o H2 grava em disco com atraso e pode perder cerca do último segundo, inclusive uma operação já aceita. O encerramento normal não perde nada. Falha conhecida, ainda não corrigida; detalhes em [T-14.md](docs/implementacao/T-14.md).
-- **Central em memória**: se só ela reiniciar, esquece os protocolos, e as operações pendentes ficam com falha de integração, sem recuperação.
+- **Queda de energia** pode perder as últimas gravações, inclusive uma operação já aceita: o H2 não força a escrita física no disco. Se só o processo do backend morre, nada confirmado se perde.
+- **Central em memória**: se só ela reiniciar, esquece os protocolos, e as operações pendentes que já tinham protocolo ficam com falha de integração, sem recuperação. As sem protocolo são reenviadas.
 - **Sem a Central não se cria operação**: a elegibilidade é sempre conferida nela.
 - **Sem tempo limite nas chamadas da tela**: se o backend aceitar a conexão e não responder, a tela espera até ser recarregada.
 - **Erro inesperado nosso** em uma operação se repete a cada 30 s, sem limite, só com registro no log.
@@ -143,11 +143,10 @@ Alternativas descartadas nos [ADRs](docs/arquitetura/adr/ADRs.md).
 
 ## Com mais tempo
 
-1. **Gravação imediata em disco** e teste de queda abrupta.
-2. **Login e perfis**, com o operador registrado na trilha.
-3. **PostgreSQL**, contêineres e CI.
-4. **Criptografia da conta** no banco.
-5. **Agenda filtrada na própria Central.** O desafio não prevê agenda com convênios não autorizados; tratamos o opt-in como válido só para o convênio informado, e o backend descarta os demais. Melhor seria a Central nem os enviar (ex.: `GET /beneficiarios/{id}/agenda?convenioId=...`), com o nosso filtro como proteção extra.
-6. **Revogação do opt-in**.
-7. **Métricas e alertas**: falhas da Central e operações paradas.
-8. **Tempo limite na tela, paginação** e testes automáticos de ponta a ponta no navegador.
+1. **Login e perfis**, com o operador registrado na trilha.
+2. **PostgreSQL**, que também resiste à queda de energia, contêineres e CI.
+3. **Criptografia da conta** no banco.
+4. **Agenda filtrada na própria Central.** O desafio não prevê agenda com convênios não autorizados; tratamos o opt-in como válido só para o convênio informado, e o backend descarta os demais. Melhor seria a Central nem os enviar (ex.: `GET /beneficiarios/{id}/agenda?convenioId=...`), com o nosso filtro como proteção extra.
+5. **Revogação do opt-in**.
+6. **Métricas e alertas**: falhas da Central e operações paradas.
+7. **Tempo limite na tela, paginação** e testes automáticos de ponta a ponta no navegador.

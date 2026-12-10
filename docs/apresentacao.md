@@ -2,8 +2,8 @@
 
 ## Preparação
 - Subir as três aplicações e zerar os dados ([README](../README.md)).
-- Registrar antes o opt-in de `BENEF-CONFIRMA`, `BENEF-REJEITA` e `BENEF-INDISPONIVEL`, todos com `CONV-A`.
-- Se quiser mostrar `BENEF-LENTO`, criar a operação 5 min antes.
+- Registrar antes o opt-in de `BENEF-CONFIRMA`, `BENEF-REJEITA`, `BENEF-INDISPONIVEL` e `BENEF-LENTO`, todos com `CONV-A`.
+- Se quiser mostrar também o aviso de análise prolongada, criar uma operação de `BENEF-LENTO` 5 min antes.
 
 ## Demonstração (cerca de 8 min)
 
@@ -14,7 +14,7 @@
 | 3. `BENEF-CONFIRMA`: criar e acompanhar | Status muda sozinho; conta passa a vigente; trilha |
 | 4. `BENEF-REJEITA` | Motivo da Central; parcelas voltam a ficar livres |
 | 5. Voltar ao `BENEF-INDISPONIVEL` | PENDENTE, nunca rejeitada; trilha com as 5 falhas; **Tentar de novo** |
-| 6. Reiniciar o backend (`Ctrl+C`) com uma operação pendente | O acompanhamento continua, com o mesmo protocolo |
+| 6. Criar uma operação de `BENEF-LENTO`, esperar o protocolo e reiniciar o backend (`Ctrl+C` e subir de novo) | Continua pendente, com o mesmo protocolo e a mesma trilha |
 
 ## Decisões: defesa e crítica
 
@@ -25,11 +25,11 @@
 | Falha não é rejeição (ADR-06) | O operador sabe se a Central negou ou se não respondeu | Duas situações por operação; exige explicação |
 | Central separada (ADR-01) | Timeout e assinatura são reais | Um processo a mais; memória se perde ao reiniciar |
 | Domínio separado do JPA (ADR-02) | Regras testadas em Java puro | Conversões que um CRUD dispensaria |
-| H2 (ADR-03) | Nada a instalar | Atraso na gravação em disco; em produção, PostgreSQL |
+| H2 (ADR-03) | Nada a instalar | Uma queda de energia pode perder as últimas gravações; em produção, PostgreSQL |
 
 ## Perguntas prováveis
 
-**Onde está a regra de negócio?** Em `OperacaoPortabilidade`: só muda por métodos como `confirmar` e `rejeitar`, e cada mudança de status gera o evento da trilha.
+**Onde está a regra de negócio?** No pacote `dominio`. `PoliticaElegibilidade` decide se a parcela pode ser portada. `OperacaoPortabilidade` só muda por métodos como `confirmar` e `rejeitar`, e cada mudança de status gera o evento da trilha.
 
 **Dois cliques ao mesmo tempo?** A tela trava o segundo. Se os dois passarem, levam a mesma chave: o banco aceita um, e o outro recebe a operação existente.
 
@@ -41,11 +41,11 @@
 
 **Dois processamentos da mesma operação?** Quem processa a toma por 30 s, e o resultado só é gravado se a versão ainda for a mesma.
 
-**Como funciona o retry?** Timeout de 5 s; 5 tentativas, com esperas de 1, 2, 4 e 8 s. Pendente não é falha: consulta a 2, 4, 8, 16 e 30 s, por até 5 min. Recusa técnica (ex.: assinatura) não se repete.
+**Como funciona o retry?** Timeout de 5 s; 5 tentativas, com esperas de 1, 2, 4 e 8 s. Pendente não é falha: a plataforma consulta de novo por até 5 min, com espera de 2, 4, 8, 16 e 30 s, ou a que a Central pedir no `Retry-After`. A Central simulada pede 2 s; por isso, na demonstração, as consultas são a cada 2 s. Recusa técnica (ex.: assinatura) não se repete.
 
 **Por que a assinatura inclui a correlação?** Para que a resposta de uma chamada não seja aproveitada em outra. O horário (±300 s) limita o reuso, mas não impede repetir a mesma requisição dentro da janela.
 
-**Cai no meio, perde algo?** Em reinício normal, não. Em queda abrupta, o H2 pode perder cerca de 1 s de gravações, inclusive uma operação já aceita; foi descoberto na verificação final. Com `WRITE_DELAY=0` no endereço do banco, não houve perda nos ensaios. Um reenvio pela tela com a mesma chave não duplica na Central; um pedido novo, com outra chave, poderia duplicar.
+**Cai no meio, perde algo?** Se o processo morre, nada confirmado se perde. Perdia até a verificação final, que o matou de propósito: o H2 gravava com atraso. A correção foi `WRITE_DELAY=0`, com teste que mata o processo (`QuedaAbruptaTest`). Se a resposta não chegou à tela, **Tentar de novo** usa a mesma chave e não duplica. Falta a queda de energia, pois o H2 não força a escrita física: uma operação já aceita poderia sumir, e um pedido novo, com outra chave, duplicaria o que a Central já tivesse recebido.
 
 **Por que H2 e JPA?** H2 para o avaliador não instalar nada; JPA por ser o mais comum. Trocar de banco afeta só `infra/persistencia` e as migrações.
 
