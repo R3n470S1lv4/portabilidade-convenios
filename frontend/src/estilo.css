@@ -146,6 +146,16 @@ button:disabled {
   border-color: var(--sucesso);
 }
 
+.aviso-alerta {
+  margin-bottom: 1rem;
+  background: #fff4e0;
+  border-color: #7a4a00;
+}
+
+.aviso-alerta .aviso {
+  margin-bottom: 0.5rem;
+}
+
 .aviso ul {
   margin: 0 0 0.5rem;
 }

@@ -150,7 +150,7 @@ describe('detalhe da operação', () => {
     const consultas = simularOperacao(naoResponder);
     renderizarAplicacao('/operacoes/OP-1');
 
-    expect(screen.getByRole('status')).toHaveTextContent('Carregando a operação...');
+    expect(screen.getByText('Carregando a operação...').closest('[role=status]')).not.toBeNull();
     // Se o teste terminasse antes, a consulta gastaria a primeira resposta do teste seguinte.
     await waitFor(() => expect(consultas).toHaveLength(1));
   });
