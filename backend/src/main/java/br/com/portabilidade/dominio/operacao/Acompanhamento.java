@@ -79,7 +79,8 @@ public final class Acompanhamento {
         }
         int falhas = falhasConsecutivas + 1;
         boolean naoAdiantaRepetir = tipo == TipoFalha.RECUSA_TECNICA;
-        if (estaEmNovaTentativa() || naoAdiantaRepetir || politica.atingiuLimiteDeFalhas(falhas)) {
+        boolean deveParar = estaEmNovaTentativa() || naoAdiantaRepetir || politica.atingiuLimiteDeFalhas(falhas);
+        if (deveParar) {
             return new Acompanhamento(SituacaoAcompanhamento.FALHA_INTEGRACAO, falhas, consultasPendentes, desde,
                     SEM_PROXIMA_EXECUCAO, agora);
         }

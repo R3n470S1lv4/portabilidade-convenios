@@ -44,7 +44,8 @@ public final class OperacaoPortabilidade {
 
     /** A Central registrou a operação. Só o primeiro protocolo vale. */
     public void registrarProtocolo(String protocolo, PoliticaAcompanhamento politica, Instant agora) {
-        if (situacao.foiDecidida() || situacao.temProtocolo()) {
+        boolean protocoloJaNaoVale = situacao.foiDecidida() || situacao.temProtocolo();
+        if (protocoloJaNaoVale) {
             return;
         }
         Instant recebidoEm = limitarPrecisao(agora);
