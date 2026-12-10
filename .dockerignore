@@ -1,0 +1,17 @@
+# Lista do que entra: um segredo novo ou o banco local ficam fora mesmo que ninguém se lembre deles.
+**
+
+!pom.xml
+!backend/pom.xml
+!backend/src
+!central-simulada/pom.xml
+!central-simulada/src
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/src
+!docker/nginx.conf
+
+**/.env*

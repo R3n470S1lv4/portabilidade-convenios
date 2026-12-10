@@ -56,6 +56,18 @@ $bytes = New-Object byte[] 32
 
 Ou copie `.env.example` para `.env` e preencha com um texto aleatório de 32 caracteres ou mais. Depois, use os comandos acima com `.\mvnw.cmd` no lugar de `./mvnw` e, no frontend, um comando por linha (`cd frontend`, `npm ci`, `npm run dev`). O passo a passo foi testado só no Linux.
 
+### Com Docker (opcional)
+
+Em vez dos passos acima, sem instalar Java nem Node. **Pré-requisito**: Docker com Compose v2; só a porta 5173 precisa estar livre. Crie a chave (passo 1) e, na raiz:
+
+```bash
+docker compose up --build    # sobe tudo em http://127.0.0.1:5173
+docker compose down          # para e mantém o banco
+docker compose down -v       # para e apaga o banco
+```
+
+Todos precisam do `.env`, inclusive para parar. O `down` apaga a memória da Central: espere as operações pendentes terminarem antes de parar (ver [limitações](#trade-offs-e-limitações)). O banco do Docker fica em um volume próprio, separado dos dados da execução com Maven.
+
 ### Testes
 
 ```bash
@@ -144,7 +156,7 @@ Alternativas descartadas nos [ADRs](docs/arquitetura/adr/ADRs.md).
 ## Com mais tempo
 
 1. **Login e perfis**, com o operador registrado na trilha.
-2. **PostgreSQL**, que também resiste à queda de energia, contêineres e CI.
+2. **PostgreSQL**, que também resiste à queda de energia, e CI.
 3. **Criptografia da conta** no banco.
 4. **Agenda filtrada na própria Central.** O desafio não prevê agenda com convênios não autorizados; tratamos o opt-in como válido só para o convênio informado, e o backend descarta os demais. Melhor seria a Central nem os enviar (ex.: `GET /beneficiarios/{id}/agenda?convenioId=...`), com o nosso filtro como proteção extra.
 5. **Revogação do opt-in**.
