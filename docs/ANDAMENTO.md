@@ -1,14 +1,14 @@
 # Andamento: portabilidade-convenios
 
-Branch: `feature/refatoracao-nulos-excecoes` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
+Branch: `feature/t-07-estados` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
 
 ## Etapa atual
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
-   - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7)
-   - Em revisão pelo usuário, na PR: refatoração de nulos e exceções (`docs/implementacao/refatoracao-nulos-excecoes.md`)
-   - Pendentes: T-07 (próxima) a T-14
+   - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8)
+   - Em revisão pelo usuário, na PR: T-07
+   - Pendentes: T-08 (próxima) a T-14
 
 ## Decisões aprovadas
 - DB-01: sem resposta da Central, a operação continua PENDENTE, com aviso claro ao usuário final e botão "tentar de novo"
@@ -16,6 +16,10 @@ Branch: `feature/refatoracao-nulos-excecoes` (uma branch e uma PR por tarefa, a 
 - DB-03: autorização vale só para o convênio informado; o backend filtra os demais (evolução futura: filtro na própria Central)
 - DB-04: sem login; uso local, dados fictícios e limitação declarada no README
 - Persistência do backend: Spring Data JPA no lugar de JdbcClient, por ser o mais comum no mercado; H2 e Flyway continuam (ADR-03)
+- Resposta tardia com o acompanhamento parado: pendente ou falha não o reativa; protocolo reativa
+- Recusa técnica na 5ª falha também gera `TENTATIVAS_ESGOTADAS`
+- Plataforma fora do ar por mais de 5 min: ao voltar, consulta uma vez e, se pendente, pausa
+- Protocolo da Central acima de 255 caracteres: `RESPOSTA_INESPERADA` na leitura (implementar na T-08)
 - Exceções dedicadas ao negócio, uma por conceito; as genéricas ficam só para falha técnica (ex.: SHA-256 indisponível, configuração inválida)
 - Sem Lombok, nem para o log: continua o `LoggerFactory` (motivo no ADR-12)
 - A Central não recusa parcela inexistente ou liquidada; quem checa é o backend, na T-06
@@ -30,12 +34,13 @@ Branch: `feature/refatoracao-nulos-excecoes` (uma branch e uma PR por tarefa, a 
 - Node.js: necessário a partir da T-10
 
 ## Pontos de atenção para as próximas tarefas
-- T-07: a operação ainda não muda de estado, e `OperacaoEntity` só sabe incluir
+- T-08: `OperacaoEntity` só sabe incluir; criar o bean de `PoliticaAcompanhamento`; recusar protocolo acima de 255 em `CentralConveniosHttp.lerProtocolo`; descartar o agregado após gravar, pois `eventosNovos` não se esvazia
 - T-08: definir um limite para a espera pedida pela Central (`Retry-After`). Ela é lida por `Pendente.espera()`, em que zero significa "não pediu"; a tarefa ainda cita `retryAfter`
+- T-09: traduzir `OperacaoFinalizadaException` para 409 `OPERACAO_FINALIZADA`, já no contrato
 - T-10: id com barra (`%2F`) na URL devolve 400 em HTML; validar o id na tela e não presumir JSON em todo erro
 
 ## Evoluções futuras (não implementar agora)
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-O usuário revisa a PR da refatoração e faz o merge. Depois, quando ele pedir: criar a branch da T-07 a partir da `main` atualizada e chamar o `dev-java` (`docs/arquitetura/tarefas/T-07-estados.md`). Ao fim: `revisor-codigo`, conferir os testes, apresentar e oferecer a PR.
+O usuário revisa a PR da T-07 e faz o merge. Depois, quando ele pedir: criar a branch da T-08 a partir da `main` atualizada e chamar o `dev-java` (`docs/arquitetura/tarefas/T-08-processador.md`). Ao fim: `revisor-codigo`, conferir os testes, apresentar e oferecer a PR.

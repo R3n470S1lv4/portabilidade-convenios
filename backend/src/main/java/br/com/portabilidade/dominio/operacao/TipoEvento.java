@@ -1,5 +1,13 @@
 package br.com.portabilidade.dominio.operacao;
 
 public enum TipoEvento {
-    OPERACAO_SOLICITADA
+    OPERACAO_SOLICITADA,
+    PROTOCOLO_RECEBIDO,
+    FALHA_INTEGRACAO,
+    TENTATIVAS_ESGOTADAS,
+    ACOMPANHAMENTO_PAUSADO,
+    NOVA_TENTATIVA,
+    CONFIRMADA,
+    CONTA_ATUALIZADA,
+    REJEITADA
 }

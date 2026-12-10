@@ -1,5 +1,6 @@
 package br.com.portabilidade.dominio.operacao;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
@@ -10,6 +11,7 @@ public final class Acompanhamento {
     private static final int NENHUMA_FALHA = 0;
     private static final int NENHUMA_CONSULTA = 0;
     private static final Instant SEM_TENTATIVA = null;
+    private static final Instant SEM_PROXIMA_EXECUCAO = null;
 
     private final SituacaoAcompanhamento situacao;
     private final int falhasConsecutivas;
@@ -44,6 +46,81 @@ public final class Acompanhamento {
         validarCampoObrigatorio("desde", desde);
         return new Acompanhamento(situacao, falhasConsecutivas, consultasPendentes, desde, proximaExecucaoEm,
                 ultimaTentativaEm);
+    }
+
+    /** A Central registrou a operação: começa a espera pela decisão. */
+    Acompanhamento aposProtocolo(PoliticaAcompanhamento politica, Instant agora) {
+        Instant primeiraConsultaEm = agora.plus(politica.esperaInicialDePendente());
+        return new Acompanhamento(SituacaoAcompanhamento.AUTOMATICO, NENHUMA_FALHA, NENHUMA_CONSULTA, agora,
+                primeiraConsultaEm, agora);
+    }
+
+    /** A Central respondeu, sem decisão. A espera pedida por ela vale mais que a da política; zero se não pediu. */
+    Acompanhamento aposConsultaPendente(Duration esperaPedida, PoliticaAcompanhamento politica, Instant agora) {
+        if (estaParado()) {
+            return comUltimaTentativaEm(agora);
+        }
+        if (estaEmNovaTentativa()) {
+            return automaticoAPartirDe(agora).aposConsultaPendente(esperaPedida, politica, agora);
+        }
+        int consultas = consultasPendentes + 1;
+        Duration duracao = Duration.between(desde, agora);
+        if (politica.atingiuDuracaoMaxima(duracao)) {
+            return new Acompanhamento(SituacaoAcompanhamento.EM_ANALISE_PROLONGADA, NENHUMA_FALHA, consultas, desde,
+                    SEM_PROXIMA_EXECUCAO, agora);
+        }
+        Duration espera = escolherEspera(esperaPedida, politica.calcularEsperaAposPendente(consultas));
+        return new Acompanhamento(situacao, NENHUMA_FALHA, consultas, desde, agora.plus(espera), agora);
+    }
+
+    Acompanhamento aposFalha(TipoFalha tipo, PoliticaAcompanhamento politica, Instant agora) {
+        if (estaParado()) {
+            return comUltimaTentativaEm(agora);
+        }
+        int falhas = falhasConsecutivas + 1;
+        boolean naoAdiantaRepetir = tipo == TipoFalha.RECUSA_TECNICA;
+        boolean deveParar = estaEmNovaTentativa() || naoAdiantaRepetir || politica.atingiuLimiteDeFalhas(falhas);
+        if (deveParar) {
+            return new Acompanhamento(SituacaoAcompanhamento.FALHA_INTEGRACAO, falhas, consultasPendentes, desde,
+                    SEM_PROXIMA_EXECUCAO, agora);
+        }
+        Instant proximaTentativaEm = agora.plus(politica.calcularEsperaAposFalha(falhas));
+        return new Acompanhamento(situacao, falhas, consultasPendentes, desde, proximaTentativaEm, agora);
+    }
+
+    /** O operador pediu outra tentativa, que deve ser feita já. */
+    Acompanhamento emNovaTentativa(Instant agora) {
+        return new Acompanhamento(SituacaoAcompanhamento.NOVA_TENTATIVA, NENHUMA_FALHA, consultasPendentes, desde,
+                agora, ultimaTentativaEm);
+    }
+
+    /** A Central decidiu: não há mais o que acompanhar. */
+    Acompanhamento encerradoEm(Instant agora) {
+        return new Acompanhamento(SituacaoAcompanhamento.ENCERRADO, falhasConsecutivas, consultasPendentes, desde,
+                SEM_PROXIMA_EXECUCAO, agora);
+    }
+
+    /** Sem decisão da Central e sem próxima chamada: só volta a andar a pedido do operador. */
+    boolean estaParado() {
+        return situacao == SituacaoAcompanhamento.FALHA_INTEGRACAO
+                || situacao == SituacaoAcompanhamento.EM_ANALISE_PROLONGADA;
+    }
+
+    boolean parouDepoisDe(Acompanhamento anterior) {
+        return estaParado() && !anterior.estaParado();
+    }
+
+    private boolean estaEmNovaTentativa() {
+        return situacao == SituacaoAcompanhamento.NOVA_TENTATIVA;
+    }
+
+    private Acompanhamento comUltimaTentativaEm(Instant agora) {
+        return new Acompanhamento(situacao, falhasConsecutivas, consultasPendentes, desde, proximaExecucaoEm, agora);
+    }
+
+    private static Duration escolherEspera(Duration pedidaPelaCentral, Duration daPolitica) {
+        boolean foiPedida = pedidaPelaCentral.compareTo(Duration.ZERO) > 0;
+        return foiPedida ? pedidaPelaCentral : daPolitica;
     }
 
     private static void validarCampoObrigatorio(String nomeDoCampo, Object valor) {
