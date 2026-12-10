@@ -50,7 +50,7 @@ describe('cliente HTTP', () => {
   it.each([
     ['sem resposta', () => HttpResponse.error()],
     ['HTML no 400', () => HttpResponse.html('<h1>Bad Request</h1>', { status: 400 })],
-    ['texto do proxy com o backend desligado', () => HttpResponse.text('', { status: 500 })],
+    ['texto do proxy com o backend desligado', () => HttpResponse.text('', { status: 502 })],
     ['HTML no 200', () => HttpResponse.html('<p>oi</p>')],
     ['JSON quebrado', () => new HttpResponse('{', { headers: { 'Content-Type': 'application/json' } })],
     ['JSON de erro fora do formato', () => HttpResponse.json({ erro: 'x' }, { status: 500 })],
