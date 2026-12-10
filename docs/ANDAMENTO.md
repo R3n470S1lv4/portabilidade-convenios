@@ -10,13 +10,12 @@ Branch: `feature/portabilidade-convenios`
 Documento: `docs/requisitos/requisitos.md`
 
 ## Decisões aprovadas
-Nenhuma ainda.
+- DB-01: operação continua PENDENTE, com botão "tentar de novo" e aviso claro ao usuário final: ele deve entender o problema e poder decidir tentar em outro momento
+- DB-04: sem login; uso local, dados fictícios e limitação declarada no README
 
 ## Dúvidas bloqueantes (aguardam o usuário)
-- DB-01: situação da operação quando a Central não responde após todas as tentativas
-- DB-02: o que significa "atualizar a conta de recebimento"
-- DB-03: autorização vale para o convênio informado ou para toda a agenda
-- DB-04: a plataforma terá login?
+- DB-02 (em análise com o usuário): o que significa "atualizar a conta de recebimento"
+- DB-03 (em análise com o usuário): autorização vale para o convênio informado ou para toda a agenda
 
 Não bloqueante: prazo de entrega.
 
