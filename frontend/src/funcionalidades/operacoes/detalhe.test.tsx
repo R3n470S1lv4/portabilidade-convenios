@@ -13,6 +13,8 @@ import { responderProblema } from '../../testes/servidor';
 import { obterTexto } from '../../testes/texto';
 
 const falhar = () => HttpResponse.error();
+const naoEncontrar = () =>
+  responderProblema(404, { codigo: 'OPERACAO_NAO_ENCONTRADA', detail: 'Texto do backend.' });
 const AVISO = /^Não foi possível atualizar/;
 
 async function abrir(operacao: Operacao) {
@@ -106,6 +108,21 @@ describe('detalhe da operação', () => {
       expect(eventos[3]).toMatch(/Conta de recebimento atualizada/);
     });
 
+    it('os segundos distinguem os eventos do mesmo minuto', async () => {
+      await abrir({
+        ...PENDENTE,
+        eventos: [
+          criarEvento({ ocorridoEm: '2026-03-01T15:31:05Z', tipo: 'FALHA_INTEGRACAO', tipoFalha: 'TIMEOUT' }),
+          criarEvento({ ocorridoEm: '2026-03-01T15:31:40Z', tipo: 'FALHA_INTEGRACAO', tipoFalha: 'TIMEOUT' }),
+        ],
+      });
+
+      expect(obterEventos()).toEqual([
+        expect.stringContaining('01/03/2026, 12:31:05'),
+        expect.stringContaining('01/03/2026, 12:31:40'),
+      ]);
+    });
+
     it.each([
       ['INDISPONIBILIDADE', 'Central indisponível'],
       ['TIMEOUT', 'Tempo de resposta esgotado'],
@@ -148,7 +165,7 @@ describe('detalhe da operação', () => {
   });
 
   it('404 tem mensagem própria, sem tentar de novo', async () => {
-    simularOperacao(() => responderProblema(404, { codigo: 'OPERACAO_NAO_ENCONTRADA', detail: 'Texto do backend.' }));
+    simularOperacao(naoEncontrar);
     simularPainel(responderPainel());
     renderizarAplicacao('/operacoes/OP-1');
 
@@ -185,9 +202,12 @@ describe('detalhe da operação', () => {
       expect(relogio.contarChamadas()).toBe(2);
     });
 
-    it('a falha mantém os dados, avisa e continua tentando', async () => {
+    it.each([
+      ['de rede', falhar],
+      ['5xx', () => responderProblema(500, { codigo: 'ERRO_INTERNO', detail: 'Erro inesperado.' })],
+    ])('a falha %s mantém os dados, avisa e continua tentando', async (_, falha) => {
       const relogio = simularRelogio();
-      simularOperacao(responderOperacao(PENDENTE), falhar, responderOperacao(CONFIRMADA));
+      simularOperacao(responderOperacao(PENDENTE), falha, responderOperacao(CONFIRMADA));
       renderizarAplicacao('/operacoes/OP-1');
       await screen.findByText('Pendente');
 

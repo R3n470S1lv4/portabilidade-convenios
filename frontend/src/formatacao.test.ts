@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatarData, formatarDataHora, formatarMoeda } from './formatacao';
+import { formatarData, formatarDataHora, formatarDataHoraComSegundos, formatarMoeda } from './formatacao';
 
 describe('formatação', () => {
   it('mostra a moeda em reais', () => {
@@ -17,5 +17,6 @@ describe('formatação', () => {
 
   it('mostra data e hora no horário de São Paulo, qualquer que seja o fuso da máquina', () => {
     expect(formatarDataHora('2026-03-01T01:30:00Z')).toBe('28/02/2026, 22:30');
+    expect(formatarDataHoraComSegundos('2026-03-01T01:30:05Z')).toBe('28/02/2026, 22:30:05');
   });
 });

@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { Evento } from '../../api/operacoes';
-import { formatarDataHora } from '../../formatacao';
+import { formatarDataHoraComSegundos } from '../../formatacao';
 import { descreverMudancaDeStatus, EVENTO, TIPO_DA_FALHA } from './textos';
 
 type Props = { readonly eventos: readonly Evento[] };
@@ -23,7 +23,7 @@ function EventoDaTrilha({ evento }: { readonly evento: Evento }) {
   return (
     <li>
       <p>
-        <time dateTime={ocorridoEm}>{formatarDataHora(ocorridoEm)}</time> <strong>{EVENTO[tipo]}</strong>
+        <time dateTime={ocorridoEm}>{formatarDataHoraComSegundos(ocorridoEm)}</time> <strong>{EVENTO[tipo]}</strong>
       </p>
       {tipoFalha !== null && <p>Tipo da falha: {TIPO_DA_FALHA[tipoFalha]}</p>}
       {statusNovo !== null && <p>Status: {descreverMudancaDeStatus(statusAnterior, statusNovo)}</p>}
