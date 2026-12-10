@@ -17,16 +17,21 @@ import {
   validarPedido,
 } from './pedido';
 
+type Envio = Intencao & { readonly consultadaEm: number };
+
 const CRIAR_OPERACAO = ['criar-operacao'];
 
 export function useCriandoOperacao(): boolean {
   return useIsMutating({ mutationKey: CRIAR_OPERACAO }) > 0;
 }
 
-/** Seleção, conta e envio. `aoInvalidar` recebe o primeiro campo com erro, da tela ou do backend. */
+/**
+ * Seleção, conta e envio. `consultadaEm` identifica a consulta de onde vieram as parcelas. `aoInvalidar` recebe o primeiro campo com erro, da tela ou do backend.
+ */
 export function useNovaOperacao(
   beneficiarioId: string,
   parcelas: readonly Parcela[],
+  consultadaEm: number,
   aoInvalidar: (campo: Campo) => void,
 ) {
   const navegar = useNavigate();
@@ -36,9 +41,9 @@ export function useNovaOperacao(
   const intencao = useRef<Intencao | null>(null);
   // O `isPending` só muda no próximo render: não barra o segundo clique de um clique duplo.
   const emEnvio = useRef(false);
-  const { mutate, reset, error, isPending } = useMutation({
+  const { mutate, reset, error, variables, isPending } = useMutation({
     mutationKey: CRIAR_OPERACAO,
-    mutationFn: ({ pedido, chave }: Intencao) => criarOperacao(pedido, chave),
+    mutationFn: ({ pedido, chave }: Envio) => criarOperacao(pedido, chave),
     gcTime: 0, // A conta não fica na memória depois do envio.
   });
 
@@ -63,6 +68,14 @@ export function useNovaOperacao(
     return true;
   }
 
+  /** O erro é do pedido enviado, não do que está sendo editado. A intenção fica, e com ela a chave. */
+  function esquecerErro() {
+    // Com o envio em andamento, o `reset` descartaria a resposta.
+    if (!emEnvio.current) {
+      reset();
+    }
+  }
+
   function alternarParcela(parcelaId: string) {
     setIdsMarcados((atuais) => {
       const novos = new Set(atuais);
@@ -72,11 +85,13 @@ export function useNovaOperacao(
       return novos;
     });
     setErros((atuais) => ({ ...atuais, parcelaIds: undefined }));
+    esquecerErro();
   }
 
   function mudarConta(campo: CampoDaConta, valor: string) {
     setConta((atual) => ({ ...atual, [campo]: valor }));
     setErros((atuais) => ({ ...atuais, [campo]: undefined }));
+    esquecerErro();
   }
 
   function confirmar() {
@@ -92,7 +107,7 @@ export function useNovaOperacao(
     intencao.current = atual;
     emEnvio.current = true;
     // Passados ao `mutate`, e não ao `useMutation`, para não navegar se o operador já saiu da tela.
-    mutate(atual, {
+    mutate({ ...atual, consultadaEm }, {
       onSuccess: ({ id }) => navegar(`/operacoes/${encodeURIComponent(id)}`),
       onError: tratarFalha,
     });
@@ -109,15 +124,17 @@ export function useNovaOperacao(
   // O erro que aponta campos já aparece neles.
   const erroEhDosCampos = error !== null && obterPrimeiroCampoComErro(obterErrosDosCampos(error)) !== undefined;
 
+  // A agenda mudou depois: o erro pode não valer mais.
+  const erroEhDeOutraAgenda = variables?.consultadaEm !== consultadaEm;
+
   return {
     selecionadas,
     conta,
     erros,
-    erroGeral: erroEhDosCampos ? null : error,
+    erroGeral: erroEhDosCampos || erroEhDeOutraAgenda ? null : error,
     enviando: isPending,
     alternarParcela,
     mudarConta,
     confirmar,
-    limparErroGeral: reset,
   };
 }

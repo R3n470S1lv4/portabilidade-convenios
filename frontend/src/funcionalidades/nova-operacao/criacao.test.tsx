@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Parcela } from '../../api/agenda';
 import { MENSAGEM_SERVIDOR_INACESSIVEL } from '../../api/erros';
 import {
   caixaDaParcela, campoBeneficiario, esperarParcela, P1, P2, responderAgenda, responderCriada, simularAgenda, simularCriacao,
@@ -246,11 +247,11 @@ describe('criação da operação', () => {
     simularAgenda(responderAgenda(P1, P2));
     const envios = simularCriacao(() => HttpResponse.error());
     const { usuario } = await preencherEConfirmar();
-    const reenviar = await screen.findByRole('button', { name: 'Tentar de novo' });
+    await screen.findByRole('button', { name: 'Tentar de novo' });
     await usuario.click(caixaDaParcela('P1'));
     await usuario.click(caixaDaParcela('P1'));
 
-    await usuario.click(reenviar);
+    await usuario.click(botaoConfirmar());
 
     await waitFor(() => expect(envios).toHaveLength(2));
     expect(envios[1]).toEqual(envios[0]);
@@ -263,18 +264,52 @@ describe('criação da operação', () => {
     ['o banco', (usuario: Usuario) => usuario.type(campo('Banco'), '{Backspace}9')],
     ['a agência', (usuario: Usuario) => usuario.type(campo('Agência'), '9')],
     ['a conta', (usuario: Usuario) => usuario.type(campo('Conta'), '9')],
-  ])('CA-03.4: mudar %s gera outra chave', async (_caso, mudar) => {
+  ])('CA-03.4: mudar %s apaga o erro e gera outra chave', async (_caso, mudar) => {
     simularAgenda(responderAgenda(P1, P2));
     const envios = simularCriacao(() => HttpResponse.error());
     const { usuario } = await preencherEConfirmar();
-    const reenviar = await screen.findByRole('button', { name: 'Tentar de novo' });
+    await screen.findByRole('button', { name: 'Tentar de novo' });
 
     await mudar(usuario);
-    await usuario.click(reenviar);
+    // O erro era do pedido anterior.
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await usuario.click(botaoConfirmar());
 
     await waitFor(() => expect(envios).toHaveLength(2));
     expect(envios[1]?.chave).toMatch(UUID);
     expect(envios[1]?.chave).not.toBe(envios[0]?.chave);
+  });
+
+  it('consultar a agenda de novo apaga o erro da criação e mantém a chave, mesmo se a ordem mudar', async () => {
+    simularAgenda(responderAgenda(P1, P2), responderAgenda(P2, P1));
+    const envios = simularCriacao(() => HttpResponse.error(), responderCriada());
+    const { usuario } = await preencherEConfirmar();
+    await screen.findByRole('alert');
+
+    await usuario.click(screen.getByRole('button', { name: 'Consultar agenda' }));
+    await waitFor(() => expect(screen.getAllByRole('checkbox')[0]).toBe(caixaDaParcela('P2')));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await waitFor(() => expect(botaoConfirmar()).toBeEnabled());
+    await usuario.click(botaoConfirmar());
+
+    await waitFor(() => expect(envios).toHaveLength(2));
+    expect(envios[1]).toEqual(envios[0]);
+  });
+
+  it('a parcela que deixou de ser elegível não volta marcada', async () => {
+    const p2Reservada: Parcela = { ...P2, elegivel: false, motivoInelegibilidade: 'EM_OPERACAO' };
+    simularAgenda(responderAgenda(P1, P2), responderAgenda(P1, p2Reservada), responderAgenda(P1, P2));
+    const { usuario } = await preencher();
+    const consultar = screen.getByRole('button', { name: 'Consultar agenda' });
+    await usuario.click(consultar);
+    await waitFor(() => expect(caixaDaParcela('P2')).toBeDisabled());
+    await waitFor(() => expect(consultar).toBeEnabled());
+
+    await usuario.click(consultar);
+
+    await waitFor(() => expect(caixaDaParcela('P2')).toBeEnabled());
+    expect(caixaDaParcela('P2')).not.toBeChecked();
+    expect(screen.getByText('1 parcela selecionada. Total: R$ 1.250,10')).toBeVisible();
   });
 
   it('409 de chave: avisa, e a próxima confirmação usa chave nova', async () => {

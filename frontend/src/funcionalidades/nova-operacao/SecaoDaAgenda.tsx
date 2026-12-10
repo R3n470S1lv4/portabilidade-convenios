@@ -11,6 +11,8 @@ type Props = {
   readonly beneficiarioId: string;
   /** Ausentes até a primeira consulta terminar bem. */
   readonly parcelas: readonly Parcela[] | undefined;
+  /** Instante da consulta que trouxe as parcelas. */
+  readonly consultadaEm: number;
   readonly erro: Error | null;
   readonly consultando: boolean;
   readonly aoAtualizar: () => Promise<unknown>;
@@ -19,10 +21,10 @@ type Props = {
 const SEM_PARCELAS: readonly Parcela[] = [];
 
 /** Guarda o que foi preenchido mesmo enquanto a agenda está em erro. Use `key` para recomeçar. */
-export function SecaoDaAgenda({ beneficiarioId, parcelas, erro, consultando, aoAtualizar }: Props) {
+export function SecaoDaAgenda({ beneficiarioId, parcelas, consultadaEm, erro, consultando, aoAtualizar }: Props) {
   const titulo = useRef<HTMLHeadingElement>(null);
   const formulario = useRef<HTMLFormElement>(null);
-  const operacao = useNovaOperacao(beneficiarioId, parcelas ?? SEM_PARCELAS, focar);
+  const operacao = useNovaOperacao(beneficiarioId, parcelas ?? SEM_PARCELAS, consultadaEm, focar);
   // Após uma falha, a agenda anterior pode estar desatualizada.
   const agenda = erro === null ? parcelas : undefined;
 
@@ -32,7 +34,6 @@ export function SecaoDaAgenda({ beneficiarioId, parcelas, erro, consultando, aoA
 
   async function atualizarAgenda() {
     await aoAtualizar();
-    operacao.limparErroGeral();
     // O botão usado some com o aviso.
     titulo.current?.focus();
   }

@@ -13,7 +13,7 @@ export function PaginaNovaOperacao() {
   const [parametros, setParametros] = useSearchParams();
   const daUrl = normalizarIdentificador(parametros.get(PARAMETRO) ?? '');
   const beneficiarioId = validarIdentificador(daUrl) === null ? daUrl : null;
-  const { data, error, isFetching, refetch } = useAgenda(beneficiarioId);
+  const { data, dataUpdatedAt, error, isFetching, refetch } = useAgenda(beneficiarioId);
   const criando = useCriandoOperacao();
 
   function consultar(novoId: string) {
@@ -39,6 +39,7 @@ export function PaginaNovaOperacao() {
           key={beneficiarioId}
           beneficiarioId={beneficiarioId}
           parcelas={data?.parcelas}
+          consultadaEm={dataUpdatedAt}
           erro={error}
           consultando={isFetching}
           aoAtualizar={refetch}

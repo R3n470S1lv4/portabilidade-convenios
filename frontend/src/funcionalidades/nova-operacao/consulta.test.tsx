@@ -92,6 +92,17 @@ describe('consulta da agenda', () => {
     expect(campoBeneficiario()).toBeValid();
   });
 
+  it('cada consulta inválida anuncia o erro de novo, mesmo o do endereço', async () => {
+    renderizarAplicacao(`${ENDERECO}?beneficiario=a%2Fb`);
+    const primeiro = screen.getByRole('alert');
+
+    await userEvent.click(botaoConsultar());
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/Use até 50/);
+    expect(screen.getByRole('alert')).not.toBe(primeiro);
+    expect(campoBeneficiario()).toHaveFocus();
+  });
+
   it('CA-02.2: sem autorização, orienta e leva ao registro', async () => {
     simularAgenda(() => responderProblema(403, { codigo: 'SEM_AUTORIZACAO', detail: 'Ainda não autorizou.' }));
 
