@@ -161,9 +161,13 @@ Sua responsabilidade é **implementar tarefas técnicas com alta qualidade de c�
   | `lista == null \|\| lista.isEmpty()` | `ObjectUtils.isEmpty(lista)` |
   | `texto == null ? null : texto.trim()` | `StringUtils.trim(texto)` |
   | `texto == null \|\| texto.isBlank() ? padrao : texto` | `StringUtils.defaultIfBlank(texto, padrao)` |
+  | `valor == null` | `Objects.isNull(valor)` |
+  | `valor != null` | `Objects.nonNull(valor)` |
   | `valor == null ? padrao : valor` | `Objects.requireNonNullElse(valor, padrao)`, do JDK (o padrão não pode ser nulo) |
 
-  - A tabela dá exemplos: em outros casos, procure antes um utilitário no JDK e no Commons Lang. Um `== null` sozinho já é claro e pode ficar.
+  - A tabela dá exemplos: em outros casos, procure antes um utilitário no JDK e no Commons Lang.
+  - **Não use `== null` nem `!= null`**: prefira o utilitário que cobre a condição inteira (`StringUtils.isBlank`, `requireNonNullElse`); sem um que sirva, use `Objects.isNull` ou `Objects.nonNull`. Antes disso, veja se o nulo pode deixar de existir (`Optional` no retorno, estado inválido não representável).
+  - Não troque uma validação por `Objects.requireNonNull` se ela deve lançar outra exceção: ele lança `NullPointerException`.
   - Vale em todas as camadas, inclusive no domínio. Use sempre o `StringUtils` do Commons, nunca o homônimo do Spring.
   - O Commons Lang já está aprovado: declare `commons-lang3` no `pom.xml` do módulo que o usar, sem versão (o Spring Boot a define). Outra biblioteca é dependência nova e precisa ser escalada.
   - Confira se o utilitário tem **o mesmo comportamento** do código que substitui. Não altere código fora do escopo da tarefa só para aplicar esta regra.
