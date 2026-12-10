@@ -6,6 +6,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.Clock;
+import java.util.Collections;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
@@ -26,6 +28,8 @@ public class FiltroAssinatura extends OncePerRequestFilter {
     private static final String TIMESTAMP = "X-Timestamp";
     private static final String CORRELACAO = "X-Correlacao";
     private static final String ASSINATURA = "X-Assinatura";
+    private static final List<String> CABECALHOS_DA_ASSINATURA =
+            List.of(TIMESTAMP, CORRELACAO, IDEMPOTENCIA, ASSINATURA);
     private static final long TOLERANCIA_SEGUNDOS = 300;
 
     private final Assinador assinador;
@@ -66,12 +70,18 @@ public class FiltroAssinatura extends OncePerRequestFilter {
     private boolean autentica(HttpServletRequest requisicao, byte[] corpo) {
         String timestamp = requisicao.getHeader(TIMESTAMP);
         String correlacao = requisicao.getHeader(CORRELACAO);
-        if (!StringUtils.hasText(correlacao) || !dentroDaJanela(timestamp)) {
+        if (temCabecalhoRepetido(requisicao) || !StringUtils.hasText(correlacao) || !dentroDaJanela(timestamp)) {
             return false;
         }
         String texto = TextoAssinado.daRequisicao(requisicao.getMethod(), requisicao.getRequestURI(), timestamp,
                 correlacao, requisicao.getHeader(IDEMPOTENCIA), corpo);
         return assinador.confere(texto, requisicao.getHeader(ASSINATURA));
+    }
+
+    // Repetido, o valor lido pelo controller poderia não ser o que foi assinado.
+    private static boolean temCabecalhoRepetido(HttpServletRequest requisicao) {
+        return CABECALHOS_DA_ASSINATURA.stream()
+                .anyMatch(cabecalho -> Collections.list(requisicao.getHeaders(cabecalho)).size() > 1);
     }
 
     private boolean dentroDaJanela(String timestamp) {

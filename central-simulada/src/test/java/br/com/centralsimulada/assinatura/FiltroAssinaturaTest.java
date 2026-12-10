@@ -46,6 +46,22 @@ class FiltroAssinaturaTest {
         assertRecusada(requisicao);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"X-Timestamp", "X-Correlacao", "X-Assinatura", "Idempotency-Key"})
+    void recusaCabecalhoRepetido(String cabecalho) throws Exception {
+        MockHttpServletRequest requisicao = requisicaoComChave("chave-1");
+        requisicao.addHeader(cabecalho, "repetido");
+
+        assertRecusada(requisicao);
+    }
+
+    @Test
+    void aceitaUmaChaveDeIdempotencia() throws Exception {
+        filtro.doFilter(requisicaoComChave("chave-1"), resposta, responde(202));
+
+        assertRespostaAssinada(202, "corpo");
+    }
+
     @Test
     void recusaCorrelacaoEmBrancoMesmoAssinada() throws Exception {
         assertRecusada(requisicaoAssinada(String.valueOf(agora()), " "));
@@ -182,6 +198,18 @@ class FiltroAssinaturaTest {
         requisicao.addHeader("X-Timestamp", timestamp);
         requisicao.addHeader("X-Correlacao", correlacao);
         requisicao.addHeader("X-Assinatura", assinador.assinar(textoDa(requisicao)));
+        return requisicao;
+    }
+
+    private MockHttpServletRequest requisicaoComChave(String chave) {
+        String timestamp = String.valueOf(agora());
+        MockHttpServletRequest requisicao = new MockHttpServletRequest("POST", CAMINHO);
+        requisicao.setContent(CORPO.getBytes(StandardCharsets.UTF_8));
+        requisicao.addHeader("X-Timestamp", timestamp);
+        requisicao.addHeader("X-Correlacao", correlacao);
+        requisicao.addHeader("Idempotency-Key", chave);
+        requisicao.addHeader("X-Assinatura", assinador.assinar(TextoAssinado.daRequisicao("POST", CAMINHO, timestamp,
+                correlacao, chave, CORPO.getBytes(StandardCharsets.UTF_8))));
         return requisicao;
     }
 

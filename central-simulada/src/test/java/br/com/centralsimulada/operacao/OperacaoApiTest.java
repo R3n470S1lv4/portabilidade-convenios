@@ -139,6 +139,17 @@ class OperacaoApiTest extends TesteDeApi {
         assertThat(registrar(chave, OUTRO_CORPO).codigo()).isEqualTo(202);
     }
 
+    // O Spring junta os valores repetidos em "a,b", uma chave que a assinatura não cobriu.
+    @Test
+    void segundaChaveDeIdempotenciaNaoCriaOutraOperacao() {
+        String segundaChave = UUID.randomUUID().toString();
+        HttpRequest repetida = central.assinada("POST", CAMINHO, chave, CORPO)
+                .header("Idempotency-Key", segundaChave).build();
+
+        assertThat(central.enviar(repetida).join().codigo()).isEqualTo(401);
+        assertThat(registrar(chave + "," + segundaChave, OUTRO_CORPO).codigo()).isEqualTo(202);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
         "{}",
