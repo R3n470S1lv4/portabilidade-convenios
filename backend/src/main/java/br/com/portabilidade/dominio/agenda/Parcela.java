@@ -23,6 +23,14 @@ public record Parcela(String parcelaId, String convenioId, BigDecimal valor, Loc
         valor = converterParaDuasCasas(valor);
     }
 
+    public boolean estaAberta() {
+        return status.equals(ABERTA);
+    }
+
+    public boolean temDescontoDepoisDe(LocalDate data) {
+        return dataDesconto.isAfter(data);
+    }
+
     private static void validarCampoObrigatorio(String nomeDoCampo, String valorDoCampo) {
         boolean naoFoiPreenchido = valorDoCampo == null || valorDoCampo.isBlank();
         if (naoFoiPreenchido) {
