@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { MENSAGEM_SERVIDOR_INACESSIVEL } from '../../api/erros';
+import { responderAgenda, simularAgenda } from '../../testes/novaOperacao';
 import { renderizarAplicacao } from '../../testes/renderizarAplicacao';
 import { responderProblema, servidor } from '../../testes/servidor';
 
@@ -41,6 +42,7 @@ async function preencherEEnviar(beneficiario = 'BEN-1', convenio = 'CONV-1') {
 
 describe('tela de autorização', () => {
   it('CA-01.1: registra e mostra o identificador, com o link para a nova operação', async () => {
+    simularAgenda(responderAgenda());
     const pedidos = simularApi(() => responderSucesso(201));
 
     const usuario = await preencherEEnviar('  BEN-1 ', ' CONV-1  ');
