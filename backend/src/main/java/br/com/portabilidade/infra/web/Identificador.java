@@ -15,7 +15,7 @@ import java.lang.annotation.Target;
 @Pattern(regexp = "^[A-Za-z0-9_-]{1,50}$")
 @ReportAsSingleViolation
 @Constraint(validatedBy = {})
-@Target({ElementType.FIELD, ElementType.PARAMETER})
+@Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.TYPE_USE})
 @Retention(RetentionPolicy.RUNTIME)
 @interface Identificador {
 
