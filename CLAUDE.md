@@ -13,7 +13,8 @@ Este arquivo orienta a **sessão principal**, que coordena os agentes. Se você 
 - Uma demanda nova segue as três etapas, **uma por vez**. Comece em outra etapa se o usuário pedir ou se o documento da anterior já existir.
 - Na etapa 3, chame o agente indicado na tarefa, **uma vez por tarefa**, na ordem do arquiteto. Nunca rode agentes em paralelo na mesma pasta.
 - **Revisão**: quando o dev concluir a tarefa, chame o `revisor-codigo` **antes de pedir o OK**, com a branch (ou PR) e o arquivo da tarefa. Esta chamada não precisa de OK próprio.
-  - Apresente a entrega e a revisão juntas. **O usuário decide o que corrigir**; a correção vai para o mesmo dev.
+  - Apresente a entrega e a revisão juntas. **O usuário decide o que corrigir**; o revisor nunca corrige.
+  - **Correção, só com a autorização do usuário**: chame o `dev-java` (backend) ou o `dev-react` (frontend) com os apontamentos autorizados (`arquivo:linha` e o problema, ou o link do comentário). Peça que, em cada um, ele **analise, confirme o problema e só então corrija**, com teste quando o comportamento mudar. Se não confirmar, ele não altera o código e explica o motivo, e o usuário decide.
   - Após corrigir um 🔴, peça ao mesmo revisor que confira só a correção.
   - Publicar a revisão na PR, só quando o usuário pedir.
 
