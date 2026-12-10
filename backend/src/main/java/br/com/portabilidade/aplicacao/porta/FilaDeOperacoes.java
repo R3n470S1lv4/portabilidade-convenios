@@ -21,12 +21,12 @@ public interface FilaDeOperacoes {
     Optional<OperacaoPortabilidade> buscarNaVersao(VersaoDaOperacao versao);
 
     /**
-     * Grava o estado e os eventos novos de uma operação buscada nesta mesma transação. Depois disso ela deve ser
-     * descartada: outra gravação repetiria os eventos.
+     * Grava o estado e os eventos novos da operação, se ela ainda estiver na versão em que foi lida. Depois disso ela
+     * deve ser descartada: outra gravação repetiria os eventos.
      *
-     * @throws org.springframework.dao.OptimisticLockingFailureException se outro a alterou nesse meio-tempo
+     * @throws org.springframework.dao.OptimisticLockingFailureException se outro a alterou depois da leitura
      */
-    void atualizar(OperacaoPortabilidade operacao);
+    void atualizar(OperacaoPortabilidade operacao, long versaoLida);
 
     /** Devolve as parcelas da operação, que podem então ser pedidas em outra. */
     void liberarParcelas(OperacaoPortabilidade operacao);

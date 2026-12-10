@@ -50,13 +50,13 @@ class TransacoesDoProcessamento {
         if (recarregada.isEmpty()) {
             return false;
         }
-        registrar(resultado, recarregada.get());
+        registrar(resultado, recarregada.get(), tomada.versao());
         return true;
     }
 
-    private void registrar(ResultadoDaChamada resultado, OperacaoPortabilidade operacao) {
+    private void registrar(ResultadoDaChamada resultado, OperacaoPortabilidade operacao, long versaoLida) {
         resultado.aplicarEm(operacao, politica, relogio.instant());
-        fila.atualizar(operacao);
+        fila.atualizar(operacao, versaoLida);
         if (operacao.foiRejeitada()) {
             fila.liberarParcelas(operacao);
         }

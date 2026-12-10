@@ -8,12 +8,13 @@ import br.com.portabilidade.dominio.operacao.StatusOperacao;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-// MANDATORY: buscar em uma transação e gravar em outra deixaria o @Version sem efeito.
+// MANDATORY: quem usa a fila decide onde a transação começa e termina, e o estado e os eventos entram juntos.
 @Component
 @Transactional(propagation = Propagation.MANDATORY)
 class FilaDeOperacoesJpa implements FilaDeOperacoes {
@@ -53,13 +54,21 @@ class FilaDeOperacoesJpa implements FilaDeOperacoes {
     }
 
     @Override
-    public void atualizar(OperacaoPortabilidade operacao) {
-        OperacaoEntity jaCarregada = operacoes.findById(operacao.id()).orElseThrow();
-        jaCarregada.atualizarCom(operacao);
+    public void atualizar(OperacaoPortabilidade operacao, long versaoLida) {
+        OperacaoEntity entidade = operacoes.findById(operacao.id()).orElseThrow();
+        validarVersao(entidade, versaoLida);
+        entidade.atualizarCom(operacao);
         // O flush acusa o conflito de versão antes de os eventos, que são incluídos na hora, chegarem ao banco.
         operacoes.flush();
         for (EventoOperacao evento : operacao.eventosNovos()) {
             eventos.save(EventoOperacaoEntity.de(operacao.id(), evento));
+        }
+    }
+
+    // O @Version só compara com a versão carregada aqui: não percebe que o agregado pode ter sido lido antes dela.
+    private static void validarVersao(OperacaoEntity entidade, long versaoLida) {
+        if (!entidade.estaNaVersao(versaoLida)) {
+            throw new OptimisticLockingFailureException("a operação mudou depois de lida");
         }
     }
 

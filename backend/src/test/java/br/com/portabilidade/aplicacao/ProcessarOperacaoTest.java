@@ -46,8 +46,10 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 class ProcessarOperacaoTest extends TesteDoProcessamento {
 
@@ -401,7 +403,22 @@ class ProcessarOperacaoTest extends TesteDoProcessamento {
         OperacaoPortabilidade operacao = criarOperacao(CHAVE, "P01");
 
         assertThatExceptionOfType(IllegalTransactionStateException.class)
-                .isThrownBy(() -> fila.atualizar(operacao));
+                .isThrownBy(() -> fila.atualizar(operacao, 0));
+    }
+
+    @Test
+    void operacaoLidaAntesDeOutraGravacaoNaoVoltaAtras(@Autowired TransactionTemplate transacao) {
+        criarOperacaoComProtocolo();
+        VersaoDaOperacao lida = obterUnicaPronta();
+        OperacaoPortabilidade desatualizada =
+                transacao.execute(emAndamento -> fila.buscarNaVersao(lida).orElseThrow());
+        when(central.consultar(PROTOCOLO)).thenReturn(new Confirmada());
+        processarProntas();
+
+        assertThatExceptionOfType(OptimisticLockingFailureException.class).isThrownBy(() ->
+                transacao.executeWithoutResult(emAndamento -> fila.atualizar(desatualizada, lida.versao())));
+
+        assertThat(lerOperacao().situacao().status()).isEqualTo(StatusOperacao.CONFIRMADA);
     }
 
     @Test
