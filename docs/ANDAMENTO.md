@@ -7,7 +7,7 @@ Branch: `feature/t-11-nova-operacao` (uma branch e uma PR por tarefa, a partir d
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
    - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8), T-07 (PR #9), T-08 (PR #10), T-09 (PR #11), T-10 (PR #12); o backend está completo
-   - Em andamento: T-11, implementada, revisada e com os seis apontamentos corrigidos; falta o merge da PR
+   - Em andamento: T-11, implementada, revisada e com os seis apontamentos corrigidos; falta o merge da PR #13
    - Pendentes: T-12 (próxima) a T-14
 
 ## Decisões aprovadas
