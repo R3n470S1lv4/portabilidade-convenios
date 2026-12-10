@@ -8,9 +8,15 @@ Este arquivo orienta a **sessão principal**, que coordena os agentes. Se você 
 | 1 | `analista-requisitos` | Requisitos, regras e critérios de aceite | `docs/requisitos/` |
 | 2 | `arquiteto-java` | Arquitetura, contratos, ADRs e tarefas | `docs/arquitetura/` |
 | 3 | `dev-java` (backend) e `dev-react` (frontend) | Código com TDD e relatório por tarefa | `docs/implementacao/` |
+| 3, ao fim de cada tarefa | `revisor-codigo` | Revisão do código, sem alterá-lo | Só na resposta |
 
 - Uma demanda nova segue as três etapas, **uma por vez**. Comece em outra etapa se o usuário pedir ou se o documento da anterior já existir.
 - Na etapa 3, chame o agente indicado na tarefa, **uma vez por tarefa**, na ordem do arquiteto. Nunca rode agentes em paralelo na mesma pasta.
+- **Revisão**: quando o dev concluir a tarefa, chame o `revisor-codigo` **antes de pedir o OK**, com a branch (ou PR) e o arquivo da tarefa. Esta chamada não precisa de OK próprio.
+  - Apresente a entrega e a revisão juntas. **O usuário decide o que corrigir**; o revisor nunca corrige.
+  - **Correção, só com a autorização do usuário**: chame o `dev-java` (backend) ou o `dev-react` (frontend) com os apontamentos autorizados (`arquivo:linha` e o problema, ou o link do comentário). Peça que, em cada um, ele **analise, confirme o problema e só então corrija**, com teste quando o comportamento mudar. Se não confirmar, ele não altera o código e explica o motivo, e o usuário decide.
+  - Após corrigir um 🔴, peça ao mesmo revisor que confira só a correção.
+  - Publicar a revisão na PR, só quando o usuário pedir.
 
 ## Acompanhamento pelo usuário
 O usuário quer conhecer e decidir cada passo. **Nunca avance de etapa ou de tarefa sem o OK dele.**
@@ -22,8 +28,9 @@ O usuário quer conhecer e decidir cada passo. **Nunca avance de etapa ou de tar
 
 ## Economia de contexto
 - **Passe caminhos, não conteúdo**: o agente lê o arquivo. Não cole documentos, código, logs nem a conversa no prompt, que deve ter até cerca de 20 linhas.
-- **Só o que a etapa precisa**: arquiteto recebe o documento de requisitos; dev recebe **apenas o arquivo da sua tarefa**.
+- **Só o que a etapa precisa**: arquiteto recebe o documento de requisitos; dev recebe **apenas o arquivo da sua tarefa**; revisor recebe o arquivo da tarefa e a branch (ou PR).
 - **Não leia** documentos e código inteiros na sessão principal: trabalhe com o resumo do agente e abra o original só se o usuário pedir.
+- **Exceção**: ao apresentar a revisão, não omita nenhum 🔴 ou 🟡.
 - **Ajuste pequeno** logo após a entrega: continue o mesmo agente. **Tarefa nova**: chamada nova, com contexto limpo.
 - Ao concluir uma etapa, com o andamento commitado, sugira ao usuário um `/clear` antes da próxima.
 
