@@ -6,6 +6,10 @@ import java.util.Optional;
 /** Fato da história da operação. Depois de registrado, não muda. */
 public final class EventoOperacao {
 
+    private static final TipoFalha SEM_FALHA = null;
+    private static final StatusOperacao SEM_STATUS_ANTERIOR = null;
+    private static final String SEM_DETALHE = null;
+
     private final Instant ocorridoEm;
     private final TipoEvento tipo;
     private final TipoFalha tipoFalha;
@@ -14,12 +18,7 @@ public final class EventoOperacao {
     private final String detalhe;
 
     private EventoOperacao(Instant ocorridoEm, TipoEvento tipo, StatusOperacao statusInicial) {
-        this.ocorridoEm = ocorridoEm;
-        this.tipo = tipo;
-        this.tipoFalha = null;
-        this.statusAnterior = null;
-        this.statusNovo = statusInicial;
-        this.detalhe = null;
+        this(ocorridoEm, tipo, SEM_FALHA, SEM_STATUS_ANTERIOR, statusInicial, SEM_DETALHE);
     }
 
     private EventoOperacao(Instant ocorridoEm, TipoEvento tipo, TipoFalha tipoFalha,

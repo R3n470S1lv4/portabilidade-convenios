@@ -28,26 +28,34 @@ class SelecaoDeParcelas {
      */
     List<Parcela> obterElegiveis(String beneficiarioId, List<String> parcelaIds) {
         List<ParcelaAvaliada> agenda = consultarAgenda.consultar(beneficiarioId);
-        List<Parcela> elegiveis = new ArrayList<>();
-        List<ParcelaRecusada> recusadas = new ArrayList<>();
-        for (String parcelaId : parcelaIds) {
-            Optional<ParcelaAvaliada> encontrada = buscarNaAgenda(agenda, parcelaId);
-            if (encontrada.isEmpty()) {
-                recusadas.add(new ParcelaRecusada(parcelaId, MotivoRecusa.NAO_ENCONTRADA));
-                continue;
-            }
-            ParcelaAvaliada avaliada = encontrada.get();
-            Optional<MotivoInelegibilidade> motivo = avaliada.elegibilidade().motivoInelegibilidade();
-            if (motivo.isPresent()) {
-                recusadas.add(new ParcelaRecusada(parcelaId, MotivoRecusa.de(motivo.get())));
-                continue;
-            }
-            elegiveis.add(avaliada.parcela());
-        }
+        List<ParcelaRecusada> recusadas = listarRecusadas(agenda, parcelaIds);
         if (!recusadas.isEmpty()) {
             throw new ParcelasInelegiveisException(recusadas);
         }
-        return elegiveis;
+        return agenda.stream()
+                .map(ParcelaAvaliada::parcela)
+                .filter(parcela -> parcelaIds.contains(parcela.parcelaId()))
+                .toList();
+    }
+
+    private static List<ParcelaRecusada> listarRecusadas(List<ParcelaAvaliada> agenda, List<String> parcelaIds) {
+        List<ParcelaRecusada> recusadas = new ArrayList<>();
+        for (String parcelaId : parcelaIds) {
+            Optional<MotivoRecusa> motivo = buscarMotivoDeRecusa(agenda, parcelaId);
+            if (motivo.isPresent()) {
+                recusadas.add(new ParcelaRecusada(parcelaId, motivo.get()));
+            }
+        }
+        return recusadas;
+    }
+
+    private static Optional<MotivoRecusa> buscarMotivoDeRecusa(List<ParcelaAvaliada> agenda, String parcelaId) {
+        Optional<ParcelaAvaliada> encontrada = buscarNaAgenda(agenda, parcelaId);
+        if (encontrada.isEmpty()) {
+            return Optional.of(MotivoRecusa.NAO_ENCONTRADA);
+        }
+        Optional<MotivoInelegibilidade> motivo = encontrada.get().elegibilidade().motivoInelegibilidade();
+        return motivo.map(MotivoRecusa::de);
     }
 
     private static Optional<ParcelaAvaliada> buscarNaAgenda(List<ParcelaAvaliada> agenda, String parcelaId) {

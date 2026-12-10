@@ -6,6 +6,10 @@ import java.util.Optional;
 /** Como a aplicação está acompanhando a operação junto à Central. */
 public final class Acompanhamento {
 
+    private static final int NENHUMA_FALHA = 0;
+    private static final int NENHUMA_CONSULTA = 0;
+    private static final Instant SEM_TENTATIVA = null;
+
     private final SituacaoAcompanhamento situacao;
     private final int falhasConsecutivas;
     private final int consultasPendentes;
@@ -14,12 +18,7 @@ public final class Acompanhamento {
     private final Instant ultimaTentativaEm;
 
     private Acompanhamento(SituacaoAcompanhamento situacao, Instant desde, Instant proximaExecucaoEm) {
-        this.situacao = situacao;
-        this.falhasConsecutivas = 0;
-        this.consultasPendentes = 0;
-        this.desde = desde;
-        this.proximaExecucaoEm = proximaExecucaoEm;
-        this.ultimaTentativaEm = null;
+        this(situacao, NENHUMA_FALHA, NENHUMA_CONSULTA, desde, proximaExecucaoEm, SEM_TENTATIVA);
     }
 
     private Acompanhamento(SituacaoAcompanhamento situacao, int falhasConsecutivas, int consultasPendentes,

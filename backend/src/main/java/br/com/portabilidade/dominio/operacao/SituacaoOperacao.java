@@ -6,16 +6,17 @@ import java.util.Optional;
 /** Status da operação, com o que a Central informou até agora. */
 public final class SituacaoOperacao {
 
+    private static final String SEM_PROTOCOLO = null;
+    private static final String SEM_MOTIVO_DE_REJEICAO = null;
+    private static final Instant SEM_CONTA_VIGENTE = null;
+
     private final StatusOperacao status;
     private final String protocolo;
     private final String motivoRejeicao;
     private final Instant contaVigenteDesde;
 
     private SituacaoOperacao(StatusOperacao status) {
-        this.status = status;
-        this.protocolo = null;
-        this.motivoRejeicao = null;
-        this.contaVigenteDesde = null;
+        this(status, SEM_PROTOCOLO, SEM_MOTIVO_DE_REJEICAO, SEM_CONTA_VIGENTE);
     }
 
     private SituacaoOperacao(StatusOperacao status, String protocolo, String motivoRejeicao,
