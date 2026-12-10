@@ -8,13 +8,13 @@ import java.io.IOException;
 import java.time.Clock;
 import java.util.Collections;
 import java.util.List;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /** Recusa requisições sem assinatura válida e assina as respostas das demais. */
@@ -80,8 +80,8 @@ public class FiltroAssinatura extends OncePerRequestFilter {
 
     private boolean cabecalhosValidos(HttpServletRequest requisicao) {
         return cabecalhosSemRepeticao(requisicao)
-                && StringUtils.hasText(requisicao.getHeader(CORRELACAO))
-                && StringUtils.hasText(requisicao.getHeader(ASSINATURA))
+                && StringUtils.isNotBlank(requisicao.getHeader(CORRELACAO))
+                && StringUtils.isNotBlank(requisicao.getHeader(ASSINATURA))
                 && dentroDaJanela(requisicao.getHeader(TIMESTAMP));
     }
 

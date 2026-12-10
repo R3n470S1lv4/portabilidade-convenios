@@ -15,7 +15,7 @@ public record ContaRecebimento(String banco, String agencia, String conta) {
 
     private static void validarCampoObrigatorio(String nomeDoCampo, String valor) {
         if (StringUtils.isBlank(valor)) {
-            throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
+            throw new ContaRecebimentoInvalidaException(nomeDoCampo + " é obrigatório");
         }
     }
 

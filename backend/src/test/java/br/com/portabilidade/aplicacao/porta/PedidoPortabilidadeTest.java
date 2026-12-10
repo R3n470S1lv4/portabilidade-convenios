@@ -1,7 +1,7 @@
 package br.com.portabilidade.aplicacao.porta;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import br.com.portabilidade.dominio.operacao.ContaRecebimento;
 import java.util.ArrayList;
@@ -43,9 +43,9 @@ class PedidoPortabilidadeTest {
         UUID semChave = null;
         ContaRecebimento semConta = null;
 
-        assertThatIllegalArgumentException().isThrownBy(
+        assertThatExceptionOfType(PedidoPortabilidadeInvalidoException.class).isThrownBy(
                 () -> new PedidoPortabilidade(semChave, "BENEF-001", List.of("P01"), "CREDORA", CONTA));
-        assertThatIllegalArgumentException().isThrownBy(
+        assertThatExceptionOfType(PedidoPortabilidadeInvalidoException.class).isThrownBy(
                 () -> new PedidoPortabilidade(CHAVE, "BENEF-001", List.of("P01"), "CREDORA", semConta));
     }
 
@@ -53,16 +53,16 @@ class PedidoPortabilidadeTest {
     @NullSource
     @ValueSource(strings = {"", "  "})
     void recusaBeneficiarioOuCessionarioAusente(String ausente) {
-        assertThatIllegalArgumentException().isThrownBy(
+        assertThatExceptionOfType(PedidoPortabilidadeInvalidoException.class).isThrownBy(
                 () -> new PedidoPortabilidade(CHAVE, ausente, List.of("P01"), "CREDORA", CONTA));
-        assertThatIllegalArgumentException().isThrownBy(
+        assertThatExceptionOfType(PedidoPortabilidadeInvalidoException.class).isThrownBy(
                 () -> new PedidoPortabilidade(CHAVE, "BENEF-001", List.of("P01"), ausente, CONTA));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     void recusaListaDeParcelasNulaOuVazia(List<String> semParcelas) {
-        assertThatIllegalArgumentException().isThrownBy(
+        assertThatExceptionOfType(PedidoPortabilidadeInvalidoException.class).isThrownBy(
                 () -> new PedidoPortabilidade(CHAVE, "BENEF-001", semParcelas, "CREDORA", CONTA));
     }
 
@@ -72,7 +72,7 @@ class PedidoPortabilidadeTest {
     void recusaParcelaSemIdentificador(String ausente) {
         List<String> parcelas = Arrays.asList("P01", ausente);
 
-        assertThatIllegalArgumentException().isThrownBy(
+        assertThatExceptionOfType(PedidoPortabilidadeInvalidoException.class).isThrownBy(
                 () -> new PedidoPortabilidade(CHAVE, "BENEF-001", parcelas, "CREDORA", CONTA));
     }
 }

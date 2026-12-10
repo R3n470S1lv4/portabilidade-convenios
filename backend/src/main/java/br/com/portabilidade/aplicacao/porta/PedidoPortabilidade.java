@@ -2,6 +2,7 @@ package br.com.portabilidade.aplicacao.porta;
 
 import br.com.portabilidade.dominio.operacao.ContaRecebimento;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -19,14 +20,14 @@ public record PedidoPortabilidade(UUID chaveIdempotencia, String beneficiarioId,
     }
 
     private static void validarChaveIdempotencia(UUID chaveIdempotencia) {
-        if (chaveIdempotencia == null) {
-            throw new IllegalArgumentException("chaveIdempotencia é obrigatória");
+        if (Objects.isNull(chaveIdempotencia)) {
+            throw new PedidoPortabilidadeInvalidoException("chaveIdempotencia é obrigatória");
         }
     }
 
     private static void validarParcelas(List<String> parcelas) {
         if (ObjectUtils.isEmpty(parcelas)) {
-            throw new IllegalArgumentException("ao menos uma parcela é obrigatória");
+            throw new PedidoPortabilidadeInvalidoException("ao menos uma parcela é obrigatória");
         }
         for (String parcelaId : parcelas) {
             validarCampoObrigatorio("parcelaId", parcelaId);
@@ -34,14 +35,14 @@ public record PedidoPortabilidade(UUID chaveIdempotencia, String beneficiarioId,
     }
 
     private static void validarContaRecebimento(ContaRecebimento contaRecebimento) {
-        if (contaRecebimento == null) {
-            throw new IllegalArgumentException("contaRecebimento é obrigatória");
+        if (Objects.isNull(contaRecebimento)) {
+            throw new PedidoPortabilidadeInvalidoException("contaRecebimento é obrigatória");
         }
     }
 
     private static void validarCampoObrigatorio(String nomeDoCampo, String valor) {
         if (StringUtils.isBlank(valor)) {
-            throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
+            throw new PedidoPortabilidadeInvalidoException(nomeDoCampo + " é obrigatório");
         }
     }
 

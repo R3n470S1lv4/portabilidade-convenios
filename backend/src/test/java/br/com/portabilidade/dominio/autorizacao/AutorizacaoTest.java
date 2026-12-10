@@ -1,7 +1,7 @@
 package br.com.portabilidade.dominio.autorizacao;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
@@ -17,11 +17,11 @@ class AutorizacaoTest {
     @NullSource
     @ValueSource(strings = {"", "  "})
     void recusaCampoAusente(String ausente) {
-        assertThatIllegalArgumentException()
+        assertThatExceptionOfType(AutorizacaoInvalidaException.class)
                 .isThrownBy(() -> new Autorizacao(ausente, "BENEF-001", "CONV-A", AGORA));
-        assertThatIllegalArgumentException()
+        assertThatExceptionOfType(AutorizacaoInvalidaException.class)
                 .isThrownBy(() -> new Autorizacao("AUT-1", ausente, "CONV-A", AGORA));
-        assertThatIllegalArgumentException()
+        assertThatExceptionOfType(AutorizacaoInvalidaException.class)
                 .isThrownBy(() -> new Autorizacao("AUT-1", "BENEF-001", ausente, AGORA));
     }
 
@@ -29,7 +29,7 @@ class AutorizacaoTest {
     void recusaDataAusente() {
         Instant semData = null;
 
-        assertThatIllegalArgumentException()
+        assertThatExceptionOfType(AutorizacaoInvalidaException.class)
                 .isThrownBy(() -> new Autorizacao("AUT-1", "BENEF-001", "CONV-A", semData));
     }
 

@@ -1,6 +1,7 @@
 package br.com.centralsimulada;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.random.RandomGenerator;
@@ -31,7 +32,7 @@ public class SorteioDeTeste implements RandomGenerator {
     @Override
     public double nextDouble() {
         Double proximo = proximos.poll();
-        return proximo == null ? padrao : proximo;
+        return Objects.requireNonNullElse(proximo, padrao);
     }
 
     @Override

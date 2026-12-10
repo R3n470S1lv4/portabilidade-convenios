@@ -1,6 +1,7 @@
 package br.com.centralsimulada.autorizacao;
 
 import br.com.centralsimulada.falha.CentralIndisponivelException;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -19,7 +20,7 @@ public class Autorizacoes {
         }
         String novoId = UUID.randomUUID().toString();
         String idExistente = idPorPar.putIfAbsent(new Par(beneficiarioId, convenioId), novoId);
-        boolean primeiraAutorizacaoDoPar = idExistente == null;
+        boolean primeiraAutorizacaoDoPar = Objects.isNull(idExistente);
         if (primeiraAutorizacaoDoPar) {
             return Autorizacao.nova(novoId);
         }

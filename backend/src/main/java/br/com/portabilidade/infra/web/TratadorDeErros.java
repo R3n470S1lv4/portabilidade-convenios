@@ -8,7 +8,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSourceResolvable;
@@ -105,7 +107,7 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
 
     private static String obterNomeNaRequisicao(MethodParameter parametro) {
         RequestHeader cabecalho = parametro.getParameterAnnotation(RequestHeader.class);
-        if (cabecalho != null) {
+        if (Objects.nonNull(cabecalho)) {
             return cabecalho.name();
         }
         return parametro.getParameterName();
@@ -160,11 +162,6 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
     }
 
     private static Optional<SQLException> buscarErroSql(Throwable erro) {
-        for (Throwable atual = erro; atual != null; atual = atual.getCause()) {
-            if (atual instanceof SQLException erroSql) {
-                return Optional.of(erroSql);
-            }
-        }
-        return Optional.empty();
+        return Optional.ofNullable(ExceptionUtils.throwableOfType(erro, SQLException.class));
     }
 }

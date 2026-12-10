@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.Set;
+import org.apache.commons.lang3.ClassUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpResponse;
@@ -103,7 +104,7 @@ class ClienteCentral {
 
     private static String nomeDaClasseDeOrigem(ResourceAccessException erro) {
         Throwable origem = erro.getCause();
-        return origem == null ? "origem desconhecida" : origem.getClass().getSimpleName();
+        return ClassUtils.getSimpleName(origem, "origem desconhecida");
     }
 
     // Se o prazo acaba durante a leitura do corpo, o Spring só fecha a conexão e o erro parece de rede.

@@ -1,7 +1,7 @@
 package br.com.centralsimulada.operacao;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -28,7 +28,8 @@ class SituacaoOperacaoTest {
     @NullSource
     @ValueSource(strings = {"", " "})
     void rejeicaoExigeMotivo(String motivo) {
-        assertThatIllegalArgumentException().isThrownBy(() -> SituacaoOperacao.rejeitada(motivo));
+        assertThatExceptionOfType(SituacaoOperacaoInvalidaException.class)
+                .isThrownBy(() -> SituacaoOperacao.rejeitada(motivo));
     }
 
     private static String json(SituacaoOperacao situacao) {

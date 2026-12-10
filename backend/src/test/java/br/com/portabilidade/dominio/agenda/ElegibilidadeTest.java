@@ -2,7 +2,7 @@ package br.com.portabilidade.dominio.agenda;
 
 import static br.com.portabilidade.dominio.agenda.MotivoInelegibilidade.EM_OPERACAO;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.junit.jupiter.api.Test;
 
@@ -22,6 +22,7 @@ class ElegibilidadeTest {
     void inelegivelExigeOMotivo() {
         MotivoInelegibilidade semMotivo = null;
 
-        assertThatIllegalArgumentException().isThrownBy(() -> Elegibilidade.inelegivel(semMotivo));
+        assertThatExceptionOfType(ElegibilidadeInvalidaException.class)
+                .isThrownBy(() -> Elegibilidade.inelegivel(semMotivo));
     }
 }

@@ -1,7 +1,7 @@
 package br.com.centralsimulada.operacao;
 
 import java.util.Optional;
-import org.springframework.util.Assert;
+import org.apache.commons.lang3.StringUtils;
 
 /** Situação de uma operação. Só a rejeição tem motivo. */
 public sealed interface SituacaoOperacao {
@@ -43,7 +43,9 @@ public sealed interface SituacaoOperacao {
     record Rejeitada(String motivo) implements SituacaoOperacao {
 
         public Rejeitada {
-            Assert.hasText(motivo, "a rejeição exige um motivo");
+            if (StringUtils.isBlank(motivo)) {
+                throw new SituacaoOperacaoInvalidaException("a rejeição exige um motivo");
+            }
         }
 
         @Override

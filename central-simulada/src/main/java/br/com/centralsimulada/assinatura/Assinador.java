@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.util.HexFormat;
+import java.util.Objects;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Component;
@@ -32,7 +33,7 @@ public class Assinador {
 
     public boolean confere(String texto, String assinatura) {
         // MessageDigest.isEqual compara em tempo constante, para não revelar o ponto da diferença.
-        return assinatura != null && MessageDigest.isEqual(
+        return Objects.nonNull(assinatura) && MessageDigest.isEqual(
                 assinar(texto).getBytes(StandardCharsets.UTF_8), assinatura.getBytes(StandardCharsets.UTF_8));
     }
 }

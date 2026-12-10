@@ -1,5 +1,6 @@
 package br.com.portabilidade.dominio.agenda;
 
+import java.util.Objects;
 import java.util.Optional;
 
 /** Se a parcela pode entrar em uma portabilidade e, quando não pode, por quê. */
@@ -16,8 +17,8 @@ public sealed interface Elegibilidade {
     record Inelegivel(MotivoInelegibilidade motivo) implements Elegibilidade {
 
         public Inelegivel {
-            if (motivo == null) {
-                throw new IllegalArgumentException("motivo é obrigatório");
+            if (Objects.isNull(motivo)) {
+                throw new ElegibilidadeInvalidaException("motivo é obrigatório");
             }
         }
 

@@ -2,6 +2,7 @@ package br.com.portabilidade.dominio.operacao;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -25,31 +26,31 @@ public record SolicitacaoPortabilidade(UUID chaveIdempotencia, String impressaoC
     }
 
     private static void validarChaveIdempotencia(UUID chaveIdempotencia) {
-        if (chaveIdempotencia == null) {
-            throw new IllegalArgumentException("chaveIdempotencia é obrigatória");
+        if (Objects.isNull(chaveIdempotencia)) {
+            throw new SolicitacaoPortabilidadeInvalidaException("chaveIdempotencia é obrigatória");
         }
     }
 
     private static void validarCampoObrigatorio(String nomeDoCampo, String valor) {
         if (StringUtils.isBlank(valor)) {
-            throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
+            throw new SolicitacaoPortabilidadeInvalidaException(nomeDoCampo + " é obrigatório");
         }
     }
 
     private static void validarParcelas(List<ParcelaDaOperacao> parcelas) {
         if (ObjectUtils.isEmpty(parcelas)) {
-            throw new IllegalArgumentException("ao menos uma parcela é obrigatória");
+            throw new SolicitacaoPortabilidadeInvalidaException("ao menos uma parcela é obrigatória");
         }
         long idsDistintos = parcelas.stream().map(ParcelaDaOperacao::parcelaId).distinct().count();
         boolean temRepetida = idsDistintos < parcelas.size();
         if (temRepetida) {
-            throw new IllegalArgumentException("a mesma parcela não pode aparecer duas vezes");
+            throw new SolicitacaoPortabilidadeInvalidaException("a mesma parcela não pode aparecer duas vezes");
         }
     }
 
     private static void validarContaRecebimento(ContaRecebimento contaRecebimento) {
-        if (contaRecebimento == null) {
-            throw new IllegalArgumentException("contaRecebimento é obrigatória");
+        if (Objects.isNull(contaRecebimento)) {
+            throw new SolicitacaoPortabilidadeInvalidaException("contaRecebimento é obrigatória");
         }
     }
 

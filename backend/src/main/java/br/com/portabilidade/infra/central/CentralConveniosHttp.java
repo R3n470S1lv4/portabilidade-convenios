@@ -8,6 +8,7 @@ import br.com.portabilidade.aplicacao.porta.PedidoPortabilidade;
 import br.com.portabilidade.aplicacao.porta.ResultadoConsulta;
 import br.com.portabilidade.aplicacao.porta.ResultadoRegistro;
 import br.com.portabilidade.dominio.agenda.Parcela;
+import br.com.portabilidade.dominio.agenda.ParcelaInvalidaException;
 import br.com.portabilidade.dominio.operacao.MotivoRejeicao;
 import br.com.portabilidade.infra.central.MensagensCentral.AutorizacaoRecebida;
 import br.com.portabilidade.infra.central.MensagensCentral.ParcelaRecebida;
@@ -19,7 +20,8 @@ import br.com.portabilidade.infra.central.MensagensCentral.SituacaoRecebida;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
-import org.springframework.util.StringUtils;
+import java.util.Objects;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
@@ -128,12 +130,12 @@ class CentralConveniosHttp implements CentralConvenios {
     }
 
     private static Parcela converter(ParcelaRecebida recebida) {
-        if (recebida == null) {
+        if (Objects.isNull(recebida)) {
             throw inesperada("parcela inválida");
         }
         try {
             return recebida.paraDominio();
-        } catch (IllegalArgumentException e) {
+        } catch (ParcelaInvalidaException e) {
             throw inesperada("parcela inválida");
         }
     }
@@ -173,13 +175,13 @@ class CentralConveniosHttp implements CentralConvenios {
     }
 
     private static MotivoRejeicao motivo(String textoRecebido) {
-        return textoRecebido == null ? MotivoRejeicao.naoInformado() : MotivoRejeicao.informado(textoRecebido);
+        return Objects.isNull(textoRecebido) ? MotivoRejeicao.naoInformado() : MotivoRejeicao.informado(textoRecebido);
     }
 
     private <T> T ler(RespostaCentral resposta, Class<T> tipo) {
         T conteudo = converterJson(resposta.corpo(), tipo);
         // O JSON "null" é válido para o Jackson, mas não traz conteúdo.
-        if (conteudo == null) {
+        if (Objects.isNull(conteudo)) {
             throw inesperada("corpo ilegível");
         }
         return conteudo;
@@ -195,7 +197,7 @@ class CentralConveniosHttp implements CentralConvenios {
     }
 
     private static String obterCampoObrigatorio(String nomeDoCampo, String valor) {
-        if (!StringUtils.hasText(valor)) {
+        if (StringUtils.isBlank(valor)) {
             throw inesperada(nomeDoCampo + " ausente");
         }
         return valor;
@@ -221,7 +223,7 @@ class CentralConveniosHttp implements CentralConvenios {
 
     private static void validarIdentificadorNoCaminho(String identificador) {
         if (mudariaOCaminho(identificador)) {
-            throw new IllegalArgumentException("identificador não pode ser . ou ..");
+            throw new IdentificadorInvalidoException("identificador não pode ser . ou ..");
         }
     }
 

@@ -2,6 +2,7 @@ package br.com.portabilidade.dominio.autorizacao;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Objects;
 import org.apache.commons.lang3.StringUtils;
 
 /** Opt-in do beneficiário para consultar as suas parcelas em um convênio. */
@@ -18,13 +19,13 @@ public record Autorizacao(String autorizacaoId, String beneficiarioId, String co
 
     private static void validarCampoObrigatorio(String nomeDoCampo, String valor) {
         if (StringUtils.isBlank(valor)) {
-            throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
+            throw new AutorizacaoInvalidaException(nomeDoCampo + " é obrigatório");
         }
     }
 
     private static void validarRegistradaEm(Instant registradaEm) {
-        if (registradaEm == null) {
-            throw new IllegalArgumentException("registradaEm é obrigatória");
+        if (Objects.isNull(registradaEm)) {
+            throw new AutorizacaoInvalidaException("registradaEm é obrigatória");
         }
     }
 }
