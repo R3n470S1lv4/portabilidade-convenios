@@ -3,21 +3,18 @@
 Branch: `feature/portabilidade-convenios`
 
 ## Etapa atual
-1. Requisitos: documento entregue, **aguardando OK do usuário**
-2. Arquitetura: pendente
+1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
+2. Arquitetura: **em andamento** (`docs/arquitetura/`)
 3. Implementação: pendente
 
-Documento: `docs/requisitos/requisitos.md`
-
 ## Decisões aprovadas
-- DB-01: operação continua PENDENTE, com botão "tentar de novo" e aviso claro ao usuário final: ele deve entender o problema e poder decidir tentar em outro momento
+- DB-01: sem resposta da Central, a operação continua PENDENTE, com aviso claro ao usuário final e botão "tentar de novo"
+- DB-02: conta de recebimento passa a valer na confirmação, registrada na plataforma, sem chamada extra à Central
+- DB-03: autorização vale só para o convênio informado; o backend filtra os demais
 - DB-04: sem login; uso local, dados fictícios e limitação declarada no README
 
-## Dúvidas bloqueantes (aguardam o usuário)
-- DB-02 (em análise com o usuário): o que significa "atualizar a conta de recebimento"
-- DB-03 (em análise com o usuário): autorização vale para o convênio informado ou para toda a agenda
-
-Não bloqueante: prazo de entrega.
+## Em aberto (não bloqueia)
+- Prazo de entrega
 
 ## Próximo passo
-Registrar as respostas no documento de requisitos e chamar o `arquiteto-java`.
+Usuário revisa a arquitetura e a lista de tarefas e dá o OK para a etapa 3.
