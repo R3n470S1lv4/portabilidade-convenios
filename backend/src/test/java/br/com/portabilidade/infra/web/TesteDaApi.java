@@ -1,0 +1,75 @@
+package br.com.portabilidade.infra.web;
+
+import br.com.portabilidade.aplicacao.porta.CentralConvenios;
+import br.com.portabilidade.config.ChaveDeTeste;
+import br.com.portabilidade.infra.persistencia.BancoDeTeste;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+
+/** Base dos testes da API: aplicação completa, com a Central simulada, o relógio parado e o banco vazio. */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ContextConfiguration(initializers = ChaveDeTeste.class)
+@Import(TesteDaApi.RelogioParado.class)
+abstract class TesteDaApi {
+
+    /** Em Brasília ainda são 23:30 do dia 9. */
+    static final Instant AGORA = Instant.parse("2030-01-10T02:30:00Z");
+
+    @MockitoBean
+    CentralConvenios central;
+
+    @Autowired
+    private MockMvcTester api;
+
+    BancoDeTeste banco;
+
+    @BeforeEach
+    void limparBanco(@Autowired JdbcTemplate jdbc) {
+        banco = new BancoDeTeste(jdbc);
+        banco.limpar();
+    }
+
+    MvcTestResult registrarAutorizacao(String beneficiarioId, String convenioId) {
+        return registrarAutorizacao("""
+                {"beneficiarioId": "%s", "convenioId": "%s"}
+                """.formatted(beneficiarioId, convenioId));
+    }
+
+    MvcTestResult registrarAutorizacao(String corpo) {
+        return api.post().uri("/api/autorizacoes").contentType(MediaType.APPLICATION_JSON).content(corpo).exchange();
+    }
+
+    MvcTestResult consultarAgenda(String beneficiarioId) {
+        return api.get().uri("/api/beneficiarios/{id}/agenda", beneficiarioId).exchange();
+    }
+
+    MvcTestResult consultar(String caminho) {
+        return api.get().uri(caminho).exchange();
+    }
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class RelogioParado {
+
+        @Bean
+        @Primary
+        Clock relogioParado() {
+            return Clock.fixed(AGORA, ZoneOffset.UTC);
+        }
+    }
+}

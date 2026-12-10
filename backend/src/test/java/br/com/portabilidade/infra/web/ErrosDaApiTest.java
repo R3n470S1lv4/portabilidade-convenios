@@ -1,0 +1,107 @@
+package br.com.portabilidade.infra.web;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+import br.com.portabilidade.aplicacao.porta.FalhaCentralException;
+import br.com.portabilidade.dominio.operacao.TipoFalha;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+
+@ExtendWith(OutputCaptureExtension.class)
+class ErrosDaApiTest extends TesteDaApi {
+
+    private static final String DETALHE_TECNICO = "detalhe-tecnico-de-teste";
+
+    @Test
+    void dadosInvalidosInformamOCampoEAMensagem() {
+        MvcTestResult resposta = registrarAutorizacao("BENEF-001", "A/B");
+
+        assertProblema(resposta, 400, "VALIDACAO");
+        assertThat(resposta).bodyJson().extractingPath("$.campos").isEqualTo(List.of(Map.of(
+                "campo", "convenioId",
+                "mensagem", "deve ter de 1 a 50 caracteres: letras sem acento, números, hífen ou sublinhado")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "null",
+        "{\"beneficiarioId\":", "[]", "{\"beneficiarioId\": {\"detalhe-tecnico-de-teste\": 1}}"})
+    void corpoIlegivelDevolveValidacaoSemCampos(String corpo) {
+        MvcTestResult resposta = registrarAutorizacao(corpo);
+
+        assertProblema(resposta, 400, "VALIDACAO");
+        assertThat(resposta).bodyJson().extractingPath("$.campos").isEqualTo(List.of());
+    }
+
+    @Test
+    void semAutorizacaoOrientaRegistrarOOptIn() {
+        MvcTestResult resposta = consultarAgenda("BENEF-001");
+
+        assertProblema(resposta, 403, "SEM_AUTORIZACAO");
+        assertThat(resposta).bodyJson().extractingPath("$.detail").asString().contains("Registre a autorização");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "INDISPONIBILIDADE, 503, CENTRAL_INDISPONIVEL",
+        "TIMEOUT, 504, CENTRAL_TIMEOUT",
+        "RESPOSTA_INESPERADA, 502, CENTRAL_RESPOSTA_INESPERADA",
+        "RECUSA_TECNICA, 502, CENTRAL_RESPOSTA_INESPERADA"
+    })
+    void falhaDaCentralVaiSoParaOLog(TipoFalha tipo, int status, String codigo, CapturedOutput saida) {
+        when(central.autorizar(any(), any())).thenThrow(new FalhaCentralException(tipo, DETALHE_TECNICO));
+
+        assertProblema(registrarAutorizacao("BENEF-001", "CONV-A"), status, codigo);
+        assertThat(saida).contains(tipo.name()).contains(DETALHE_TECNICO);
+    }
+
+    // A mensagem de uma exceção pode trazer dados, como o valor recusado pelo banco.
+    @Test
+    void erroInesperadoNaoRevelaAMensagemNaRespostaNemNoLog(CapturedOutput saida) {
+        when(central.autorizar(any(), any())).thenThrow(new IllegalStateException(DETALHE_TECNICO));
+
+        assertProblema(registrarAutorizacao("BENEF-001", "CONV-A"), 500, "ERRO_INTERNO");
+        assertThat(saida).contains("IllegalStateException").doesNotContain(DETALHE_TECNICO);
+    }
+
+    @Test
+    void erroDoBancoNaoRevelaOValorNaRespostaNemNoLog(CapturedOutput saida) {
+        String idLongoDemais = DETALHE_TECNICO.repeat(20);
+        when(central.autorizar(any(), any())).thenReturn(idLongoDemais);
+
+        assertProblema(registrarAutorizacao("BENEF-001", "CONV-A"), 500, "ERRO_INTERNO");
+        assertThat(saida).doesNotContain(DETALHE_TECNICO);
+    }
+
+    @Test
+    void caminhoInexistenteContinuaSendo404() {
+        MvcTestResult resposta = consultar("/api/detalhe-tecnico-de-teste-inexistente");
+
+        assertThat(resposta).hasStatus(404).hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
+    }
+
+    @Test
+    void metodoNaoPermitidoContinuaSendo405() {
+        assertThat(consultar("/api/autorizacoes")).hasStatus(405)
+                .hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
+    }
+
+    private static void assertProblema(MvcTestResult resposta, int status, String codigo) {
+        assertThat(resposta).hasStatus(status).hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(resposta).bodyJson().hasPathSatisfying("$.status", valor -> valor.assertThat().isEqualTo(status));
+        assertThat(resposta).bodyJson().hasPathSatisfying("$.codigo", valor -> valor.assertThat().isEqualTo(codigo));
+        assertThat(resposta).bodyJson().extractingPath("$.title").asString().isNotBlank();
+        assertThat(resposta).bodyJson().extractingPath("$.detail").asString().isNotBlank();
+        assertThat(resposta).bodyText().doesNotContain(DETALHE_TECNICO, "Exception", "br.com.portabilidade");
+    }
+}
