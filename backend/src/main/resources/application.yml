@@ -25,6 +25,12 @@ spring:
     open-in-view: false
     show-sql: false
 
+portabilidade:
+  central:
+    url: http://127.0.0.1:8081
+    timeout-conexao: 2s
+    timeout-resposta: 5s
+
 logging:
   level:
     # SQL e valores de parâmetros ficam fora do log mesmo com o nível geral em DEBUG.

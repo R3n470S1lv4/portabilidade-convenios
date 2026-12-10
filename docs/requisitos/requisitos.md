@@ -148,7 +148,7 @@ Simulador que segue o contrato da seção 7, com dados iniciais fictícios.
 - **RN-06 Conta de recebimento**: nasce solicitada e só passa a vigente com a confirmação, uma única vez por operação; na rejeição, nunca [DB-02].
 - **RN-07 Trilha imutável**: eventos só são incluídos. Toda mudança de status gera evento; não existe uma sem o outro.
 - **RN-08 Dados protegidos**: conta exibida só com os 2 últimos dígitos após o envio [P-08]; segredos nunca aparecem em tela, trilha, log ou erro.
-- **RN-09 Valores**: em reais, com 2 casas; o total é a soma exata das parcelas.
+- **RN-09 Valores**: em reais, com 2 casas; o total é a soma exata das parcelas. Parcela `ABERTA` tem valor maior que zero; nos demais status (ex.: `LIQUIDADA`), zero é aceito. Valor negativo é sempre inválido. Parcela inválida torna a resposta da Central uma falha de integração (CA-02.5).
 
 ## 6. Requisitos não funcionais
 

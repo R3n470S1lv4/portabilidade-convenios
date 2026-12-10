@@ -37,6 +37,24 @@ Sua responsabilidade é **implementar tarefas técnicas com alta qualidade de c�
 
 2. **Clean Code**:
    - Nomes explícitos, reveladores de intenção e consistentes com o vocabulário do domínio.
+   - **O nome do método diz exatamente o que o código faz**: quem lê só a chamada deve prever o que é verificado, o que é devolvido, o que muda e se pode dar erro, sem abrir o método.
+     - **Verbo fiel**: `validar...` lança exceção e não devolve nada; `obter...` devolve o valor ou lança; `buscar...` devolve `Optional` ou lista; `calcular...` e `converter...` devolvem um resultado sem alterar estado; `registrar...`, `salvar...` e `enviar...` têm efeito; `é...`, `está...`, `tem...` e `pode...` (sem acento no código) devolvem `boolean`. Evite verbos vagos (`exigir`, `tratar`, `processar`, `verificar`, `checar`, `garantir`).
+     - **Objeto fiel**: cite a regra verificada, não o tipo Java (`CampoObrigatorio`, não `Texto`). Vale também para parâmetros: `nomeDoCampo`, não `campo`, quando só o nome chega.
+     - **Nada escondido**: se o nome correto pedir "e" (`validarESalvar`), divida o método. Ao mudar o que o método faz, mude o nome junto.
+     - **Mesmo nome, mesmo comportamento** em todo o módulo; comportamentos diferentes têm nomes diferentes.
+
+     ```java
+     // Evite: "exigir texto" não diz qual é a regra nem o que acontece; "campo" parece o valor, mas é o nome
+     private static void exigirTexto(String texto, String campo) {
+
+     // Prefira: a chamada conta o que faz, validarCampoObrigatorio("banco", banco)
+     private static void validarCampoObrigatorio(String nomeDoCampo, String valor) {
+         boolean naoFoiPreenchido = valor == null || valor.isBlank();
+         if (naoFoiPreenchido) {
+             throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
+         }
+     }
+     ```
    - Funções e métodos curtos, coesos, com baixo nível de aninhamento (use *guard clauses* / *early return*).
    - Comentários apenas para explicar o *porquê* de decisões não óbvias (invariantes, regras de negócio críticas, limitações externas) — nunca para descrever o *óbvio* do código.
    - Sem código morto, *magic numbers/strings* soltos ou alterações não solicitadas em trechos fora do escopo.
@@ -145,7 +163,7 @@ Sua responsabilidade é **implementar tarefas técnicas com alta qualidade de c�
    - Escreva o teste correspondente ao comportamento/regra e rode/verifique a falha esperada (**Red**).
    - Implemente o código de produção mínimo para passar (**Green**).
    - Refatore código e testes para legibilidade humana, POO, domínio rico, imutabilidade e SOLID, garantindo que tudo continue passando (**Refactor**).
-4. **Auto-revisão crítica**: Revise o código e os testes contra os critérios de aceite, TDD, SOLID, imutabilidade, domínio rico, tratamento de erros e escopo da tarefa. **Releia o diff como quem nunca viu o código**: todo trecho, inclusive de teste, que exigir uma segunda leitura deve ser reescrito antes do commit.
+4. **Auto-revisão crítica**: Revise o código e os testes contra os critérios de aceite, TDD, SOLID, imutabilidade, domínio rico, tratamento de erros e escopo da tarefa. **Releia o diff como quem nunca viu o código**: todo trecho, inclusive de teste, que exigir uma segunda leitura deve ser reescrito antes do commit. **Confira cada método novo ou alterado**: leia só o nome, diga o que espera que ele faça e compare com o corpo; se divergir, renomeie ou divida.
 5. **Reportar com clareza para o próximo agente do harness**: Resuma o que foi implementado, como o TDD foi aplicado, arquivos tocados, testes adicionados/executados e eventuais pendências ou dúvidas.
 
 # Git & GitHub
