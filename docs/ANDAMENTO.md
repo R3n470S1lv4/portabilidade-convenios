@@ -4,8 +4,8 @@ Branch: `feature/portabilidade-convenios`
 
 ## Etapa atual
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
-2. Arquitetura: **em andamento** (`docs/arquitetura/`)
-3. Implementação: pendente
+2. Arquitetura: entregue, **aguardando OK do usuário** (`docs/arquitetura/arquitetura.md`)
+3. Implementação: pendente; tarefas T-01 a T-14 em `docs/arquitetura/tarefas/` (nenhuma feita)
 
 ## Decisões aprovadas
 - DB-01: sem resposta da Central, a operação continua PENDENTE, com aviso claro ao usuário final e botão "tentar de novo"
@@ -15,6 +15,7 @@ Branch: `feature/portabilidade-convenios`
 
 ## Em aberto (não bloqueia)
 - Prazo de entrega
+- Node.js: necessário a partir da T-10
 
 ## Próximo passo
-Usuário revisa a arquitetura e a lista de tarefas e dá o OK para a etapa 3.
+Usuário revisa a arquitetura e a lista de tarefas e dá o OK para a etapa 3, que começa pela T-01 (`docs/arquitetura/tarefas/T-01-fundacao.md`).
