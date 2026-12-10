@@ -35,7 +35,7 @@ describe('consulta da agenda', () => {
     expect(await esperarParcela('P1')).toBeEnabled();
     expect(screen.getByRole('heading', { name: 'Agenda de BEN-1' })).toBeVisible();
     expect(obterTextosDaLinha('P1')).toEqual(
-      ['', 'P1', 'CONV-1', '31/12/2026', 'R$ 1.250,10', 'Aberta', 'Elegível'],
+      ['', 'P1', 'CONV-1', '31/12/2026', 'R$\u00a01.250,10', 'Aberta', 'Elegível'],
     );
     expect(caixaDaParcela('P3')).toBeDisabled();
     expect(obterTextosDaLinha('P3').slice(-2)).toEqual(['Liquidada', 'Inelegível: Não está aberta']);

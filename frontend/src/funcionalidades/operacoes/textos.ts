@@ -20,6 +20,17 @@ export const ALERTA_DO_ACOMPANHAMENTO: Readonly<Partial<Record<SituacaoAcompanha
   EM_ANALISE_PROLONGADA: 'Em análise na Central',
 };
 
+/** Só as situações em que o acompanhamento parou e o operador pode tentar de novo. */
+export const AVISO_DO_ACOMPANHAMENTO: Readonly<Partial<Record<SituacaoAcompanhamento, readonly string[]>>> = {
+  FALHA_INTEGRACAO: [
+    'Não conseguimos obter a resposta da Central de Convênios. Sua solicitação está salva, mas ainda não sabemos se foi aceita.',
+    'Você pode tentar novamente agora ou voltar mais tarde. Não é preciso criar outra solicitação.',
+  ],
+  EM_ANALISE_PROLONGADA: [
+    'A Central ainda está analisando sua solicitação. Você pode verificar novamente agora ou mais tarde.',
+  ],
+};
+
 export const EVENTO: Readonly<Record<TipoDeEvento, string>> = {
   OPERACAO_SOLICITADA: 'Operação solicitada',
   PROTOCOLO_RECEBIDO: 'Protocolo recebido',

@@ -9,8 +9,12 @@ export function useOperacoes() {
     operacoes.some(estaPendente));
 }
 
+export function chaveDaOperacao(id: string): QueryKey {
+  return ['operacoes', id];
+}
+
 export function useOperacao(id: string) {
-  return useConsultaPeriodica(['operacoes', id], () => buscarOperacao(id), estaPendente);
+  return useConsultaPeriodica(chaveDaOperacao(id), () => buscarOperacao(id), estaPendente);
 }
 
 /**

@@ -105,3 +105,9 @@ export async function buscarOperacoes(): Promise<readonly OperacaoDoPainel[]> {
 export function buscarOperacao(id: string): Promise<Operacao> {
   return buscar<Operacao>(`/operacoes/${encodeURIComponent(id)}`);
 }
+
+/** Só aceita o pedido: a resposta da Central chega pelas consultas seguintes. */
+export async function tentarNovamente(id: string): Promise<Operacao> {
+  const { corpo } = await enviar<Operacao>(`/operacoes/${encodeURIComponent(id)}/tentativas`, {});
+  return corpo;
+}

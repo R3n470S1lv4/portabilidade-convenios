@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router';
 import { Pagina } from '../../componentes/Pagina';
 import { validarIdentificador } from '../../identificador';
+import { AvisoDoAcompanhamento } from './AvisoDoAcompanhamento';
 import { useOperacao } from './consultas';
 import { DetalheDaOperacao } from './DetalheDaOperacao';
 import { ResultadoDaConsulta } from './ResultadoDaConsulta';
@@ -17,14 +18,18 @@ export function PaginaOperacao() {
 }
 
 function OperacaoConsultada({ id }: { readonly id: string }) {
+  const consulta = useOperacao(id);
   return (
-    <ResultadoDaConsulta
-      consulta={useOperacao(id)}
-      carregando="Carregando a operação..."
-      naoEncontrado={<OperacaoNaoEncontrada />}
-    >
-      {(operacao) => <DetalheDaOperacao operacao={operacao} />}
-    </ResultadoDaConsulta>
+    <>
+      <AvisoDoAcompanhamento id={id} acompanhamento={consulta.data?.acompanhamento} />
+      <ResultadoDaConsulta
+        consulta={consulta}
+        carregando="Carregando a operação..."
+        naoEncontrado={<OperacaoNaoEncontrada />}
+      >
+        {(operacao) => <DetalheDaOperacao operacao={operacao} />}
+      </ResultadoDaConsulta>
+    </>
   );
 }
 
