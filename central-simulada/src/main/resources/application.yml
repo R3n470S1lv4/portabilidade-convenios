@@ -14,3 +14,9 @@ spring:
 
 simulador:
   atraso-decisao: 8s
+  atraso-resposta: 8s
+  # Probabilidades do modo padrão (BENEF-001), de 0 a 1.
+  falhas:
+    indisponibilidade: 0.10
+    atraso: 0.10
+    rejeicao: 0.20

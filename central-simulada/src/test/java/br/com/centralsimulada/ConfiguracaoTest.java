@@ -3,6 +3,10 @@ package br.com.centralsimulada;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import br.com.centralsimulada.config.ChaveDeTeste;
+import br.com.centralsimulada.config.SimuladorProperties;
+import br.com.centralsimulada.config.SimuladorProperties.Falhas;
+import java.time.Duration;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +21,9 @@ class ConfiguracaoTest {
     @Autowired
     private Environment environment;
 
+    @Autowired
+    private SimuladorProperties simulador;
+
     @ParameterizedTest
     @CsvSource({
         "server.address, 127.0.0.1",
@@ -27,5 +34,16 @@ class ConfiguracaoTest {
     })
     void usaConfiguracaoSegura(String propriedade, String esperado) {
         assertThat(environment.getProperty(propriedade)).isEqualTo(esperado);
+    }
+
+    @Test
+    void falhasDoModoPadraoSeguemOsValoresDefinidos() {
+        Duration oitoSegundos = Duration.ofSeconds(8);
+        double indisponibilidade = 0.10;
+        double atraso = 0.10;
+        double rejeicao = 0.20;
+        Falhas falhas = new Falhas(indisponibilidade, atraso, rejeicao);
+
+        assertThat(simulador).isEqualTo(new SimuladorProperties(oitoSegundos, oitoSegundos, falhas));
     }
 }
