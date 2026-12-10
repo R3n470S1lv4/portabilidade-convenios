@@ -13,6 +13,9 @@ public final class BancoDeTeste {
     }
 
     public void limpar() {
+        jdbc.update("delete from evento_operacao");
+        jdbc.update("delete from operacao_parcela");
+        jdbc.update("delete from operacao");
         jdbc.update("delete from parcela_reservada");
         jdbc.update("delete from autorizacao");
     }
@@ -30,6 +33,33 @@ public final class BancoDeTeste {
     }
 
     public int contarAutorizacoes() {
-        return jdbc.queryForObject("select count(*) from autorizacao", Integer.class);
+        return contarLinhas("autorizacao");
+    }
+
+    public int contarOperacoes() {
+        return contarLinhas("operacao");
+    }
+
+    public int contarParcelasDeOperacoes() {
+        return contarLinhas("operacao_parcela");
+    }
+
+    public int contarReservas() {
+        return contarLinhas("parcela_reservada");
+    }
+
+    public int contarEventos() {
+        return contarLinhas("evento_operacao");
+    }
+
+    /** Devolve o id da operação que reservou a parcela. */
+    public UUID obterOperacaoDaReserva(String beneficiarioId, String parcelaId) {
+        return jdbc.queryForObject(
+                "select operacao_id from parcela_reservada where beneficiario_id = ? and parcela_id = ?",
+                UUID.class, beneficiarioId, parcelaId);
+    }
+
+    private int contarLinhas(String tabela) {
+        return jdbc.queryForObject("select count(*) from " + tabela, Integer.class);
     }
 }

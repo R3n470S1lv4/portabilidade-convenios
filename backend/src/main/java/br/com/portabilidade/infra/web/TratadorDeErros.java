@@ -1,5 +1,7 @@
 package br.com.portabilidade.infra.web;
 
+import br.com.portabilidade.aplicacao.ChaveIdempotenciaConflitoException;
+import br.com.portabilidade.aplicacao.ParcelasInelegiveisException;
 import br.com.portabilidade.aplicacao.SemAutorizacaoException;
 import br.com.portabilidade.aplicacao.porta.FalhaCentralException;
 import java.sql.SQLException;
@@ -10,6 +12,7 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSourceResolvable;
+import org.springframework.core.MethodParameter;
 import org.springframework.core.NestedExceptionUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -17,9 +20,11 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.method.ParameterErrors;
 import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
@@ -43,6 +48,18 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler
+    ProblemDetail responderConflitoDeChave(ChaveIdempotenciaConflitoException e) {
+        return CodigoErro.CHAVE_IDEMPOTENCIA_CONFLITO.criarProblema();
+    }
+
+    @ExceptionHandler
+    ProblemDetail responderParcelasInelegiveis(ParcelasInelegiveisException e) {
+        ProblemDetail problema = CodigoErro.PARCELA_INELEGIVEL.criarProblema();
+        problema.setProperty("parcelas", e.recusadas());
+        return problema;
+    }
+
+    @ExceptionHandler
     ProblemDetail responderErroInesperado(Exception erro) {
         registrarNoLogSemAMensagem(erro);
         return CodigoErro.ERRO_INTERNO.criarProblema();
@@ -51,10 +68,7 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException e,
             HttpHeaders cabecalhos, HttpStatusCode status, WebRequest requisicao) {
-        List<CampoInvalido> campos = new ArrayList<>();
-        for (FieldError erro : e.getFieldErrors()) {
-            campos.add(new CampoInvalido(erro.getField(), erro.getDefaultMessage()));
-        }
+        List<CampoInvalido> campos = listarCamposInvalidos(e.getFieldErrors());
         return responder(e, criarProblemaDeValidacao(campos), cabecalhos, status, requisicao);
     }
 
@@ -63,12 +77,38 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
             HttpHeaders cabecalhos, HttpStatusCode status, WebRequest requisicao) {
         List<CampoInvalido> campos = new ArrayList<>();
         for (ParameterValidationResult parametro : e.getParameterValidationResults()) {
-            String nomeDoParametro = parametro.getMethodParameter().getParameterName();
-            for (MessageSourceResolvable erro : parametro.getResolvableErrors()) {
-                campos.add(new CampoInvalido(nomeDoParametro, erro.getDefaultMessage()));
-            }
+            campos.addAll(listarCamposInvalidos(parametro));
         }
         return responder(e, criarProblemaDeValidacao(campos), cabecalhos, status, requisicao);
+    }
+
+    private static List<CampoInvalido> listarCamposInvalidos(ParameterValidationResult parametro) {
+        // No corpo da requisição, os erros são dos campos dele.
+        if (parametro instanceof ParameterErrors errosDoCorpo) {
+            return listarCamposInvalidos(errosDoCorpo.getFieldErrors());
+        }
+        String nomeDoParametro = obterNomeNaRequisicao(parametro.getMethodParameter());
+        List<CampoInvalido> campos = new ArrayList<>();
+        for (MessageSourceResolvable erro : parametro.getResolvableErrors()) {
+            campos.add(new CampoInvalido(nomeDoParametro, erro.getDefaultMessage()));
+        }
+        return campos;
+    }
+
+    private static List<CampoInvalido> listarCamposInvalidos(List<FieldError> erros) {
+        List<CampoInvalido> campos = new ArrayList<>();
+        for (FieldError erro : erros) {
+            campos.add(new CampoInvalido(erro.getField(), erro.getDefaultMessage()));
+        }
+        return campos;
+    }
+
+    private static String obterNomeNaRequisicao(MethodParameter parametro) {
+        RequestHeader cabecalho = parametro.getParameterAnnotation(RequestHeader.class);
+        if (cabecalho != null) {
+            return cabecalho.name();
+        }
+        return parametro.getParameterName();
     }
 
     /** Recebe as demais exceções do Spring MVC, como corpo ilegível ou caminho inexistente. */

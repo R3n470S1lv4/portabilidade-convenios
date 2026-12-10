@@ -59,6 +59,15 @@ abstract class TesteDaApi {
         return api.post().uri("/api/autorizacoes").contentType(MediaType.TEXT_PLAIN).content(corpo).exchange();
     }
 
+    MvcTestResult criarOperacao(String chaveIdempotencia, String corpo) {
+        return api.post().uri("/api/operacoes").header("Idempotency-Key", chaveIdempotencia)
+                .contentType(MediaType.APPLICATION_JSON).content(corpo).exchange();
+    }
+
+    MvcTestResult criarOperacaoSemChave(String corpo) {
+        return api.post().uri("/api/operacoes").contentType(MediaType.APPLICATION_JSON).content(corpo).exchange();
+    }
+
     MvcTestResult consultarAgenda(String beneficiarioId) {
         return api.get().uri("/api/beneficiarios/{id}/agenda", beneficiarioId).exchange();
     }

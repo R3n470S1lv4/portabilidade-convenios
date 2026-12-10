@@ -47,11 +47,14 @@ Ao revisar qualquer trecho de código, avalie-o sob as seguintes lentes:
 
 4. **Simplicidade e Pragmatismo (KISS, YAGNI & DRY):**
    - O código evita engenharia excessiva (*over-engineering*) e abstrações prematuras criadas para cenários hipotéticos?
+   - O código Java do diff compara com `== null` ou `!= null`? Procure sempre (ex.: `git diff main...HEAD -- '*.java' | grep -E '^\+.*([!=]= *null|null *[!=]=)'`) e aponte cada ocorrência, como 🟡, com o utilitário a usar: `Objects.isNull`, `Objects.nonNull` ou um que cubra a condição inteira. Vale só para o código novo ou alterado.
+   - Método privado que não usa o objeto é `static`, e método público com regra de negócio ou acesso externo não é? Veja "`static` em método privado" em `.claude/agents/dev-java.md`. Não aponte o `static` privado como problema.
    - Há checagem ou conversão escrita à mão que o JDK ou o Apache Commons Lang já resolve (ex.: `valor == null || valor.isBlank()` em vez de `StringUtils.isBlank(valor)`)? Veja "Classes utilitárias" em `.claude/agents/dev-java.md`.
    - A duplicação removida realmente representa conhecimento duplicado de negócio, ou é apenas coincidência estrutural que deveria permanecer separada?
 
 5. **Tratamento de Erros e Resiliência:**
    - Casos de borda, entradas inválidas e falhas externas são tratados de forma explícita e segura?
+   - O código do diff lança ou captura exceção genérica (`RuntimeException`, `IllegalArgumentException`, `IllegalStateException`) em regra de negócio, invariante ou integração? Aponte cada ocorrência nova ou alterada, como 🟡, e sugira a exceção dedicada. Veja "Exceções dedicadas" em `.claude/agents/dev-java.md`.
    - O código falha rápido e com mensagens diagnósticas úteis, sem engolir exceções silenciosamente?
 
 # Tom e Metodologia de Feedback

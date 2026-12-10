@@ -26,6 +26,7 @@ spring:
     show-sql: false
 
 portabilidade:
+  credor-cessionario: CREDORA-DEMO
   central:
     url: http://127.0.0.1:8081
     timeout-conexao: 2s
@@ -33,8 +34,14 @@ portabilidade:
 
 logging:
   level:
-    # SQL e valores de parâmetros ficam fora do log mesmo com o nível geral em DEBUG.
+    # SQL, parâmetros e valores lidos ficam fora do log mesmo com o nível geral em DEBUG ou TRACE.
     org.hibernate.SQL: warn
     org.hibernate.orm.jdbc.bind: warn
+    org.hibernate.orm.jdbc.extract: warn
+    # Em DEBUG, o Hibernate registra as entidades inteiras, com a conta.
+    org.hibernate.orm.core: info
     # Ao recusar uma gravação, o banco repete os valores na mensagem.
     org.hibernate.orm.jdbc.error: off
+    # Em DEBUG, o Spring registra a mensagem da exceção, que pode repetir o que veio no corpo da requisição.
+    org.springframework.web.method.HandlerMethod: info
+    org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver: info
