@@ -2,6 +2,7 @@ package br.com.portabilidade.infra.web;
 
 import br.com.portabilidade.dominio.operacao.TipoFalha;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 
 /** Erros do contrato da API. Os textos são fixos para nenhum detalhe técnico chegar à resposta. */
@@ -9,6 +10,9 @@ enum CodigoErro {
 
     VALIDACAO(HttpStatus.BAD_REQUEST, "Dados inválidos",
             "Confira os dados enviados e tente novamente."),
+    /** Uso incorreto da API, como 404, 405 e 415. O status é o de cada caso; 400 é só o padrão. */
+    REQUISICAO_INVALIDA(HttpStatus.BAD_REQUEST, "Requisição inválida",
+            "A API não atende a esta requisição."),
     SEM_AUTORIZACAO(HttpStatus.FORBIDDEN, "Autorização necessária",
             "O beneficiário ainda não autorizou nenhum convênio. Registre a autorização para consultar a agenda."),
     CENTRAL_RESPOSTA_INESPERADA(HttpStatus.BAD_GATEWAY, "Resposta inesperada da Central",
@@ -39,6 +43,10 @@ enum CodigoErro {
     }
 
     ProblemDetail criarProblema() {
+        return criarProblemaComStatus(status);
+    }
+
+    ProblemDetail criarProblemaComStatus(HttpStatusCode status) {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(status, detalhe);
         problema.setTitle(titulo);
         problema.setProperty("codigo", name());

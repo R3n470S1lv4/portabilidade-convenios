@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 
 import br.com.portabilidade.aplicacao.porta.FalhaCentralException;
 import br.com.portabilidade.dominio.operacao.TipoFalha;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -15,10 +16,10 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
-@ExtendWith(OutputCaptureExtension.class)
 class ErrosDaApiTest extends TesteDaApi {
 
     private static final String DETALHE_TECNICO = "detalhe-tecnico-de-teste";
@@ -58,6 +59,7 @@ class ErrosDaApiTest extends TesteDaApi {
         "RESPOSTA_INESPERADA, 502, CENTRAL_RESPOSTA_INESPERADA",
         "RECUSA_TECNICA, 502, CENTRAL_RESPOSTA_INESPERADA"
     })
+    @ExtendWith(OutputCaptureExtension.class)
     void falhaDaCentralVaiSoParaOLog(TipoFalha tipo, int status, String codigo, CapturedOutput saida) {
         when(central.autorizar(any(), any())).thenThrow(new FalhaCentralException(tipo, DETALHE_TECNICO));
 
@@ -67,6 +69,7 @@ class ErrosDaApiTest extends TesteDaApi {
 
     // A mensagem de uma exceção pode trazer dados, como o valor recusado pelo banco.
     @Test
+    @ExtendWith(OutputCaptureExtension.class)
     void erroInesperadoNaoRevelaAMensagemNaRespostaNemNoLog(CapturedOutput saida) {
         when(central.autorizar(any(), any())).thenThrow(new IllegalStateException(DETALHE_TECNICO));
 
@@ -75,6 +78,7 @@ class ErrosDaApiTest extends TesteDaApi {
     }
 
     @Test
+    @ExtendWith(OutputCaptureExtension.class)
     void erroInesperadoRegistraNoLogAClasseExternaEADaCausa(CapturedOutput saida) {
         IllegalArgumentException causa = new IllegalArgumentException(DETALHE_TECNICO);
         when(central.autorizar(any(), any())).thenThrow(new IllegalStateException(DETALHE_TECNICO, causa));
@@ -85,9 +89,11 @@ class ErrosDaApiTest extends TesteDaApi {
     }
 
     @Test
+    @ExtendWith(OutputCaptureExtension.class)
     void erroDoBancoRegistraNoLogSoAClasseEOsCodigos(CapturedOutput saida) {
-        String idLongoDemais = DETALHE_TECNICO.repeat(20);
-        when(central.autorizar(any(), any())).thenReturn(idLongoDemais);
+        SQLException recusaDoBanco = new SQLException(DETALHE_TECNICO, "22001", 22001);
+        when(central.autorizar(any(), any()))
+                .thenThrow(new DataIntegrityViolationException(DETALHE_TECNICO, recusaDoBanco));
 
         assertProblema(registrarAutorizacao("BENEF-001", "CONV-A"), 500, "ERRO_INTERNO");
         assertThat(saida)
@@ -97,15 +103,20 @@ class ErrosDaApiTest extends TesteDaApi {
 
     @Test
     void caminhoInexistenteContinuaSendo404() {
-        MvcTestResult resposta = consultar("/api/detalhe-tecnico-de-teste-inexistente");
-
-        assertThat(resposta).hasStatus(404).hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
+        assertProblema(consultar("/api/inexistente"), 404, "REQUISICAO_INVALIDA");
     }
 
     @Test
     void metodoNaoPermitidoContinuaSendo405() {
-        assertThat(consultar("/api/autorizacoes")).hasStatus(405)
-                .hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
+        MvcTestResult resposta = consultar("/api/autorizacoes");
+
+        assertProblema(resposta, 405, "REQUISICAO_INVALIDA");
+        assertThat(resposta).headers().hasValue("Allow", "POST");
+    }
+
+    @Test
+    void formatoNaoSuportadoContinuaSendo415() {
+        assertProblema(registrarAutorizacaoEmTextoPuro("detalhe-tecnico-de-teste"), 415, "REQUISICAO_INVALIDA");
     }
 
     private static void assertProblema(MvcTestResult resposta, int status, String codigo) {

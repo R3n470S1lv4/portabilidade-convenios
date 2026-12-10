@@ -55,6 +55,10 @@ abstract class TesteDaApi {
         return api.post().uri("/api/autorizacoes").contentType(MediaType.APPLICATION_JSON).content(corpo).exchange();
     }
 
+    MvcTestResult registrarAutorizacaoEmTextoPuro(String corpo) {
+        return api.post().uri("/api/autorizacoes").contentType(MediaType.TEXT_PLAIN).content(corpo).exchange();
+    }
+
     MvcTestResult consultarAgenda(String beneficiarioId) {
         return api.get().uri("/api/beneficiarios/{id}/agenda", beneficiarioId).exchange();
     }

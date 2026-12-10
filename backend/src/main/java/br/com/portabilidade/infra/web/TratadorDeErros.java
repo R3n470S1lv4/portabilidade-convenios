@@ -93,7 +93,7 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
         if (status.isSameCodeAs(HttpStatus.BAD_REQUEST)) {
             return criarProblemaDeValidacao(List.of());
         }
-        return criarProblemaForaDoContrato(status);
+        return CodigoErro.REQUISICAO_INVALIDA.criarProblemaComStatus(status);
     }
 
     private static ProblemDetail criarProblemaDeValidacao(List<CampoInvalido> campos) {
@@ -101,14 +101,6 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
         List<CampoInvalido> emOrdem = campos.stream().sorted(Comparator.comparing(CampoInvalido::campo)).toList();
         ProblemDetail problema = CodigoErro.VALIDACAO.criarProblema();
         problema.setProperty("campos", emOrdem);
-        return problema;
-    }
-
-    // Erros de uso da API, como 404 e 405: o contrato não lhes dá código.
-    private static ProblemDetail criarProblemaForaDoContrato(HttpStatusCode status) {
-        ProblemDetail problema =
-                ProblemDetail.forStatusAndDetail(status, "A API não atende a esta requisição.");
-        problema.setTitle("Requisição não atendida");
         return problema;
     }
 
