@@ -3,6 +3,8 @@ package br.com.portabilidade.aplicacao.porta;
 import br.com.portabilidade.dominio.operacao.ContaRecebimento;
 import java.util.List;
 import java.util.UUID;
+import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.StringUtils;
 
 public record PedidoPortabilidade(UUID chaveIdempotencia, String beneficiarioId, List<String> parcelas,
         String credorCessionario, ContaRecebimento contaRecebimento) {
@@ -23,8 +25,7 @@ public record PedidoPortabilidade(UUID chaveIdempotencia, String beneficiarioId,
     }
 
     private static void validarParcelas(List<String> parcelas) {
-        boolean semParcelas = parcelas == null || parcelas.isEmpty();
-        if (semParcelas) {
+        if (ObjectUtils.isEmpty(parcelas)) {
             throw new IllegalArgumentException("ao menos uma parcela é obrigatória");
         }
         for (String parcelaId : parcelas) {
@@ -39,8 +40,7 @@ public record PedidoPortabilidade(UUID chaveIdempotencia, String beneficiarioId,
     }
 
     private static void validarCampoObrigatorio(String nomeDoCampo, String valor) {
-        boolean naoFoiPreenchido = valor == null || valor.isBlank();
-        if (naoFoiPreenchido) {
+        if (StringUtils.isBlank(valor)) {
             throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
         }
     }

@@ -3,18 +3,22 @@ package br.com.portabilidade.dominio.agenda;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.regex.Pattern;
+import org.apache.commons.lang3.StringUtils;
 
 /** Parcela da agenda. O status é texto porque pertence à Central, que pode criar outros. */
 public record Parcela(String parcelaId, String convenioId, BigDecimal valor, LocalDate dataDesconto, String status) {
 
     private static final String ABERTA = "ABERTA";
+    // O mesmo formato que a API exige ao receber o id: outro não poderia ser usado em uma operação.
+    private static final Pattern FORMATO_DO_PARCELA_ID = Pattern.compile("[A-Za-z0-9_-]{1,50}");
     private static final int CASAS_DECIMAIS = 2;
     private static final int MAXIMO_DE_DIGITOS_INTEIROS = 13;
     // Folga para zeros à direita, como em 150.500.
     private static final int ESCALA_MAXIMA = 20;
 
     public Parcela {
-        validarCampoObrigatorio("parcelaId", parcelaId);
+        validarParcelaId(parcelaId);
         validarCampoObrigatorio("convenioId", convenioId);
         validarCampoObrigatorio("status", status);
         validarDataDesconto(dataDesconto);
@@ -23,9 +27,24 @@ public record Parcela(String parcelaId, String convenioId, BigDecimal valor, Loc
         valor = converterParaDuasCasas(valor);
     }
 
+    public boolean estaAberta() {
+        return status.equals(ABERTA);
+    }
+
+    public boolean temDescontoDepoisDe(LocalDate data) {
+        return dataDesconto.isAfter(data);
+    }
+
+    private static void validarParcelaId(String parcelaId) {
+        validarCampoObrigatorio("parcelaId", parcelaId);
+        boolean foraDoFormato = !FORMATO_DO_PARCELA_ID.matcher(parcelaId).matches();
+        if (foraDoFormato) {
+            throw new IllegalArgumentException("parcelaId fora do formato");
+        }
+    }
+
     private static void validarCampoObrigatorio(String nomeDoCampo, String valorDoCampo) {
-        boolean naoFoiPreenchido = valorDoCampo == null || valorDoCampo.isBlank();
-        if (naoFoiPreenchido) {
+        if (StringUtils.isBlank(valorDoCampo)) {
             throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
         }
     }

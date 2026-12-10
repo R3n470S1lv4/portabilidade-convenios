@@ -1,5 +1,7 @@
 package br.com.portabilidade.dominio.operacao;
 
+import org.apache.commons.lang3.StringUtils;
+
 public record ContaRecebimento(String banco, String agencia, String conta) {
 
     public ContaRecebimento {
@@ -9,8 +11,7 @@ public record ContaRecebimento(String banco, String agencia, String conta) {
     }
 
     private static void validarCampoObrigatorio(String nomeDoCampo, String valor) {
-        boolean naoFoiPreenchido = valor == null || valor.isBlank();
-        if (naoFoiPreenchido) {
+        if (StringUtils.isBlank(valor)) {
             throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
         }
     }

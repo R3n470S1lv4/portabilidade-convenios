@@ -1,6 +1,7 @@
 package br.com.portabilidade.config;
 
 import java.nio.charset.StandardCharsets;
+import org.apache.commons.lang3.StringUtils;
 
 /** Chave de assinatura HMAC. Não é record porque o toString gerado exibiria o valor. */
 public final class ChaveAssinatura {
@@ -10,7 +11,7 @@ public final class ChaveAssinatura {
     private final byte[] valor;
 
     public ChaveAssinatura(String valor) {
-        if (valor == null || valor.isBlank() || valor.length() < TAMANHO_MINIMO) {
+        if (StringUtils.isBlank(valor) || valor.length() < TAMANHO_MINIMO) {
             throw new IllegalArgumentException(
                     "a chave deve ter pelo menos " + TAMANHO_MINIMO + " caracteres");
         }

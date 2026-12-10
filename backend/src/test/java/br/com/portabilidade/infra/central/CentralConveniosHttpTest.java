@@ -49,6 +49,18 @@ class CentralConveniosHttpTest extends TesteDaCentral {
         assertThat(falha.tipo()).isEqualTo(RESPOSTA_INESPERADA);
     }
 
+    @Test
+    void identificadorDaAutorizacaoTemNoMaximo255Caracteres() {
+        String noLimite = "A".repeat(255);
+        RespostaDeTeste acimaDoLimite = autorizacaoComId("A".repeat(256));
+
+        assertThat(autorizar(autorizacaoComId(noLimite))).isEqualTo(noLimite);
+        FalhaCentralException falha = catchThrowableOfType(
+                FalhaCentralException.class, () -> autorizar(acimaDoLimite));
+        assertThat(falha).isNotNull();
+        assertThat(falha.tipo()).isEqualTo(RESPOSTA_INESPERADA);
+    }
+
     // --- consultarAgenda
 
     @Test
@@ -92,6 +104,13 @@ class CentralConveniosHttpTest extends TesteDaCentral {
 
         assertThat(falha.tipo()).isEqualTo(RESPOSTA_INESPERADA);
         assertThat(falha.detalhe()).isEqualTo("parcela inválida");
+    }
+
+    @Test
+    void umParcelaIdForaDoFormatoTornaAAgendaInteiraInvalida() {
+        String comBarraNoId = PARCELA.replace("P01", "P/01");
+
+        assertAgendaInesperada("[" + PARCELA + ", " + comBarraNoId + "]");
     }
 
     @Test
@@ -209,6 +228,10 @@ class CentralConveniosHttpTest extends TesteDaCentral {
 
         assertThat(resultado).isInstanceOfSatisfying(ResultadoConsulta.Falha.class,
                 falha -> assertThat(falha.tipo()).isEqualTo(RESPOSTA_INESPERADA));
+    }
+
+    private static RespostaDeTeste autorizacaoComId(String autorizacaoId) {
+        return RespostaDeTeste.com(201, "{\"autorizacaoId\":\"" + autorizacaoId + "\"}");
     }
 
     private static String parcela(String valor, String status) {

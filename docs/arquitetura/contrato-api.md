@@ -13,6 +13,7 @@ Base `/api`, JSON. Datas com hora em ISO-8601 UTC; datas simples `AAAA-MM-DD`; v
 | 409 | `CHAVE_IDEMPOTENCIA_CONFLITO`, `OPERACAO_FINALIZADA` | |
 | 422 | `PARCELA_INELEGIVEL` | `parcelas: [{parcelaId, motivo}]` |
 | 502 / 503 / 504 | `CENTRAL_RESPOSTA_INESPERADA` / `CENTRAL_INDISPONIVEL` / `CENTRAL_TIMEOUT` | |
+| 404, 405, 415 e outros 4xx fora das linhas acima | `REQUISICAO_INVALIDA` | |
 | 500 | `ERRO_INTERNO` | |
 
 ## Endpoints

@@ -36,3 +36,5 @@ logging:
     # SQL e valores de parâmetros ficam fora do log mesmo com o nível geral em DEBUG.
     org.hibernate.SQL: warn
     org.hibernate.orm.jdbc.bind: warn
+    # Ao recusar uma gravação, o banco repete os valores na mensagem.
+    org.hibernate.orm.jdbc.error: off
