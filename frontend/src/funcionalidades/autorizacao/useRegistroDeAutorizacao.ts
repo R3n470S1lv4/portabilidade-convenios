@@ -1,43 +1,26 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
-import { flushSync } from 'react-dom';
 import { registrarAutorizacao } from '../../api/autorizacoes';
-import {
-  type Campo,
-  type ErrosDosCampos,
-  normalizarPedido,
-  obterErrosDosCampos,
-  obterPrimeiroCampoComErro,
-  validarPedido,
-} from './pedido';
+import { useErrosDosCampos } from '../../componentes/useErrosDosCampos';
+import { temErros } from '../../errosDosCampos';
+import { type Campo, CAMPOS, normalizarPedido, obterErrosDosCampos, validarPedido } from './pedido';
 
-/** Estado do formulário. `aoInvalidar` recebe o primeiro campo com erro, da tela ou do backend. */
-export function useRegistroDeAutorizacao(aoInvalidar: (campo: Campo) => void) {
+/** Estado do formulário, que deve receber a referência `formulario`. */
+export function useRegistroDeAutorizacao() {
   const [valores, setValores] = useState({ beneficiarioId: '', convenioId: '' });
-  const [erros, setErros] = useState<ErrosDosCampos>({});
+  const { formulario, erros, mostrarErros, limparErro } = useErrosDosCampos(CAMPOS);
   const { mutate, reset, data, error, isPending } = useMutation({ mutationFn: registrarAutorizacao });
-
-  function mostrarErros(novosErros: ErrosDosCampos): boolean {
-    const campo = obterPrimeiroCampoComErro(novosErros);
-    // Aplicados já, para o campo receber o foco com o erro associado. A limpeza antes recria os alertas:
-    // sem ela, uma mensagem igual à anterior não seria anunciada.
-    flushSync(() => setErros({}));
-    flushSync(() => setErros(novosErros));
-    if (campo === undefined) {
-      return false;
-    }
-    aoInvalidar(campo);
-    return true;
-  }
 
   function mudar(campo: Campo, valor: string) {
     setValores((atuais) => ({ ...atuais, [campo]: valor }));
-    setErros((atuais) => ({ ...atuais, [campo]: undefined }));
+    limparErro(campo);
   }
 
   function enviar() {
     const pedido = normalizarPedido(valores);
-    if (mostrarErros(validarPedido(pedido))) {
+    const errosDoPedido = validarPedido(pedido);
+    mostrarErros(errosDoPedido);
+    if (temErros(errosDoPedido)) {
       reset();
       return;
     }
@@ -45,9 +28,10 @@ export function useRegistroDeAutorizacao(aoInvalidar: (campo: Campo) => void) {
   }
 
   // O erro que aponta campos já aparece neles.
-  const erroEhDosCampos = error !== null && obterPrimeiroCampoComErro(obterErrosDosCampos(error)) !== undefined;
+  const erroEhDosCampos = error !== null && temErros(obterErrosDosCampos(error));
 
   return {
+    formulario,
     valores,
     erros,
     registro: data,

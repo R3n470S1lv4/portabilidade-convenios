@@ -4,7 +4,6 @@ import { valeTentarDeNovo } from '../../api/erros';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { ErroDaCriacao } from './ErroDaCriacao';
 import { FormularioDaOperacao } from './FormularioDaOperacao';
-import type { Campo } from './pedido';
 import { useNovaOperacao } from './useNovaOperacao';
 
 type Props = {
@@ -23,14 +22,9 @@ const SEM_PARCELAS: readonly Parcela[] = [];
 /** Guarda o que foi preenchido mesmo enquanto a agenda está em erro. Use `key` para recomeçar. */
 export function SecaoDaAgenda({ beneficiarioId, parcelas, consultadaEm, erro, consultando, aoAtualizar }: Props) {
   const titulo = useRef<HTMLHeadingElement>(null);
-  const formulario = useRef<HTMLFormElement>(null);
-  const operacao = useNovaOperacao(beneficiarioId, parcelas ?? SEM_PARCELAS, consultadaEm, focar);
+  const operacao = useNovaOperacao(beneficiarioId, parcelas ?? SEM_PARCELAS, consultadaEm);
   // Após uma falha, a agenda anterior pode estar desatualizada.
   const agenda = erro === null ? parcelas : undefined;
-
-  function focar(campo: Campo) {
-    formulario.current?.querySelector<HTMLInputElement>(`[name="${campo}"]:enabled`)?.focus();
-  }
 
   async function atualizarAgenda() {
     await aoAtualizar();
@@ -50,7 +44,7 @@ export function SecaoDaAgenda({ beneficiarioId, parcelas, consultadaEm, erro, co
       {!consultando && erro && <AvisoDeErro erro={erro} />}
       {agenda && agenda.length > 0 && (
         <FormularioDaOperacao
-          ref={formulario}
+          ref={operacao.formulario}
           parcelas={agenda}
           selecionadas={operacao.selecionadas}
           conta={operacao.conta}

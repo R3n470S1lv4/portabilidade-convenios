@@ -3,7 +3,8 @@ import type { Parcela } from '../../api/agenda';
 import type { ContaRecebimento } from '../../api/operacoes';
 import { BotaoDeEnvio } from '../../componentes/BotaoDeEnvio';
 import { CampoDeTexto } from '../../componentes/CampoDeTexto';
-import { CAMPOS_DA_CONTA, type CampoDaConta, type ErrosDosCampos } from './pedido';
+import type { ErrosDosCampos } from '../../errosDosCampos';
+import { type Campo, CAMPOS_DA_CONTA, type CampoDaConta } from './pedido';
 import { ResumoDaSelecao } from './ResumoDaSelecao';
 import { TabelaDeParcelas } from './TabelaDeParcelas';
 
@@ -14,7 +15,7 @@ type Props = {
   readonly parcelas: readonly Parcela[];
   readonly selecionadas: readonly Parcela[];
   readonly conta: ContaRecebimento;
-  readonly erros: ErrosDosCampos;
+  readonly erros: ErrosDosCampos<Campo>;
   readonly enviando: boolean;
   readonly consultando: boolean;
   readonly valeTentarDeNovo: boolean;

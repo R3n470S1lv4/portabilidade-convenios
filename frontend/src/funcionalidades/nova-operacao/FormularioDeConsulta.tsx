@@ -1,8 +1,13 @@
-import { type SubmitEvent, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { type SubmitEvent, useState } from 'react';
 import { BotaoDeEnvio } from '../../componentes/BotaoDeEnvio';
 import { CampoDeTexto } from '../../componentes/CampoDeTexto';
+import { useErrosDosCampos } from '../../componentes/useErrosDosCampos';
+import { type ErrosDosCampos, reunirErros, temErros } from '../../errosDosCampos';
 import { normalizarIdentificador, validarIdentificador } from '../../identificador';
+
+const CAMPOS = ['beneficiarioId'] as const;
+
+type Campo = (typeof CAMPOS)[number];
 
 type Props = {
   /** Beneficiário do endereço da página. Vazio se não há. */
@@ -16,10 +21,12 @@ type Props = {
 export function FormularioDeConsulta({
   beneficiarioDaUrl, consultando, bloqueado, valeTentarDeNovo, aoConsultar,
 }: Props) {
-  const formulario = useRef<HTMLFormElement>(null);
+  const { formulario, erros, definirErros, mostrarErros, limparErro } = useErrosDosCampos(
+    CAMPOS,
+    validarDaUrl(beneficiarioDaUrl),
+  );
   const [daUrl, setDaUrl] = useState(beneficiarioDaUrl);
   const [digitado, setDigitado] = useState(beneficiarioDaUrl);
-  const [erro, setErro] = useState(() => validarDaUrl(beneficiarioDaUrl));
   // A consulta feita ao abrir a página não deve trazer o foco para o botão.
   const [pedidaAqui, setPedidaAqui] = useState(false);
 
@@ -27,28 +34,24 @@ export function FormularioDeConsulta({
   if (daUrl !== beneficiarioDaUrl) {
     setDaUrl(beneficiarioDaUrl);
     setDigitado(beneficiarioDaUrl);
-    setErro(validarDaUrl(beneficiarioDaUrl));
+    definirErros(validarDaUrl(beneficiarioDaUrl));
   }
 
   function aoEnviar(evento: SubmitEvent) {
     evento.preventDefault();
     const beneficiarioId = normalizarIdentificador(digitado);
-    const novoErro = validarIdentificador(beneficiarioId);
-    if (novoErro === null) {
-      setErro(null);
-      setPedidaAqui(true);
-      aoConsultar(beneficiarioId);
+    const novosErros = validar(beneficiarioId);
+    mostrarErros(novosErros);
+    if (temErros(novosErros)) {
       return;
     }
-    // Como em useNovaOperacao: recria o alerta e o aplica antes do foco.
-    flushSync(() => setErro(null));
-    flushSync(() => setErro(novoErro));
-    formulario.current?.querySelector('input')?.focus();
+    setPedidaAqui(true);
+    aoConsultar(beneficiarioId);
   }
 
   function aoMudar(valor: string) {
     setDigitado(valor);
-    setErro(null);
+    limparErro('beneficiarioId');
   }
 
   return (
@@ -57,7 +60,7 @@ export function FormularioDeConsulta({
         nome="beneficiarioId"
         rotulo="Beneficiário"
         valor={digitado}
-        erro={erro ?? undefined}
+        erro={erros.beneficiarioId}
         somenteLeitura={consultando || bloqueado}
         aoMudar={aoMudar}
       />
@@ -68,8 +71,12 @@ export function FormularioDeConsulta({
   );
 }
 
-function validarDaUrl(beneficiarioId: string): string | null {
-  return beneficiarioId === '' ? null : validarIdentificador(beneficiarioId);
+function validar(beneficiarioId: string): ErrosDosCampos<Campo> {
+  return reunirErros(CAMPOS, () => validarIdentificador(beneficiarioId));
+}
+
+function validarDaUrl(beneficiarioId: string): ErrosDosCampos<Campo> {
+  return beneficiarioId === '' ? {} : validar(beneficiarioId);
 }
 
 function obterTextoDoBotao(consultando: boolean, valeTentarDeNovo: boolean): string {

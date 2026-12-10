@@ -1,13 +1,13 @@
 import { ErroDaApi } from '../../api/erros';
 import type { ContaRecebimento, PedidoDeOperacao } from '../../api/operacoes';
+import { type ErrosDosCampos, reunirErros } from '../../errosDosCampos';
 
 export const CAMPOS_DA_CONTA = ['banco', 'agencia', 'conta'] as const;
 /** Na ordem da tela. */
-const CAMPOS = ['parcelaIds', ...CAMPOS_DA_CONTA] as const;
+export const CAMPOS = ['parcelaIds', ...CAMPOS_DA_CONTA] as const;
 
 export type CampoDaConta = (typeof CAMPOS_DA_CONTA)[number];
 export type Campo = (typeof CAMPOS)[number];
-export type ErrosDosCampos = Readonly<Partial<Record<Campo, string>>>;
 
 /** Um pedido que o operador quer fazer. Reenviá-lo usa a mesma chave, para não criar duas operações. */
 export type Intencao = { readonly chave: string; readonly pedido: PedidoDeOperacao };
@@ -27,24 +27,20 @@ export function montarPedido(
   };
 }
 
-export function validarPedido({ parcelaIds, contaRecebimento }: PedidoDeOperacao): ErrosDosCampos {
-  return reunirErros((campo) => (campo === 'parcelaIds'
+export function validarPedido({ parcelaIds, contaRecebimento }: PedidoDeOperacao): ErrosDosCampos<Campo> {
+  return reunirErros(CAMPOS, (campo) => (campo === 'parcelaIds'
     ? validarSelecao(parcelaIds)
     : validarDadoBancario(contaRecebimento[campo])));
 }
 
-export function obterErrosDosCampos(erro: Error): ErrosDosCampos {
+export function obterErrosDosCampos(erro: Error): ErrosDosCampos<Campo> {
   if (!(erro instanceof ErroDaApi)) {
     return {};
   }
-  return reunirErros((campo) => {
+  return reunirErros(CAMPOS, (campo) => {
     const nomeNaApi = campo === 'parcelaIds' ? campo : `contaRecebimento.${campo}`;
     return erro.campos.find((invalido) => invalido.campo === nomeNaApi)?.mensagem;
   });
-}
-
-export function obterPrimeiroCampoComErro(erros: ErrosDosCampos): Campo | undefined {
-  return CAMPOS.find((campo) => erros[campo] !== undefined);
 }
 
 export function ehConflitoDeChave(erro: Error): boolean {
@@ -72,11 +68,4 @@ function validarDadoBancario(valor: string): string | null {
     return 'Preencha este campo.';
   }
   return FORMATO_BANCARIO.test(valor) ? null : 'Use até 20 caracteres: números, X, ponto ou hífen.';
-}
-
-function reunirErros(obterErro: (campo: Campo) => string | null | undefined): ErrosDosCampos {
-  return Object.fromEntries(CAMPOS.flatMap((campo) => {
-    const mensagem = obterErro(campo);
-    return mensagem ? [[campo, mensagem]] : [];
-  }));
 }
