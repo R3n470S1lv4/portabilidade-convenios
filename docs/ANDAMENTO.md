@@ -7,7 +7,7 @@ Branch: `feature/t-02-central-contrato` (uma branch e uma PR por tarefa, a parti
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
    - Feitas: T-01 (aprovada; PR #1, merge feito)
-   - Em andamento: T-02
+   - Aguardando OK do usuário: T-02
    - Pendentes: T-03 a T-14
 
 ## Decisões aprovadas
@@ -25,4 +25,4 @@ Branch: `feature/t-02-central-contrato` (uma branch e uma PR por tarefa, a parti
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-`dev-java` conclui a T-02 (`docs/arquitetura/tarefas/T-02-central-contrato.md`); depois, OK do usuário.
+Usuário revisa e aprova a T-02; depois, T-03 (`docs/arquitetura/tarefas/T-03-central-cenarios.md`), em branch nova a partir da `main`.
