@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import type { Parcela } from '../../api/agenda';
+import { TabelaRolavel } from '../../componentes/TabelaRolavel';
 import { formatarData, formatarMoeda } from '../../formatacao';
 import { descreverMotivo, descreverStatus } from './parcelas';
 
@@ -16,33 +17,30 @@ export function TabelaDeParcelas({ parcelas, selecionadas, erro, bloqueada, aoAl
   return (
     <fieldset className="parcelas" aria-describedby={erro === undefined ? undefined : idDoErro}>
       <legend>Parcelas</legend>
-      {/* Recebe o foco para rolar pelo teclado em telas estreitas. */}
-      <div className="tabela-rolavel" role="region" aria-label="Tabela de parcelas" tabIndex={0}>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Selecionar</th>
-              <th scope="col">Parcela</th>
-              <th scope="col">Convênio</th>
-              <th scope="col">Data do desconto</th>
-              <th scope="col" className="numero">Valor</th>
-              <th scope="col">Status</th>
-              <th scope="col">Elegibilidade</th>
-            </tr>
-          </thead>
-          <tbody>
-            {parcelas.map((parcela) => (
-              <LinhaDaParcela
-                key={parcela.parcelaId}
-                parcela={parcela}
-                selecionada={selecionadas.includes(parcela)}
-                bloqueada={bloqueada}
-                aoAlternar={aoAlternar}
-              />
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <TabelaRolavel rotulo="Tabela de parcelas">
+        <thead>
+          <tr>
+            <th scope="col">Selecionar</th>
+            <th scope="col">Parcela</th>
+            <th scope="col">Convênio</th>
+            <th scope="col">Data do desconto</th>
+            <th scope="col" className="numero">Valor</th>
+            <th scope="col">Status</th>
+            <th scope="col">Elegibilidade</th>
+          </tr>
+        </thead>
+        <tbody>
+          {parcelas.map((parcela) => (
+            <LinhaDaParcela
+              key={parcela.parcelaId}
+              parcela={parcela}
+              selecionada={selecionadas.includes(parcela)}
+              bloqueada={bloqueada}
+              aoAlternar={aoAlternar}
+            />
+          ))}
+        </tbody>
+      </TabelaRolavel>
       {erro !== undefined && <p id={idDoErro} role="alert" className="campo-erro">{erro}</p>}
     </fieldset>
   );
