@@ -8,7 +8,9 @@ Ferramenta: Claude Code, com agentes especializados. A IA produziu requisitos, a
 flowchart LR
   R[analista-requisitos] -->|OK| A[arquiteto-java] -->|OK| D[dev-java / dev-react]
   D --> V[revisor-codigo] -->|usuário decide o que corrigir| D
-  V -->|OK e merge| P[próxima tarefa]
+  V -->|correções decididas| Q[qa-funcional]
+  Q -->|defeito crítico, até 3 rodadas| D
+  Q -->|OK e merge| P[próxima tarefa]
 ```
 
 | Agente | Papel | O que deixa registrado |
@@ -18,14 +20,17 @@ flowchart LR
 | [arquiteto-java](../.claude/agents/arquiteto-java.md) | Arquitetura, contratos, ADRs, tarefas | [arquitetura/](arquitetura/) |
 | [dev-java](../.claude/agents/dev-java.md), [dev-react](../.claude/agents/dev-react.md) | Código com TDD, uma tarefa por vez | [implementacao/](implementacao/) |
 | [revisor-codigo](../.claude/agents/revisor-codigo.md) | Aponta problemas; nunca corrige | Seção "Correções da revisão" dos relatórios |
+| [qa-funcional](../.claude/agents/qa-funcional.md) | Testa a aplicação contra os requisitos; nunca corrige | Relatório HTML, em `docs/testes/` |
 
 O `revisor-codigo` entrou depois da T-03 (PR #5). As primeiras PRs foram revisadas sem ele.
+
+O `qa-funcional` entrou depois da T-14 e **não participou das entregas descritas aqui**. Pela regra nova, um defeito crítico achado por ele vai ao dev sem esperar o OK. O ciclo tem limite de rodadas e volta para a pessoa quando não avança, quando há dúvida ou quando os agentes discordam. Os demais defeitos, a revisão das PRs e os merges seguem com ela. As regras estão no [CLAUDE.md](../CLAUDE.md).
 
 ## Prompts e restrições
 
 Os prompts permanentes estão versionados: [CLAUDE.md](../CLAUDE.md) (fluxo) e [.claude/agents/](../.claude/agents/) (um perfil por agente). O pedido de cada tarefa é o próprio arquivo em [tarefas/](arquitetura/tarefas/). As restrições principais:
 
-- **OK humano** entre etapas e tarefas; dúvida bloqueante volta para a pessoa.
+- **OK humano** entre etapas e tarefas; dúvida bloqueante volta para a pessoa. Única exceção, criada depois das entregas: o ciclo de correção do QA, com limites.
 - **Segredos**: regra acima de todas as outras, reforçada por bloqueios de leitura em [.claude/settings.json](../.claude/settings.json).
 - **Escopo**: só a tarefa recebida; decisão não prevista é escalada, não inventada.
 - **TDD**: o teste falha antes do código.
