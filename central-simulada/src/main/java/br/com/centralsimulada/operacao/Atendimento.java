@@ -29,6 +29,9 @@ class Atendimento {
     }
 
     Operacao registrar(String chaveIdempotencia, PedidoPortabilidade pedido) {
+        // Antes do cenário: conflito de chave responde 409 mesmo onde o cenário daria 422 ou 503.
+        operacoes.exigirChaveSemConflito(chaveIdempotencia, pedido);
+
         Cenario cenario = cenarios.doBeneficiario(pedido.beneficiarioId());
         CondicaoDaChamada condicao = cenario.aoRegistrar(contarChamada(chaveIdempotencia));
 

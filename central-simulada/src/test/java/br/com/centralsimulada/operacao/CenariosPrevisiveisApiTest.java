@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Todos os testes rodam com o pior sorteio possível: os cenários previsíveis devem ignorá-lo (CA-07.3). */
 class CenariosPrevisiveisApiTest extends TesteDeCenario {
@@ -136,5 +137,24 @@ class CenariosPrevisiveisApiTest extends TesteDeCenario {
         relogio.avancar(ATRASO_DA_DECISAO);
         assertConfirmada(protocolo);
         assertThat(espera.esperas()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"BENEF-REJEITA-JA", "BENEF-INDISPONIVEL"})
+    void chaveReutilizadaConflitaAntesDeAplicarOCenario(String outroBeneficiario) {
+        assertThat(registrar(chave, "BENEF-CONFIRMA").codigo()).isEqualTo(202);
+
+        assertThat(registrar(chave, outroBeneficiario).codigo()).isEqualTo(409);
+    }
+
+    // Se o conflito contasse, o reenvio seria a terceira chamada, que já não atrasa.
+    @Test
+    void chamadaEmConflitoNaoAvancaOContador() {
+        registrarParcela(chave, "BENEF-TIMEOUT", "P01");
+
+        assertThat(registrarParcela(chave, "BENEF-TIMEOUT", "P02").codigo()).isEqualTo(409);
+
+        registrarParcela(chave, "BENEF-TIMEOUT", "P01");
+        assertThat(espera.esperas()).containsExactly(ATRASO_DA_RESPOSTA, ATRASO_DA_RESPOSTA);
     }
 }

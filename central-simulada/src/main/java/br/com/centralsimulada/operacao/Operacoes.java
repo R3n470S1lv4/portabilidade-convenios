@@ -29,14 +29,24 @@ public class Operacoes {
     public Operacao registrar(String chaveIdempotencia, PedidoPortabilidade pedido) {
         // computeIfAbsent é atômico: registros simultâneos com a mesma chave criam uma só operação.
         Operacao operacao = porChave.computeIfAbsent(chaveIdempotencia, chave -> criar(pedido));
-        if (!operacao.temConteudo(pedido)) {
-            throw new ChaveReutilizadaException();
-        }
+        exigirMesmoConteudo(operacao, pedido);
         return operacao;
+    }
+
+    /** Falha se a chave já registrou outro pedido; chave ainda não usada é aceita. */
+    void exigirChaveSemConflito(String chaveIdempotencia, PedidoPortabilidade pedido) {
+        Optional<Operacao> registrada = Optional.ofNullable(porChave.get(chaveIdempotencia));
+        registrada.ifPresent(operacao -> exigirMesmoConteudo(operacao, pedido));
     }
 
     public Optional<Operacao> comProtocolo(String protocolo) {
         return Optional.ofNullable(porProtocolo.get(protocolo));
+    }
+
+    private static void exigirMesmoConteudo(Operacao operacao, PedidoPortabilidade pedido) {
+        if (!operacao.temConteudo(pedido)) {
+            throw new ChaveReutilizadaException();
+        }
     }
 
     private Operacao criar(PedidoPortabilidade pedido) {
