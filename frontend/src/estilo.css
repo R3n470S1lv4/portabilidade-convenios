@@ -10,6 +10,8 @@
   --erro-fundo: #fdecec;
   --sucesso: #1b6e3c;
   --sucesso-fundo: #e8f5ec;
+  --alerta: #7a4a00;
+  --alerta-fundo: #fff4e0;
 
   color: var(--texto);
   background: var(--fundo);
@@ -148,8 +150,8 @@ button:disabled {
 
 .aviso-alerta {
   margin-bottom: 1rem;
-  background: #fff4e0;
-  border-color: #7a4a00;
+  background: var(--alerta-fundo);
+  border-color: var(--alerta);
 }
 
 .aviso-alerta .aviso {
@@ -254,8 +256,8 @@ button:disabled {
 }
 
 .etiqueta-alerta {
-  color: #7a4a00;
-  background: #fff4e0;
+  color: var(--alerta);
+  background: var(--alerta-fundo);
 }
 
 .dados {
