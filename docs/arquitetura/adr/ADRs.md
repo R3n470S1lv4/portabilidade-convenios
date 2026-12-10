@@ -36,4 +36,4 @@
 - **H2 em volume nomeado** (ADR-03). Descartado: pasta do projeto montada (permissões diferentes em cada sistema) e PostgreSQL. Custo: os dados do Docker e os da execução com Maven são separados.
 - **Sem Actuator**: a checagem de saúde só testa se a porta do backend abriu, o que basta para ordenar a subida.
 
-Custo: mais arquivos a manter, e o Docker não está na máquina de desenvolvimento: sem um teste em outra máquina, a entrega não está verificada.
+Custo: mais arquivos a manter. A entrega foi verificada com Docker na máquina de desenvolvimento (Linux), instalado depois desta decisão.

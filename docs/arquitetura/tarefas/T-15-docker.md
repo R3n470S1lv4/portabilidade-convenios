@@ -3,7 +3,7 @@
 **Agente**: dev-java · **Depende de**: T-01 a T-14 · **Entrega**: `docker compose up --build` sobe tudo em http://127.0.0.1:5173.
 
 ## Contexto
-ADR-13 em `docs/arquitetura/adr/ADRs.md`. Opção adicional: Maven e Node continuam como estão. **O Docker não está instalado nesta máquina**; não o instale. Nenhum código, `application.yml`, `pom.xml` ou `vite.config.ts` muda.
+ADR-13 em `docs/arquitetura/adr/ADRs.md`. Opção adicional: Maven e Node continuam como estão. O Docker foi instalado nesta máquina depois de a tarefa ser escrita. Nenhum código, `application.yml`, `pom.xml` ou `vite.config.ts` muda.
 
 ## O que fazer
 1. **`docker/java.Dockerfile`**, um só para os dois módulos, com `ARG MODULO` (`backend` ou `central-simulada`):
@@ -33,7 +33,7 @@ Sem Docker, **nesta máquina** (registre os resultados):
 - Rode os dois `.jar` com as variáveis do compose, mas com `SERVER_ADDRESS=127.0.0.2` (**nunca** `0.0.0.0` fora do contêiner), URL da Central correspondente e `PORTABILIDADE_DADOS` absoluto em pasta temporária. Uma operação `BENEF-CONFIRMA` por `curl` deve confirmar, e persistir após reiniciar o backend. Encerre só os processos que iniciou.
 - Confira por leitura: portas, variáveis, caminhos copiados contra o `.dockerignore`. Se possível, confirme no registro público que as tags das imagens existem.
 
-Só **com Docker**; deixe no relatório como lista de comandos e resultado esperado, marcada **"não verificado"**:
+**Com Docker** (executada; resultados em `docs/implementacao/T-15.md`):
 1. Com `.env`: `docker compose up --build` sobe e a tela abre; `BENEF-CONFIRMA` é confirmada; recarregar o detalhe funciona.
 2. Sem `.env`: falha com a mensagem que ensina a criar a chave.
 3. `docker compose ps`: só `127.0.0.1:5173` publicada.
@@ -44,7 +44,7 @@ Só **com Docker**; deixe no relatório como lista de comandos e resultado esper
 Para validar o compose, use `docker compose config -q`. **Sem `-q` ele exibe a chave.**
 
 ## Critérios de aceite
-- [ ] A verificação sem Docker passou; a com Docker está listada como não verificada, sem afirmar que funciona.
+- [ ] A verificação sem Docker passou; a com Docker, executada depois da instalação, também.
 - [ ] Só o frontend publica porta, e em `127.0.0.1`.
 - [ ] Nenhum segredo em arquivo, imagem ou argumento de build.
 - [ ] Execução com Maven e Node inalterada; testes passam.
