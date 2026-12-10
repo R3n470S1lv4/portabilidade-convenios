@@ -9,8 +9,8 @@ public interface Operacoes {
     Optional<OperacaoComEventos> buscarPelaChave(UUID chaveIdempotencia);
 
     /**
-     * Grava, tudo ou nada, a operação nova, a reserva das suas parcelas e os seus eventos. Não chame dentro de uma
-     * transação: a colisão a inutilizaria.
+     * Grava, tudo ou nada, a operação nova, a reserva das suas parcelas e os seus eventos. Chamada dentro de uma
+     * transação é recusada: a colisão a inutilizaria.
      *
      * @throws RegistroDuplicadoException se a chave ou alguma das parcelas já estiver em outra operação
      */

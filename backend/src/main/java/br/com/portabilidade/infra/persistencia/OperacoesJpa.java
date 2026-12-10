@@ -12,6 +12,7 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.hibernate.exception.ConstraintViolationException.ConstraintKind;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
@@ -35,8 +36,9 @@ class OperacoesJpa implements Operacoes {
                 .map(this::juntarEventos);
     }
 
-    // Sem @Transactional: a transação é a do gravador, e já terminou quando a violação é tratada aqui.
+    // NEVER: a transação é só a do gravador, e já terminou quando a violação é tratada aqui.
     @Override
+    @Transactional(propagation = Propagation.NEVER)
     public void registrar(OperacaoPortabilidade nova) {
         try {
             gravador.gravar(nova);

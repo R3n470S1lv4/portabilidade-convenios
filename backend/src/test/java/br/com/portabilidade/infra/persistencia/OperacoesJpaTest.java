@@ -7,10 +7,17 @@ import br.com.portabilidade.aplicacao.porta.OperacaoComEventos;
 import br.com.portabilidade.aplicacao.porta.Operacoes;
 import br.com.portabilidade.aplicacao.porta.RegistroDuplicadoException;
 import br.com.portabilidade.config.ChaveDeTeste;
+import br.com.portabilidade.dominio.operacao.Acompanhamento;
 import br.com.portabilidade.dominio.operacao.ContaRecebimento;
+import br.com.portabilidade.dominio.operacao.EventoOperacao;
 import br.com.portabilidade.dominio.operacao.OperacaoPortabilidade;
 import br.com.portabilidade.dominio.operacao.ParcelaDaOperacao;
+import br.com.portabilidade.dominio.operacao.SituacaoAcompanhamento;
+import br.com.portabilidade.dominio.operacao.SituacaoOperacao;
 import br.com.portabilidade.dominio.operacao.SolicitacaoPortabilidade;
+import br.com.portabilidade.dominio.operacao.StatusOperacao;
+import br.com.portabilidade.dominio.operacao.TipoEvento;
+import br.com.portabilidade.dominio.operacao.TipoFalha;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -24,6 +31,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.transaction.IllegalTransactionStateException;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Sem transação por teste, porque ela esconderia o que foi ou não desfeito. */
 @SpringBootTest
@@ -56,6 +65,43 @@ class OperacoesJpaTest {
         assertThat(lida.operacao()).usingRecursiveComparison().ignoringFields("eventosNovos").isEqualTo(gravada);
         assertThat(lida.operacao().eventosNovos()).isEmpty();
         assertThat(lida.eventos()).usingRecursiveComparison().isEqualTo(gravada.eventosNovos());
+    }
+
+    @Test
+    void operacaoRejeitadaEhDevolvidaComCadaValorNoSeuCampo() {
+        SituacaoOperacao rejeitada =
+                SituacaoOperacao.reconstruir(StatusOperacao.REJEITADA, "PROT-1", "motivo de teste", null);
+
+        assertDevolvidaIgual(operacaoNaSituacao(rejeitada));
+    }
+
+    @Test
+    void operacaoConfirmadaEhDevolvidaComCadaValorNoSeuCampo() {
+        SituacaoOperacao confirmada =
+                SituacaoOperacao.reconstruir(StatusOperacao.CONFIRMADA, "PROT-1", null, AGORA.plusSeconds(5));
+
+        assertDevolvidaIgual(operacaoNaSituacao(confirmada));
+    }
+
+    @Test
+    void eventoEhDevolvidoComCadaValorNoSeuCampo(@Autowired EventoOperacaoRepository eventos) {
+        OperacaoPortabilidade operacao = operacao(CHAVE, "P01");
+        operacoes.registrar(operacao);
+        EventoOperacao evento = EventoOperacao.reconstruir(AGORA.plusSeconds(1), TipoEvento.OPERACAO_SOLICITADA,
+                TipoFalha.TIMEOUT, StatusOperacao.PENDENTE, StatusOperacao.REJEITADA, "detalhe de teste");
+
+        eventos.save(EventoOperacaoEntity.de(operacao.id(), evento));
+
+        OperacaoComEventos lida = operacoes.buscarPelaChave(CHAVE).orElseThrow();
+        assertThat(lida.eventos()).last().usingRecursiveComparison().isEqualTo(evento);
+    }
+
+    @Test
+    void registrarDentroDeUmaTransacaoEhRecusado(@Autowired TransactionTemplate transacao) {
+        assertThatExceptionOfType(IllegalTransactionStateException.class).isThrownBy(() ->
+                transacao.executeWithoutResult(emAndamento -> operacoes.registrar(operacao(CHAVE, "P01"))));
+
+        assertThat(banco.contarOperacoes()).isZero();
     }
 
     @Test
@@ -117,6 +163,21 @@ class OperacoesJpaTest {
                 .isThrownBy(() -> operacoes.registrar(operacaoDe(longoDemais, CHAVE, "P01")));
 
         assertThat(banco.contarOperacoes()).isZero();
+    }
+
+    private void assertDevolvidaIgual(OperacaoPortabilidade gravada) {
+        operacoes.registrar(gravada);
+
+        OperacaoComEventos lida = operacoes.buscarPelaChave(CHAVE).orElseThrow();
+        assertThat(lida.operacao()).usingRecursiveComparison().isEqualTo(gravada);
+    }
+
+    /** Todos os valores são diferentes, para que uma troca de campos apareça. */
+    private static OperacaoPortabilidade operacaoNaSituacao(SituacaoOperacao situacao) {
+        Acompanhamento acompanhamento = Acompanhamento.reconstruir(SituacaoAcompanhamento.ENCERRADO, 3, 7,
+                AGORA.plusSeconds(1), AGORA.plusSeconds(2), AGORA.plusSeconds(3));
+        return OperacaoPortabilidade.reconstruir(UUID.randomUUID(), operacao(CHAVE, "P01", "P02").solicitacao(),
+                AGORA, situacao, acompanhamento);
     }
 
     private void assertSoUmaOperacaoDeUmaParcela() {
