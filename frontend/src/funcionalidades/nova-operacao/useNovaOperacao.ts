@@ -20,6 +20,8 @@ type Envio = Intencao & { readonly consultadaEm: number };
 
 const CRIAR_OPERACAO = ['criar-operacao'];
 
+export type NovaOperacao = ReturnType<typeof useNovaOperacao>;
+
 export function useCriandoOperacao(): boolean {
   return useIsMutating({ mutationKey: CRIAR_OPERACAO }) > 0;
 }

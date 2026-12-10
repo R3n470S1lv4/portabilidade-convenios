@@ -1,51 +1,41 @@
-import type { ReactNode, Ref, SubmitEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import type { Parcela } from '../../api/agenda';
-import type { ContaRecebimento } from '../../api/operacoes';
+import { valeTentarDeNovo } from '../../api/erros';
 import { BotaoDeEnvio } from '../../componentes/BotaoDeEnvio';
 import { CampoDeTexto } from '../../componentes/CampoDeTexto';
-import type { ErrosDosCampos } from '../../errosDosCampos';
-import { type Campo, CAMPOS_DA_CONTA, type CampoDaConta } from './pedido';
+import { ErroDaCriacao } from './ErroDaCriacao';
+import { CAMPOS_DA_CONTA, type CampoDaConta } from './pedido';
 import { ResumoDaSelecao } from './ResumoDaSelecao';
 import { TabelaDeParcelas } from './TabelaDeParcelas';
+import type { NovaOperacao } from './useNovaOperacao';
 
 const ROTULOS: Readonly<Record<CampoDaConta, string>> = { banco: 'Banco', agencia: 'Agência', conta: 'Conta' };
 
 type Props = {
-  readonly ref: Ref<HTMLFormElement>;
   readonly parcelas: readonly Parcela[];
-  readonly selecionadas: readonly Parcela[];
-  readonly conta: ContaRecebimento;
-  readonly erros: ErrosDosCampos<Campo>;
-  readonly enviando: boolean;
+  readonly operacao: NovaOperacao;
   readonly consultando: boolean;
-  readonly valeTentarDeNovo: boolean;
-  /** Aviso de falha do envio, junto ao botão. */
-  readonly aviso: ReactNode;
-  readonly aoAlternarParcela: (parcelaId: string) => void;
-  readonly aoMudarConta: (campo: CampoDaConta, valor: string) => void;
-  readonly aoConfirmar: () => void;
+  readonly aoAtualizarAgenda: () => void;
 };
 
-export function FormularioDaOperacao({
-  ref, parcelas, selecionadas, conta, erros, enviando, consultando, valeTentarDeNovo, aviso,
-  aoAlternarParcela, aoMudarConta, aoConfirmar,
-}: Props) {
+export function FormularioDaOperacao({ parcelas, operacao, consultando, aoAtualizarAgenda }: Props) {
+  const { formulario, selecionadas, conta, erros, erroGeral, enviando } = operacao;
   // Sem parcela elegível não há o que confirmar.
   const podeCriar = parcelas.some(({ elegivel }) => elegivel);
 
   function aoEnviar(evento: SubmitEvent) {
     evento.preventDefault();
-    aoConfirmar();
+    operacao.confirmar();
   }
 
   return (
-    <form ref={ref} noValidate onSubmit={aoEnviar}>
+    <form ref={formulario} noValidate onSubmit={aoEnviar}>
       <TabelaDeParcelas
         parcelas={parcelas}
         selecionadas={selecionadas}
         erro={erros.parcelaIds}
         bloqueada={enviando}
-        aoAlternar={aoAlternarParcela}
+        aoAlternar={operacao.alternarParcela}
       />
       {podeCriar ? <ResumoDaSelecao selecionadas={selecionadas} /> : <p>Nenhuma parcela pode ser portada.</p>}
       {podeCriar && (
@@ -59,12 +49,12 @@ export function FormularioDaOperacao({
               valor={conta[campo]}
               erro={erros[campo]}
               somenteLeitura={enviando}
-              aoMudar={(valor) => aoMudarConta(campo, valor)}
+              aoMudar={(valor) => operacao.mudarConta(campo, valor)}
             />
           ))}
-          {aviso}
+          {erroGeral && <ErroDaCriacao erro={erroGeral} aoAtualizarAgenda={aoAtualizarAgenda} />}
           <BotaoDeEnvio enviando={enviando} bloqueado={consultando}>
-            {obterTextoDoBotao(enviando, valeTentarDeNovo)}
+            {obterTextoDoBotao(enviando, erroGeral)}
           </BotaoDeEnvio>
         </div>
       )}
@@ -72,9 +62,9 @@ export function FormularioDaOperacao({
   );
 }
 
-function obterTextoDoBotao(enviando: boolean, valeTentarDeNovo: boolean): string {
+function obterTextoDoBotao(enviando: boolean, erro: Error | null): string {
   if (enviando) {
     return 'Enviando...';
   }
-  return valeTentarDeNovo ? 'Tentar de novo' : 'Confirmar operação';
+  return erro && valeTentarDeNovo(erro) ? 'Tentar de novo' : 'Confirmar operação';
 }

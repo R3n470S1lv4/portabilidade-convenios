@@ -1,8 +1,6 @@
 import { useRef } from 'react';
 import type { Parcela } from '../../api/agenda';
-import { valeTentarDeNovo } from '../../api/erros';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
-import { ErroDaCriacao } from './ErroDaCriacao';
 import { FormularioDaOperacao } from './FormularioDaOperacao';
 import { useNovaOperacao } from './useNovaOperacao';
 
@@ -44,20 +42,10 @@ export function SecaoDaAgenda({ beneficiarioId, parcelas, consultadaEm, erro, co
       {!consultando && erro && <AvisoDeErro erro={erro} />}
       {agenda && agenda.length > 0 && (
         <FormularioDaOperacao
-          ref={operacao.formulario}
           parcelas={agenda}
-          selecionadas={operacao.selecionadas}
-          conta={operacao.conta}
-          erros={operacao.erros}
-          enviando={operacao.enviando}
+          operacao={operacao}
           consultando={consultando}
-          valeTentarDeNovo={operacao.erroGeral !== null && valeTentarDeNovo(operacao.erroGeral)}
-          aviso={operacao.erroGeral && (
-            <ErroDaCriacao erro={operacao.erroGeral} aoAtualizarAgenda={() => void atualizarAgenda()} />
-          )}
-          aoAlternarParcela={operacao.alternarParcela}
-          aoMudarConta={operacao.mudarConta}
-          aoConfirmar={operacao.confirmar}
+          aoAtualizarAgenda={() => void atualizarAgenda()}
         />
       )}
     </section>
