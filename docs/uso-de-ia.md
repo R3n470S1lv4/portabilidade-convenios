@@ -31,6 +31,18 @@ Os prompts permanentes estão versionados: [CLAUDE.md](../CLAUDE.md) (fluxo) e [
 - **TDD**: o teste falha antes do código.
 - **Contexto enxuto**: o agente recebe caminhos, e cada tarefa traz tudo de que precisa, para não ler o projeto inteiro.
 
+**Prompts da sessão principal.** Foram cerca de 110 mensagens em 18 sessões do Claude Code, a maioria curta: iniciar, aprovar ou mandar corrigir. O contexto vinha dos arquivos, não do prompt. Exemplos, com a ortografia ajustada:
+
+| Objetivo | Prompt |
+|---|---|
+| Retomar em sessão limpa | "Leia docs/ANDAMENTO.md e inicie a T-08." |
+| Questionar a arquitetura | "Na arquitetura menciona o uso de JdbcClient. Por que usar essa implementação? Não poderia usar Spring Data?" |
+| Conferir com o enunciado | "Esse comportamento da Central estava previsto no desafio?" |
+| Controlar o avanço | "Antes de continuar faz uma PR, porque quero ver o que foi feito e decidir se aprovo." |
+| Definir regra de negócio | "Se a parcela liquidada tem valor zerado, ela não deveria impedir a visualização das demais pendentes." |
+| Limitar o revisor | "O revisor não deve codificar ou resolver problemas." |
+| Entender antes de aceitar | "Eu não conheço essa técnica. Ela tem fundamentos práticos?" (sobre `static` em método privado) |
+
 ## Specs: do requisito ao teste
 
 Cada regra é rastreável. Exemplo, o duplo clique: `CA-03.4` ([requisitos](requisitos/requisitos.md)) → ADR-04 ([ADRs](arquitetura/adr/ADRs.md)) → [T-06](arquitetura/tarefas/T-06-criar-operacao.md) → [OperacoesSimultaneasTest](../backend/src/test/java/br/com/portabilidade/infra/web/OperacoesSimultaneasTest.java).
@@ -62,6 +74,12 @@ Cada regra é rastreável. Exemplo, o duplo clique: `CA-03.4` ([requisitos](requ
 
 - Testes instáveis: um teste da T-12 deixava uma consulta vazar para o seguinte (`40807a8`).
 - Confiança em um teste que não imitava a realidade: o ADR-05 diz que nada se perde numa queda, e os testes concordavam. O teste de reinício encerrava a aplicação **de forma ordenada**. Só na T-14, matando o processo, apareceu a perda das últimas gravações, corrigida em `2b27637` com um teste que mata o processo ([T-14](implementacao/T-14.md)).
+
+**Entregas recusadas.** Não há registro de entrega recusada por inteiro: as tarefas passaram por correções antes do merge. O que a pessoa recusou foram escolhas pontuais, como o `JdbcClient`, condições difíceis de ler (`!agora.isBefore(decididaEm)`), `null` passado como parâmetro e exceções genéricas.
+
+## Tempo
+
+Até a abertura da PR #16: noite de 9/12 e dia 10/12/2026, das 8h25 às 18h50. Pelos registros das sessões, a atividade soma **de 6 a 10 horas**, conforme a pausa que se considere. É uma estimativa: mistura o trabalho da pessoa com a execução dos agentes e não inclui a criação inicial dos agentes, feita em outro projeto.
 
 ## Aprendizados
 
