@@ -1,6 +1,6 @@
 # Andamento: portabilidade-convenios
 
-Branch: `docs/agente-qa` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
+Branch: `docs/testes-funcionais` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
 
 ## Etapa atual
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
@@ -8,6 +8,8 @@ Branch: `docs/agente-qa` (uma branch e uma PR por tarefa, a partir da `main`; va
 3. Implementação: **concluída** (tarefas em `docs/arquitetura/tarefas/`)
    - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8), T-07 (PR #9), T-08 (PR #10), T-09 (PR #11), T-10 (PR #12), T-11 (PR #13), T-12 (PR #14), T-13 (PR #15), T-14 (PR #16); backend e frontend estão completos
    - Todas as tarefas têm merge, e também as PRs #17 (`docs/uso-de-ia.md`) e #18 (perfil do revisor)
+4. Testes funcionais (demanda inteira): **executados em 10/12/2026**, **aprovado** após o reteste: os 70 cenários passaram. Relatório em `docs/testes/2026-12-10-demanda-inteira.html`
+   - Ciclo QA → dev: 0 rodadas, 0 defeitos `Crítica`. DEF-01 (Baixa) corrigido, revisado e retestado; nenhum defeito aberto
 
 ## Decisões aprovadas
 - DB-01: sem resposta da Central, a operação continua PENDENTE, com aviso claro ao usuário final e botão "tentar de novo"
@@ -30,7 +32,8 @@ Branch: `docs/agente-qa` (uma branch e uma PR por tarefa, a partir da `main`; va
 - Espera pedida pela Central (`Retry-After`): no máximo 1 minuto
 - Banco H2 com `WRITE_DELAY=0`: a morte do processo não perde operação confirmada; queda de energia segue como limitação declarada
 - Erro inesperado nosso em uma operação: repete a cada 30 s, sem limite, por ora
-- Novo agente `qa-funcional`: testa cada tarefa testável liberada, ou a pedido. Defeito `Crítica` vai ao dev sem OK, em até 3 rodadas; o resto o usuário decide (regras no `CLAUDE.md`). Ainda não foi executado
+- Novo agente `qa-funcional`: testa cada tarefa testável liberada, ou a pedido. Defeito `Crítica` vai ao dev sem OK, em até 3 rodadas; o resto o usuário decide (regras no `CLAUDE.md`).
+- A trilha pode mostrar o código HTTP da falha (ex.: "HTTP 503"), mas não nome de classe Java (CA-06.6)
 
 ## Em aberto (não bloqueia)
 - Prazo de entrega
@@ -44,4 +47,4 @@ Branch: `docs/agente-qa` (uma branch e uma PR por tarefa, a partir da `main`; va
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-O usuário revisa a branch `docs/agente-qa`, decide o push e a PR e faz o merge. Depois, tornar o repositório público (com o OK dele) e enviar o link.
+O usuário revisa a branch `docs/testes-funcionais` e decide o push e a PR. Depois, tornar o repositório público (com o OK dele) e enviar o link.

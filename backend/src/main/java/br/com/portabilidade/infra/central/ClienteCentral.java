@@ -11,6 +11,8 @@ import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.Set;
 import org.apache.commons.lang3.ClassUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpResponse;
@@ -19,6 +21,8 @@ import org.springframework.web.client.RestClient;
 
 /** Envia requisições assinadas e só devolve respostas autênticas; o resto vira falha classificada. */
 class ClienteCentral {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ClienteCentral.class);
 
     static final int LIMITE_DO_CORPO = 1024 * 1024;
 
@@ -46,7 +50,11 @@ class ClienteCentral {
                     .exchange((enviada, resposta) -> receber(resposta, correlacao));
         } catch (ResourceAccessException e) {
             Duration duracao = Duration.ofNanos(System.nanoTime() - inicio);
-            throw falhaDeComunicacao(e, duracao);
+            if (tempoEsgotado(e, duracao)) {
+                throw new FalhaCentralException(TIMEOUT, "tempo esgotado");
+            }
+            registrarOrigemNoLog(e);
+            throw new FalhaCentralException(INDISPONIBILIDADE, "erro de rede");
         }
     }
 
@@ -94,12 +102,10 @@ class ClienteCentral {
         return corpo;
     }
 
-    // Da causa segue só o nome da classe: a mensagem traz o endereço completo chamado.
-    private FalhaCentralException falhaDeComunicacao(ResourceAccessException erro, Duration duracao) {
-        if (tempoEsgotado(erro, duracao)) {
-            return new FalhaCentralException(TIMEOUT, "tempo esgotado");
-        }
-        return new FalhaCentralException(INDISPONIBILIDADE, "erro de rede (" + nomeDaClasseDeOrigem(erro) + ")");
+    // Só o nome da classe, e só no log: a mensagem traz o endereço completo chamado, e o detalhe da falha
+    // aparece para o operador.
+    private static void registrarOrigemNoLog(ResourceAccessException erro) {
+        LOG.warn("Erro de rede ao chamar a Central: {}", nomeDaClasseDeOrigem(erro));
     }
 
     private static String nomeDaClasseDeOrigem(ResourceAccessException erro) {

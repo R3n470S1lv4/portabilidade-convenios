@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- MODELO do relatório do qa-funcional. Troque os {{CAMPOS}} e repita os blocos marcados com REPETIR. Apague todos os comentários e o que não se aplicar. Não mude CSS, ordem das seções, títulos nem script. -->
+<html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Testes funcionais - {{PROJETO}}</title><style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f4f6f8;color:#1b2733}main,header>div{max-width:1080px;margin:auto;padding:0 20px}header{background:#14324f;color:#fff;padding:26px 0}h1{margin:0 0 6px}h2{margin-top:36px}.res{display:inline-block;background:#16a34a;color:#fff;padding:6px 14px;border-radius:6px;font-weight:700;margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px}.card{background:#fff;border-radius:8px;padding:14px;border-top:5px solid #64748b}.card b{display:block;font-size:28px}table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}td,th{padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}
+.st{color:#fff;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}.p{background:#16a34a}.f{background:#dc2626}.b{background:#d97706}.ct{background:#fff;border-radius:8px;margin:8px 0;padding:10px 14px}summary{cursor:pointer}small{color:#56657a}dt{font-weight:700}dd{margin:0 0 6px}pre{background:#0f1b28;color:#dbe7f3;padding:12px;border-radius:6px;overflow:auto;max-height:420px;font-size:13px;white-space:pre-wrap;word-break:break-word}img{max-width:100%;border:1px solid #cbd5e1;border-radius:6px;margin-top:10px}.def{border-left:5px solid #dc2626;background:#fef2f2;padding:4px 14px;margin:10px 0}button{font:inherit;padding:6px 14px;margin-right:6px;border:1px solid #94a3b8;border-radius:6px;background:#fff;cursor:pointer}button[aria-pressed=true]{background:#14324f;color:#fff}.esc{overflow-x:auto}</style>
+<header><div><h1>Testes funcionais: {{PROJETO}}</h1><div>{{ESCOPO}} · {{RODADA: Teste inicial | Reteste N}} · {{DD/MM/AAAA, HH:MM a HH:MM; no reteste, o período de cada rodada}}</div><div>Branch <code>{{BRANCH}}</code>, commit <code>{{COMMIT}}</code> · {{VERSÕES: Java · Spring Boot · Node · Chrome · SO}}</div>
+<!-- Cor do resultado: APROVADO sem style; APROVADO COM RESSALVAS style="background:#d97706"; REPROVADO style="background:#dc2626" -->
+<div class=res>{{RESULTADO GERAL}}</div></div></header><main>
+<div class=cards><div class=card><b>{{N}}</b>cenários planejados</div><div class=card style="border-color:#16a34a"><b style="color:#16a34a">{{N}}</b>passaram</div><div class=card style="border-color:#dc2626"><b style="color:#dc2626">{{N}}</b>falharam</div><div class=card style="border-color:#d97706"><b style="color:#d97706">{{N}}</b>bloqueados ({{N}}) e não executados ({{N}})</div><div class=card><b>{{N,N%}}</b>taxa de sucesso ({{N}} de {{N}})</div><div class=card><b>{{N,N%}}</b>cobertura ({{N}} de {{N}} critérios e regras)</div></div>
+<h2>Resumo</h2><p>{{Conclusão para gestores, em 2 a 4 frases simples: o que funciona, o que falhou e o impacto.}}</p>
+<!-- SÓ EM RETESTE: histórico, uma linha por rodada (REPETIR) -->
+<h3>Histórico das rodadas</h3><div class=esc><table><tr><th>Rodada</th><th>Commit</th><th>Executado</th><th>Resultado</th></tr><tr><td>{{RODADA}}</td><td>{{COMMIT}}</td><td>{{CENÁRIOS}}</td><td>{{RESULTADO}}</td></tr></table></div><p>{{O que o reteste cobriu e o que vem da rodada anterior.}}</p>
+<!-- REPETIR por defeito, do mais grave ao menos grave. O mesmo bloco vai no cenário que falhou -->
+<div class=def><h4>{{DEF-01}} - {{TÍTULO}}</h4><p><b>Severidade:</b> {{SEVERIDADE}} · <b>Situação:</b> {{aberto | corrigido e retestado | não confirmado}} · <b>Requisito:</b> {{CA}} · <b>Responsável:</b> {{dev-java | dev-react}}</p>
+<p><b>Esperado:</b> {{ESPERADO, citando o requisito}}<br><b>Obtido:</b> {{OBTIDO}}<!-- em reteste: <br><b>Reteste N (commit X):</b> ... --></p>
+<p><b>Passos:</b> 1. {{PASSO}} 2. {{PASSO}}</p>
+<p><b>Hipótese da causa:</b> {{HIPÓTESE, com arquivo e linha}}</p></div>
+<p>{{Quantos cenários foram executados, por quem e como (API, interface, regressão).}}</p>
+<h2>Matriz de rastreabilidade</h2><p>Uma linha por critério de aceite (CA), regra de negócio (RN) e requisito não funcional (RNF). Se um cenário do item falha, o item aparece como FALHOU.</p><div class=esc><table><tr><th>Item</th><th>Descrição</th><th>Cenários</th><th>Status</th></tr>
+<!-- REPETIR por item. Classes do status: p = PASSOU, f = FALHOU, b = BLOQUEADO, NÃO EXECUTADO ou SEM CENÁRIO -->
+<tr><td><b>{{CA-01.1}}</b></td><td>{{RF-01 Nome do requisito}}</td><td><a href="#{{CT-01}}">{{CT-01}}</a></td><td><span class="st p">PASSOU</span></td></tr>
+</table></div>
+<h2>Cenários e evidências</h2><p id=fil><button data-f="" aria-pressed=true>Todos ({{N}})</button><button data-f=FALHOU aria-pressed=false>FALHOU ({{N}})</button><button data-f=PASSOU aria-pressed=false>PASSOU ({{N}})</button><!-- só se houver: --><button data-f=BLOQUEADO aria-pressed=false>BLOQUEADO ({{N}})</button><button data-f="NÃO EXECUTADO" aria-pressed=false>NÃO EXECUTADO ({{N}})</button></p>
+<!-- REPETIR por cenário: FALHOU primeiro (com o atributo open), depois por CT. Cenário de tela: título começa com "Tela:" e leva captura -->
+<details class=ct id="{{CT-01}}" data-s="{{STATUS}}" ><summary><span class="st {{p|f|b}}">{{STATUS}}</span> <b>{{CT-01}}</b> {{TÍTULO}} <small>{{TIPO}} · {{SEVERIDADE}} · {{TEMPO: 0,1 s | não medido}}</small></summary>
+<p class=m><b>Requisitos:</b> {{RF-01 CA-01.1}}<br>Execução do QA: {{DD/MM/AAAA, HH:MM:SS}}</p><dl><dt>Dado</dt><dd>{{PRÉ-CONDIÇÃO}}</dd><dt>Quando</dt><dd>{{AÇÃO}}</dd><dt>Então (esperado)</dt><dd>{{ESPERADO}}</dd><dt>Obtido</dt><dd>{{Conforme o esperado. | Diferente do esperado: ... | motivo de não ter executado}}</dd><!-- opcional: --><dt>Nota</dt><dd>{{OBSERVAÇÃO, ex.: se a falha é intermitente}}</dd></dl>
+<!-- Se falhou: o bloco <div class=def> do defeito, aqui -->
+<h5>Evidência (entrada e resposta reais)</h5><pre><code>&gt; {{MÉTODO /caminho}} {{corpo enviado}}
+&lt; HTTP {{status}} {{content-type}} ({{N}} ms) {{corpo recebido}}
+[OK] {{asserção que passou}}
+[FALHOU] {{asserção que falhou}}
+Erros no console do navegador: {{nenhum | lista; só em cenário de tela}}</code></pre><img alt="Captura de tela do {{CT-01}}" src="data:image/jpeg;base64,{{IMAGEM; só em cenário de tela}}"></details>
+<h2>Lacunas e recomendações</h2><h3>Perguntas para o usuário</h3><ul><li><b>{{PERGUNTA}}</b> {{CONTEXTO}}</li></ul>
+<h3>Premissas e método</h3><ul><li>{{PREMISSA}}</li></ul>
+<h3>Fora do que foi testado</h3><ul><li>{{ITEM e motivo}}</li></ul>
+<h3>Cenários que valem teste automatizado</h3><ul><li>{{CENÁRIO}}</li></ul>
+</main><script>document.querySelectorAll('#fil button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#fil button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});document.querySelectorAll('.ct').forEach(function(d){d.hidden=b.dataset.f&&d.dataset.s!==b.dataset.f})}});</script></html>

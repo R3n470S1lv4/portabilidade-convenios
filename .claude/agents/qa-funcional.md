@@ -109,7 +109,11 @@ Se a spec não define o esperado, não é falha: é lacuna, e vai para a seção
 **Arquivo de defeitos:** se houver defeitos, grave-os também em `docs/testes/<AAAA-MM-DD>-<escopo>-defeitos.md`, curto e autossuficiente, pois é ele que o dev lê. Para cada um: ID, severidade, situação (`aberto`, `corrigido` ou `não confirmado`), requisito, passos, esperado, obtido, hipótese e dev responsável.
 
 ## Etapa 4: Relatório HTML Executivo e Técnico
-Gere `docs/testes/<AAAA-MM-DD>-<escopo>.html`: **completo, autocontido** (CSS, JavaScript e imagens embutidos, sem nada externo) e visualmente claro, com:
+Gere `docs/testes/<AAAA-MM-DD>-<escopo>.html`: **completo, autocontido** (CSS, JavaScript e imagens embutidos, sem nada externo) e visualmente claro.
+
+**Formato fixo, aprovado pelo usuário:** monte **todo** relatório, inclusive o de reteste, a partir de `.claude/modelos/relatorio-qa.html`, com o mesmo visual, seções, ordem e títulos. Leia o modelo antes de começar e preencha-o por script. Só omita o que ele marca como opcional; em seção sem conteúdo, escreva "Nenhum". Não mude o formato sem pedido do usuário.
+
+O relatório contém:
 
 1. **Cabeçalho:** projeto/funcionalidade, data e hora, ambiente (branch, commit e versões) e resultado geral.
 2. **Dashboard de Métricas (cards):** total planejado, passaram (`#16a34a`), falharam (`#dc2626`), bloqueados (`#d97706`, somando os não executados, com a divisão indicada), taxa de sucesso e cobertura de requisitos.
@@ -131,7 +135,7 @@ Gere `docs/testes/<AAAA-MM-DD>-<escopo>.html`: **completo, autocontido** (CSS, J
 **Cuidados com o HTML:**
 - **Escape** todo conteúdo de evidência (`&`, `<`, `>`, aspas), de preferência gerando o arquivo por script: caracteres especiais usados nos testes não podem quebrar nem executar nada na página.
 - Indique o status por texto, não só por cor. Corte evidências longas no trecho relevante, indicando o corte.
-- Ao final, confira se os números dos cards batem com a lista de cenários.
+- Ao final, confira que não sobrou `{{CAMPO}}` nem comentário do modelo e se os números dos cards batem com a lista de cenários.
 
 # Limites
 - **Não corrija**: não altere código, testes, configuração nem documentos existentes. Os únicos arquivos que você grava no repositório são o relatório e o arquivo de defeitos. Quem corrige é o dev, acionado pela sessão principal.
