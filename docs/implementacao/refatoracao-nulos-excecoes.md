@@ -39,5 +39,15 @@ Os 30 lançamentos foram trocados. Todas as novas estendem `RuntimeException`.
 
 **502 que viraria 500: nenhum.** O bloco protegido só cria a `Parcela`, e toda recusa dela, inclusive o `ArithmeticException` do arredondamento, sai como `ParcelaInvalidaException`. JSON ilegível e parcela nula são tratados fora do bloco, como antes. Foram incluídos na agenda os casos de três casas decimais e de 14 dígitos inteiros, sem teste nesse nível.
 
+## Correções da revisão
+Os quatro apontamentos foram confirmados.
+
+| Item | Situação |
+|---|---|
+| 1. `Assert.hasText` na rejeição sem motivo | `StringUtils.isBlank` e `SituacaoOperacaoInvalidaException`, própria da `central-simulada`; o teste falhou antes (`c7e0980`) |
+| 2. `StringUtils` do Spring | Trocado pelo do Commons em `CentralConveniosHttp` e `FiltroAssinatura`, com o mesmo comportamento (`3a9c08d`) |
+| 3. Exceções sem teste | `ParcelaDaOperacaoTest` e `AcompanhamentoTest`. Como o código já estava certo, foram conferidos trocando as exceções: todos falharam (`f5afe7a`) |
+| 4. `T-04.md` | Cita `IdentificadorInvalidoException` |
+
 ## Testes
-`./mvnw test`: `backend` 367 (eram 364) e `central-simulada` 152, todos passando.
+`./mvnw test`: `backend` 375 (eram 364) e `central-simulada` 152, todos passando.
