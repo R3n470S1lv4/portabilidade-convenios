@@ -1,13 +1,13 @@
 # Andamento: portabilidade-convenios
 
-Branch: `docs/uso-de-ia` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
+Branch: `docs/agente-qa` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
 
 ## Etapa atual
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **concluída** (tarefas em `docs/arquitetura/tarefas/`)
    - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8), T-07 (PR #9), T-08 (PR #10), T-09 (PR #11), T-10 (PR #12), T-11 (PR #13), T-12 (PR #14), T-13 (PR #15), T-14 (PR #16); backend e frontend estão completos
-   - Todas as tarefas têm merge; falta o merge da PR que completa o `docs/uso-de-ia.md`
+   - Todas as tarefas têm merge, e também as PRs #17 (`docs/uso-de-ia.md`) e #18 (perfil do revisor)
 
 ## Decisões aprovadas
 - DB-01: sem resposta da Central, a operação continua PENDENTE, com aviso claro ao usuário final e botão "tentar de novo"
@@ -30,6 +30,7 @@ Branch: `docs/uso-de-ia` (uma branch e uma PR por tarefa, a partir da `main`; va
 - Espera pedida pela Central (`Retry-After`): no máximo 1 minuto
 - Banco H2 com `WRITE_DELAY=0`: a morte do processo não perde operação confirmada; queda de energia segue como limitação declarada
 - Erro inesperado nosso em uma operação: repete a cada 30 s, sem limite, por ora
+- Novo agente `qa-funcional`: testa cada tarefa testável liberada, ou a pedido. Defeito `Crítica` vai ao dev sem OK, em até 3 rodadas; o resto o usuário decide (regras no `CLAUDE.md`). Ainda não foi executado
 
 ## Em aberto (não bloqueia)
 - Prazo de entrega
@@ -43,4 +44,4 @@ Branch: `docs/uso-de-ia` (uma branch e uma PR por tarefa, a partir da `main`; va
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-O usuário revisa e faz o merge da PR de `docs/uso-de-ia`. Depois, tornar o repositório público (com o OK dele) e enviar o link.
+O usuário revisa a branch `docs/agente-qa`, decide o push e a PR e faz o merge. Depois, tornar o repositório público (com o OK dele) e enviar o link.

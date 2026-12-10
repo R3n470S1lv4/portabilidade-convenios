@@ -57,4 +57,4 @@
 
 **Como os testes não falham ao acaso?** Relógio e sorteio são injetados, e a Central só falha ao acaso com `BENEF-001`.
 
-**Como a IA foi usada?** [uso-de-ia.md](uso-de-ia.md): agentes com papéis separados, spec por tarefa e decisão humana a cada passo.
+**Como a IA foi usada?** [uso-de-ia.md](uso-de-ia.md): agentes com papéis separados, spec por tarefa e decisão humana a cada passo. O agente de QA, criado depois das entregas, pode acionar a correção de defeitos críticos sem esperar o OK, com limite de 3 rodadas; a pessoa decide o restante e faz o merge.
