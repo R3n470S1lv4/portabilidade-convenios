@@ -1,13 +1,12 @@
 # Andamento: portabilidade-convenios
 
-Branch: `feature/t-09-api-acompanhamento` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
+Branch: `feature/t-10-frontend-base` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
 
 ## Etapa atual
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
-   - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8), T-07 (PR #9), T-08 (PR #10)
-   - Em revisão pelo usuário: T-09 (PR #11), 541 testes do backend passando; `revisor-codigo` sem 🔴 nem 🟡, e os dois 🔵 de código corrigidos
+   - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8), T-07 (PR #9), T-08 (PR #10), T-09 (PR #11); o backend está completo
    - Pendentes: T-10 (próxima) a T-14
 
 ## Decisões aprovadas
@@ -42,4 +41,4 @@ Branch: `feature/t-09-api-acompanhamento` (uma branch e uma PR por tarefa, a par
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-O usuário revisa a PR #11 e faz o merge. Depois, com o OK dele, a T-10 (`docs/arquitetura/tarefas/T-10-frontend-base-autorizacao.md`), com o `dev-react`, em branch nova a partir da `main`. A T-10 exige Node.js, ainda não instalado.
+O usuário instala o Node.js 24 LTS (24.15 ou mais novo), pré-condição da T-10. Quando ele pedir: conferir `node -v` e chamar o `dev-react` para a T-10 (`docs/arquitetura/tarefas/T-10-frontend-base-autorizacao.md`), na branch acima, já criada, avisando do ponto de atenção da T-10. Ao fim: `revisor-codigo`, conferir os testes, apresentar e oferecer a PR; o usuário revisa e faz o merge.
