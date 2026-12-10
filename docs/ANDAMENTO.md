@@ -7,7 +7,7 @@ Branch: `feature/t-04-cliente-central` (uma branch e uma PR por tarefa, a partir
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
    - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3)
-   - Em andamento: T-04
+   - Em revisão na PR: T-04
    - Pendentes: T-05 a T-14
 
 ## Decisões aprovadas
@@ -22,8 +22,12 @@ Branch: `feature/t-04-cliente-central` (uma branch e uma PR por tarefa, a partir
 - Prazo de entrega
 - Node.js: necessário a partir da T-10
 
+## Pontos de atenção para as próximas tarefas
+- T-05: a data de "hoje" deve usar o horário de Brasília; o `Clock` do backend está em UTC
+- T-08: definir um limite para a espera pedida pela Central (`Retry-After`)
+
 ## Evoluções futuras (não implementar agora)
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-Concluir a T-04 com o `dev-java` (`docs/arquitetura/tarefas/T-04-cliente-central.md`). Ao fim: conferir os testes, apresentar e oferecer a PR; o usuário revisa na PR antes de aprovar e faz o merge.
+Usuário revisa a PR da T-04 e faz o merge. Depois: branch nova a partir da `main` e T-05 (`docs/arquitetura/tarefas/T-05-autorizacao-agenda.md`), com o `dev-java`.
