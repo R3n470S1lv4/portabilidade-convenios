@@ -6,7 +6,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Operações à espera de uma chamada à Central, ou que voltam a esperá-la. Fora buscarProntas, só pode ser usada dentro de uma transação. */
+/**
+ * Operações à espera de uma chamada à Central, inclusive as que o operador pediu para tentar de novo. Fora
+ * buscarProntas, só pode ser usada dentro de uma transação.
+ */
 public interface FilaDeOperacoes {
 
     /** Pendentes cuja próxima execução já chegou, da mais atrasada à mais recente. */
