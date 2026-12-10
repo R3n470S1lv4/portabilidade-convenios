@@ -42,8 +42,13 @@ export function useNovaOperacao(
     gcTime: 0, // A conta não fica na memória depois do envio.
   });
 
-  // Uma parcela marcada pode ter deixado de ser elegível ao atualizar a agenda.
   const selecionadas = parcelas.filter(({ parcelaId, elegivel }) => elegivel && idsMarcados.has(parcelaId));
+
+  // Desmarca a parcela que deixou de ser elegível: se voltasse a ser, reapareceria marcada sem o operador pedir.
+  const idsSelecionados = new Set(selecionadas.map(({ parcelaId }) => parcelaId));
+  if (idsSelecionados.size !== idsMarcados.size) {
+    setIdsMarcados(idsSelecionados);
+  }
 
   function mostrarErros(novosErros: ErrosDosCampos): boolean {
     const campo = obterPrimeiroCampoComErro(novosErros);
