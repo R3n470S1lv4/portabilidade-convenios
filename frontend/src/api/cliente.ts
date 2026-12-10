@@ -4,11 +4,21 @@ const BASE = '/api';
 
 export type Resposta<T> = { readonly status: number; readonly corpo: T };
 
+/** GET. Devolve o corpo e falha como `enviar`. */
+export async function buscar<T>(caminho: string): Promise<T> {
+  const { corpo } = await chamar<T>(caminho, { method: 'GET' });
+  return corpo;
+}
+
 /** POST com corpo JSON. Falha com `ErroDaApi` ou `ServidorInacessivel`. */
-export function enviar<T>(caminho: string, corpo: unknown): Promise<Resposta<T>> {
+export function enviar<T>(
+  caminho: string,
+  corpo: unknown,
+  cabecalhos: Readonly<Record<string, string>> = {},
+): Promise<Resposta<T>> {
   return chamar<T>(caminho, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { ...cabecalhos, 'Content-Type': 'application/json' },
     body: JSON.stringify(corpo),
   });
 }

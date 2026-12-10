@@ -1,9 +1,14 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 
-type Props = { readonly enviando: boolean; readonly children: ReactNode };
+type Props = {
+  readonly enviando: boolean;
+  /** Impede o envio por outro motivo, sem mexer no foco ao terminar. */
+  readonly bloqueado?: boolean;
+  readonly children: ReactNode;
+};
 
 /** Desabilitado durante o envio. Ao terminar, recupera o foco, que o navegador tira do botão desabilitado. */
-export function BotaoDeEnvio({ enviando, children }: Props) {
+export function BotaoDeEnvio({ enviando, bloqueado = false, children }: Props) {
   const botao = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -18,5 +23,5 @@ export function BotaoDeEnvio({ enviando, children }: Props) {
     };
   }, [enviando]);
 
-  return <button ref={botao} type="submit" disabled={enviando}>{children}</button>;
+  return <button ref={botao} type="submit" disabled={enviando || bloqueado}>{children}</button>;
 }

@@ -146,6 +146,54 @@ button:disabled {
   border-color: var(--sucesso);
 }
 
+.aviso ul {
+  margin: 0 0 0.5rem;
+}
+
+.parcelas {
+  min-width: 0; /* Sem isto, o fieldset não deixa a tabela rolar em telas estreitas. */
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.parcelas legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.tabela-rolavel {
+  overflow-x: auto;
+}
+
+.tabela-rolavel table {
+  width: 100%;
+  background: var(--superficie);
+  border-collapse: collapse;
+  overflow-wrap: normal;
+}
+
+.tabela-rolavel th,
+.tabela-rolavel td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #d5dbe1;
+}
+
+.tabela-rolavel .numero {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabela-rolavel input {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.total {
+  font-weight: 600;
+}
+
 .identificador {
   font-size: 1.25rem;
 }

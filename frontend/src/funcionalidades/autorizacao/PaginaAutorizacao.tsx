@@ -1,19 +1,13 @@
-import { type SubmitEvent, useRef } from 'react';
+import type { SubmitEvent } from 'react';
 import { valeTentarDeNovo } from '../../api/erros';
 import { BotaoDeEnvio } from '../../componentes/BotaoDeEnvio';
 import { CampoDeTexto } from '../../componentes/CampoDeTexto';
 import { Pagina } from '../../componentes/Pagina';
-import type { Campo } from './pedido';
 import { ResultadoDoRegistro } from './ResultadoDoRegistro';
 import { useRegistroDeAutorizacao } from './useRegistroDeAutorizacao';
 
 export function PaginaAutorizacao() {
-  const formulario = useRef<HTMLFormElement>(null);
-  const { valores, erros, registro, erroGeral, enviando, mudar, enviar } = useRegistroDeAutorizacao(focar);
-
-  function focar(campo: Campo) {
-    formulario.current?.querySelector<HTMLInputElement>(`[name="${campo}"]`)?.focus();
-  }
+  const { formulario, valores, erros, registro, erroGeral, enviando, mudar, enviar } = useRegistroDeAutorizacao();
 
   function aoEnviar(evento: SubmitEvent) {
     evento.preventDefault();
