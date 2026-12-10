@@ -27,7 +27,10 @@ class ConfiguracaoTest {
         "spring.jpa.hibernate.ddl-auto, validate",
         "spring.jpa.open-in-view, false",
         "spring.jpa.show-sql, false",
-        "spring.h2.console.enabled, false"
+        "spring.h2.console.enabled, false",
+        "portabilidade.central.url, http://127.0.0.1:8081",
+        "portabilidade.central.timeout-conexao, 2s",
+        "portabilidade.central.timeout-resposta, 5s"
     })
     void usaConfiguracaoSegura(String propriedade, String esperado) {
         assertThat(environment.getProperty(propriedade)).isEqualTo(esperado);
