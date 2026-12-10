@@ -29,11 +29,23 @@ public class Operacao {
 
     /** Vazio quando continua pendente e isso já foi informado em uma consulta anterior. */
     public Optional<SituacaoOperacao> consultar(Instant agora) {
-        if (!agora.isBefore(decididaEm)) {
+        if (jaFoiDecidida(agora)) {
             return Optional.of(decisao);
         }
-        return pendenciaInformada.compareAndSet(false, true)
-                ? Optional.of(SituacaoOperacao.pendente())
-                : Optional.empty();
+        boolean primeiraConsultaPendente = registrarPrimeiraConsultaPendente();
+        if (primeiraConsultaPendente) {
+            return Optional.of(SituacaoOperacao.pendente());
+        }
+        return Optional.empty();
+    }
+
+    private boolean jaFoiDecidida(Instant agora) {
+        boolean aindaAguardaDecisao = agora.isBefore(decididaEm);
+        return !aindaAguardaDecisao;
+    }
+
+    /** Devolve verdadeiro apenas na primeira chamada, mesmo com consultas simultâneas. */
+    private boolean registrarPrimeiraConsultaPendente() {
+        return pendenciaInformada.compareAndSet(false, true);
     }
 }

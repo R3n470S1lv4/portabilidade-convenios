@@ -13,7 +13,11 @@ public class Autorizacoes {
     public Autorizacao autorizar(String beneficiarioId, String convenioId) {
         String novoId = UUID.randomUUID().toString();
         String idExistente = idPorPar.putIfAbsent(new Par(beneficiarioId, convenioId), novoId);
-        return idExistente == null ? new Autorizacao(novoId, true) : new Autorizacao(idExistente, false);
+        boolean primeiraAutorizacaoDoPar = idExistente == null;
+        if (primeiraAutorizacaoDoPar) {
+            return Autorizacao.nova(novoId);
+        }
+        return Autorizacao.existente(idExistente);
     }
 
     private record Par(String beneficiarioId, String convenioId) {

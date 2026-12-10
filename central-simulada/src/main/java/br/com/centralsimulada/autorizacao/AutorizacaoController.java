@@ -20,8 +20,11 @@ class AutorizacaoController {
     @PostMapping("/autorizacoes")
     ResponseEntity<Resposta> autorizar(@Valid @RequestBody Pedido pedido) {
         Autorizacao autorizacao = autorizacoes.autorizar(pedido.beneficiarioId(), pedido.convenioId());
-        return ResponseEntity.status(autorizacao.nova() ? HttpStatus.CREATED : HttpStatus.OK)
-                .body(new Resposta(autorizacao.id()));
+        Resposta resposta = new Resposta(autorizacao.id());
+        if (autorizacao instanceof Autorizacao.Nova) {
+            return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
+        }
+        return ResponseEntity.ok(resposta);
     }
 
     record Pedido(@NotBlank String beneficiarioId, @NotBlank String convenioId) {

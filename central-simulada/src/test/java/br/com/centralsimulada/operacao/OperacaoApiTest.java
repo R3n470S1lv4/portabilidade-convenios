@@ -86,7 +86,7 @@ class OperacaoApiTest extends TesteDeApi {
 
     @Test
     void registrosSimultaneosGeramUmSoProtocolo() {
-        List<Resposta> respostas = Stream.generate(() -> central.postAssincrono(CAMINHO, chave, CORPO))
+        List<Resposta> respostas = Stream.generate(() -> central.postComChaveAssincrono(CAMINHO, chave, CORPO))
                 .limit(20).toList().stream().map(CompletableFuture::join).toList();
 
         assertThat(respostas).extracting(Resposta::codigo).containsOnly(202);
@@ -111,7 +111,7 @@ class OperacaoApiTest extends TesteDeApi {
     @MethodSource("adulteracoes")
     void semAssinaturaValidaNadaERegistrado(String nome,
             BiFunction<HttpRequest.Builder, Long, HttpRequest.Builder> adulterar) {
-        HttpRequest.Builder assinada = central.assinada("POST", CAMINHO, chave, CORPO);
+        HttpRequest.Builder assinada = central.assinadaComChave("POST", CAMINHO, chave, CORPO);
         long agora = relogio.instant().getEpochSecond();
 
         assertThat(central.enviar(adulterar.apply(assinada, agora).build()).join().codigo()).isEqualTo(401);
@@ -132,7 +132,7 @@ class OperacaoApiTest extends TesteDeApi {
 
     @Test
     void timestampVencidoNaoERegistrado() {
-        HttpRequest antiga = central.assinada("POST", CAMINHO, chave, CORPO).build();
+        HttpRequest antiga = central.assinadaComChave("POST", CAMINHO, chave, CORPO).build();
         relogio.avancar(Duration.ofSeconds(301));
 
         assertThat(central.enviar(antiga).join().codigo()).isEqualTo(401);
@@ -143,7 +143,7 @@ class OperacaoApiTest extends TesteDeApi {
     @Test
     void segundaChaveDeIdempotenciaNaoCriaOutraOperacao() {
         String segundaChave = UUID.randomUUID().toString();
-        HttpRequest repetida = central.assinada("POST", CAMINHO, chave, CORPO)
+        HttpRequest repetida = central.assinadaComChave("POST", CAMINHO, chave, CORPO)
                 .header("Idempotency-Key", segundaChave).build();
 
         assertThat(central.enviar(repetida).join().codigo()).isEqualTo(401);
@@ -166,12 +166,16 @@ class OperacaoApiTest extends TesteDeApi {
 
     @Test
     void recusaSemChaveDeIdempotencia() {
-        assertThat(registrar(null, CORPO).codigo()).isEqualTo(400);
+        assertThat(registrarSemChave(CORPO).codigo()).isEqualTo(400);
         assertThat(registrar("", CORPO).codigo()).isEqualTo(400);
     }
 
     private Resposta registrar(String chave, String corpo) {
-        return central.post(CAMINHO, chave, corpo);
+        return central.postComChave(CAMINHO, chave, corpo);
+    }
+
+    private Resposta registrarSemChave(String corpo) {
+        return central.post(CAMINHO, corpo);
     }
 
     private Resposta consultar(String protocolo) {

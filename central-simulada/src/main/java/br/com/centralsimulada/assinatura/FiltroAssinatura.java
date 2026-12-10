@@ -49,8 +49,9 @@ public class FiltroAssinatura extends OncePerRequestFilter {
             recusar(resposta);
             return;
         }
-        byte[] corpo = requisicao.getInputStream().readNBytes(LIMITE_DO_CORPO + 1);
-        if (corpo.length > LIMITE_DO_CORPO || !assinaturaValida(requisicao, corpo)) {
+        byte[] corpo = lerCorpo(requisicao);
+        boolean corpoAutentico = corpo.length <= LIMITE_DO_CORPO && assinaturaValida(requisicao, corpo);
+        if (!corpoAutentico) {
             recusar(resposta);
             return;
         }
@@ -78,10 +79,15 @@ public class FiltroAssinatura extends OncePerRequestFilter {
     }
 
     private boolean cabecalhosValidos(HttpServletRequest requisicao) {
-        return !temCabecalhoRepetido(requisicao)
+        return cabecalhosSemRepeticao(requisicao)
                 && StringUtils.hasText(requisicao.getHeader(CORRELACAO))
                 && StringUtils.hasText(requisicao.getHeader(ASSINATURA))
                 && dentroDaJanela(requisicao.getHeader(TIMESTAMP));
+    }
+
+    /** Lê no máximo um byte além do limite, o bastante para saber que ele foi ultrapassado. */
+    private static byte[] lerCorpo(HttpServletRequest requisicao) throws IOException {
+        return requisicao.getInputStream().readNBytes(LIMITE_DO_CORPO + 1);
     }
 
     private boolean assinaturaValida(HttpServletRequest requisicao, byte[] corpo) {
@@ -92,16 +98,23 @@ public class FiltroAssinatura extends OncePerRequestFilter {
     }
 
     // Repetido, o valor lido pelo controller poderia não ser o que foi assinado.
-    private static boolean temCabecalhoRepetido(HttpServletRequest requisicao) {
-        return CABECALHOS_DA_ASSINATURA.stream()
-                .anyMatch(cabecalho -> Collections.list(requisicao.getHeaders(cabecalho)).size() > 1);
+    private static boolean cabecalhosSemRepeticao(HttpServletRequest requisicao) {
+        for (String cabecalho : CABECALHOS_DA_ASSINATURA) {
+            List<String> valores = Collections.list(requisicao.getHeaders(cabecalho));
+            if (valores.size() > 1) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private boolean dentroDaJanela(String timestamp) {
         try {
             long enviado = Long.parseLong(timestamp);
             long agora = agora();
-            return enviado >= agora - TOLERANCIA_SEGUNDOS && enviado <= agora + TOLERANCIA_SEGUNDOS;
+            long maisAntigoAceito = agora - TOLERANCIA_SEGUNDOS;
+            long maisRecenteAceito = agora + TOLERANCIA_SEGUNDOS;
+            return maisAntigoAceito <= enviado && enviado <= maisRecenteAceito;
         } catch (NumberFormatException e) {
             return false;
         }

@@ -7,6 +7,8 @@ import java.util.HexFormat;
 /** Texto canônico coberto pela assinatura. Campos ausentes (nulos) viram linhas vazias. */
 public final class TextoAssinado {
 
+    private static final String CAMPO_AUSENTE = "";
+
     private TextoAssinado() {
     }
 
@@ -16,14 +18,23 @@ public final class TextoAssinado {
                 vazioSeAusente(chaveIdempotencia), sha256(corpo));
     }
 
+    public static String daRequisicaoSemIdempotencia(String metodo, String caminho, String timestamp,
+            String correlacao, byte[] corpo) {
+        return daRequisicao(metodo, caminho, timestamp, correlacao, CAMPO_AUSENTE, corpo);
+    }
+
     public static String daResposta(int codigoHttp, String correlacao, String timestamp, String retryAfter,
             byte[] corpo) {
         return String.join("\n", "RES", String.valueOf(codigoHttp), correlacao, timestamp,
                 vazioSeAusente(retryAfter), sha256(corpo));
     }
 
+    public static String daRespostaSemRetryAfter(int codigoHttp, String correlacao, String timestamp, byte[] corpo) {
+        return daResposta(codigoHttp, correlacao, timestamp, CAMPO_AUSENTE, corpo);
+    }
+
     private static String vazioSeAusente(String campo) {
-        return campo == null ? "" : campo;
+        return campo == null ? CAMPO_AUSENTE : campo;
     }
 
     private static String sha256(byte[] corpo) {

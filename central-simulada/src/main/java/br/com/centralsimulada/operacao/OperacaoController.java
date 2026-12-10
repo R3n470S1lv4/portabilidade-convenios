@@ -39,7 +39,7 @@ class OperacaoController {
     }
 
     @GetMapping("/{protocolo}")
-    ResponseEntity<SituacaoOperacao> consultar(@PathVariable String protocolo) {
+    ResponseEntity<SituacaoResposta> consultar(@PathVariable String protocolo) {
         return operacoes.comProtocolo(protocolo)
                 .map(this::situacaoAtual)
                 .orElseGet(() -> ResponseEntity.notFound().build());
@@ -50,8 +50,9 @@ class OperacaoController {
         return ResponseEntity.status(HttpStatus.CONFLICT).build();
     }
 
-    private ResponseEntity<SituacaoOperacao> situacaoAtual(Operacao operacao) {
+    private ResponseEntity<SituacaoResposta> situacaoAtual(Operacao operacao) {
         return operacao.consultar(relogio.instant())
+                .map(SituacaoResposta::de)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent()
                         .header(HttpHeaders.RETRY_AFTER, SEGUNDOS_ATE_NOVA_CONSULTA).build());

@@ -18,6 +18,8 @@ import tools.jackson.databind.json.JsonMapper;
 /** Cliente HTTP que assina as requisições e confere a assinatura de toda resposta que não seja 401. */
 public class ClienteDaCentral {
 
+    private static final String SEM_CORPO = "";
+
     private final HttpClient http = HttpClient.newHttpClient();
     private final int porta;
     private final Assinador assinador;
@@ -37,31 +39,49 @@ public class ClienteDaCentral {
     }
 
     public Resposta get(String caminho) {
-        return enviar(assinada("GET", caminho, null, "").build()).join();
+        HttpRequest requisicao = assinada("GET", caminho, SEM_CORPO).build();
+        return enviar(requisicao).join();
     }
 
-    public Resposta post(String caminho, String chave, String corpo) {
-        return postAssincrono(caminho, chave, corpo).join();
+    public Resposta post(String caminho, String corpo) {
+        return postAssincrono(caminho, corpo).join();
     }
 
-    public CompletableFuture<Resposta> postAssincrono(String caminho, String chave, String corpo) {
-        return enviar(assinada("POST", caminho, chave, corpo).build());
+    public Resposta postComChave(String caminho, String chave, String corpo) {
+        return postComChaveAssincrono(caminho, chave, corpo).join();
+    }
+
+    public CompletableFuture<Resposta> postAssincrono(String caminho, String corpo) {
+        HttpRequest requisicao = assinada("POST", caminho, corpo).build();
+        return enviar(requisicao);
+    }
+
+    public CompletableFuture<Resposta> postComChaveAssincrono(String caminho, String chave, String corpo) {
+        HttpRequest requisicao = assinadaComChave("POST", caminho, chave, corpo).build();
+        return enviar(requisicao);
     }
 
     /** Requisição assinada, que o teste ainda pode adulterar antes de enviar. */
-    public HttpRequest.Builder assinada(String metodo, String caminho, String chave, String corpo) {
-        String timestamp = String.valueOf(relogio.instant().getEpochSecond());
+    public HttpRequest.Builder assinada(String metodo, String caminho, String corpo) {
+        String timestamp = agora();
         String correlacao = UUID.randomUUID().toString();
-        HttpRequest.Builder requisicao = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + porta + caminho))
-                .method(metodo, corpo.isEmpty()
-                        ? HttpRequest.BodyPublishers.noBody()
-                        : HttpRequest.BodyPublishers.ofString(corpo))
-                .header("Content-Type", "application/json")
+        String texto = TextoAssinado.daRequisicaoSemIdempotencia(metodo, caminho, timestamp, correlacao, bytes(corpo));
+        return requisicao(metodo, caminho, corpo)
                 .header("X-Timestamp", timestamp)
                 .header("X-Correlacao", correlacao)
-                .header("X-Assinatura", assinador.assinar(TextoAssinado.daRequisicao(metodo, caminho, timestamp,
-                        correlacao, chave, corpo.getBytes(StandardCharsets.UTF_8))));
-        return chave == null ? requisicao : requisicao.header("Idempotency-Key", chave);
+                .header("X-Assinatura", assinador.assinar(texto));
+    }
+
+    /** Como {@link #assinada}, com chave de idempotência. */
+    public HttpRequest.Builder assinadaComChave(String metodo, String caminho, String chave, String corpo) {
+        String timestamp = agora();
+        String correlacao = UUID.randomUUID().toString();
+        String texto = TextoAssinado.daRequisicao(metodo, caminho, timestamp, correlacao, chave, bytes(corpo));
+        return requisicao(metodo, caminho, corpo)
+                .header("X-Timestamp", timestamp)
+                .header("X-Correlacao", correlacao)
+                .header("Idempotency-Key", chave)
+                .header("X-Assinatura", assinador.assinar(texto));
     }
 
     public CompletableFuture<Resposta> enviar(HttpRequest requisicao) {
@@ -69,15 +89,40 @@ public class ClienteDaCentral {
     }
 
     private Resposta conferida(HttpResponse<byte[]> resposta) {
-        if (resposta.statusCode() != 401) {
-            String correlacao = resposta.request().headers().firstValue("X-Correlacao").orElseThrow();
-            assertThat(resposta.headers().firstValue("X-Correlacao")).hasValue(correlacao);
-            assertThat(resposta.headers().firstValue("X-Assinatura")).hasValue(
-                    assinador.assinar(TextoAssinado.daResposta(resposta.statusCode(), correlacao,
-                            resposta.headers().firstValue("X-Timestamp").orElseThrow(),
-                            resposta.headers().firstValue("Retry-After").orElse(null), resposta.body())));
+        boolean respostaAssinada = resposta.statusCode() != 401;
+        if (respostaAssinada) {
+            conferirAssinatura(resposta);
         }
-        return new Resposta(resposta.statusCode(), new String(resposta.body(), StandardCharsets.UTF_8),
-                resposta.headers().firstValue("Retry-After").orElse(null));
+        String corpo = new String(resposta.body(), StandardCharsets.UTF_8);
+        return new Resposta(resposta.statusCode(), corpo, cabecalho(resposta, "Retry-After"));
+    }
+
+    private void conferirAssinatura(HttpResponse<byte[]> resposta) {
+        String correlacao = resposta.request().headers().firstValue("X-Correlacao").orElseThrow();
+        String texto = TextoAssinado.daResposta(resposta.statusCode(), correlacao,
+                cabecalho(resposta, "X-Timestamp"), cabecalho(resposta, "Retry-After"), resposta.body());
+
+        assertThat(cabecalho(resposta, "X-Correlacao")).isEqualTo(correlacao);
+        assertThat(cabecalho(resposta, "X-Assinatura")).isEqualTo(assinador.assinar(texto));
+    }
+
+    /** Vazio quando a resposta não traz o cabeçalho. */
+    private static String cabecalho(HttpResponse<byte[]> resposta, String nome) {
+        return resposta.headers().firstValue(nome).orElse("");
+    }
+
+    private HttpRequest.Builder requisicao(String metodo, String caminho, String corpo) {
+        URI endereco = URI.create("http://127.0.0.1:" + porta + caminho);
+        return HttpRequest.newBuilder(endereco)
+                .method(metodo, HttpRequest.BodyPublishers.ofString(corpo))
+                .header("Content-Type", "application/json");
+    }
+
+    private String agora() {
+        return String.valueOf(relogio.instant().getEpochSecond());
+    }
+
+    private static byte[] bytes(String corpo) {
+        return corpo.getBytes(StandardCharsets.UTF_8);
     }
 }

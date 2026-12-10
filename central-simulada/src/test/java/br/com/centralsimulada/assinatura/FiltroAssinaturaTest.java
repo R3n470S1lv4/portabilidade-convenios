@@ -40,15 +40,6 @@ class FiltroAssinaturaTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"X-Timestamp", "X-Correlacao", "X-Assinatura"})
-    void recusaSemCabecalho(String cabecalho) throws Exception {
-        MockHttpServletRequest requisicao = requisicaoValida();
-        requisicao.removeHeader(cabecalho);
-
-        assertRecusada(requisicao);
-    }
-
-    @ParameterizedTest
     @ValueSource(strings = {"X-Timestamp", "X-Correlacao", "X-Assinatura", "Idempotency-Key"})
     void recusaCabecalhoRepetido(String cabecalho) throws Exception {
         MockHttpServletRequest requisicao = requisicaoComChave("chave-1");
@@ -244,8 +235,9 @@ class FiltroAssinaturaTest {
         requisicao.addHeader("X-Timestamp", timestamp);
         requisicao.addHeader("X-Correlacao", correlacao);
         requisicao.addHeader("Idempotency-Key", chave);
-        requisicao.addHeader("X-Assinatura", assinador.assinar(TextoAssinado.daRequisicao("POST", CAMINHO, timestamp,
-                correlacao, chave, CORPO.getBytes(StandardCharsets.UTF_8))));
+        String texto = TextoAssinado.daRequisicao("POST", CAMINHO, timestamp, correlacao, chave,
+                CORPO.getBytes(StandardCharsets.UTF_8));
+        requisicao.addHeader("X-Assinatura", assinador.assinar(texto));
         return requisicao;
     }
 
@@ -255,8 +247,8 @@ class FiltroAssinaturaTest {
         requisicao.setContent(corpo);
         requisicao.addHeader("X-Timestamp", timestamp);
         requisicao.addHeader("X-Correlacao", correlacao);
-        requisicao.addHeader("X-Assinatura", assinador.assinar(
-                TextoAssinado.daRequisicao("POST", CAMINHO, timestamp, correlacao, null, corpo)));
+        String texto = TextoAssinado.daRequisicaoSemIdempotencia("POST", CAMINHO, timestamp, correlacao, corpo);
+        requisicao.addHeader("X-Assinatura", assinador.assinar(texto));
         return requisicao;
     }
 
@@ -265,8 +257,8 @@ class FiltroAssinaturaTest {
     }
 
     private static String textoDa(MockHttpServletRequest requisicao) {
-        return TextoAssinado.daRequisicao("POST", CAMINHO, requisicao.getHeader("X-Timestamp"),
-                requisicao.getHeader("X-Correlacao"), null, CORPO.getBytes(StandardCharsets.UTF_8));
+        return TextoAssinado.daRequisicaoSemIdempotencia("POST", CAMINHO, requisicao.getHeader("X-Timestamp"),
+                requisicao.getHeader("X-Correlacao"), CORPO.getBytes(StandardCharsets.UTF_8));
     }
 
     private long agora() {

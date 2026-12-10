@@ -15,7 +15,7 @@ class TextoAssinadoTest {
     void requisicaoConfereComOExemploDoContrato() {
         byte[] corpo = "{\"beneficiarioId\":\"BENEF-001\",\"convenioId\":\"CONV-A\"}".getBytes(StandardCharsets.UTF_8);
 
-        assertThat(TextoAssinado.daRequisicao("POST", "/autorizacoes", "1700000000", CORRELACAO, null, corpo))
+        assertThat(TextoAssinado.daRequisicaoSemIdempotencia("POST", "/autorizacoes", "1700000000", CORRELACAO, corpo))
                 .isEqualTo("REQ\nPOST\n/autorizacoes\n1700000000\n" + CORRELACAO + "\n\n"
                         + "c89522cf1c661405a27d8c2ab9832a7627324912f3bd04b590b4bdd1a7b661a6");
     }
@@ -28,7 +28,7 @@ class TextoAssinadoTest {
 
     @Test
     void respostaSemRetryAfterTemLinhaVazia() {
-        assertThat(TextoAssinado.daResposta(200, CORRELACAO, "1700000000", null, SEM_CORPO))
+        assertThat(TextoAssinado.daRespostaSemRetryAfter(200, CORRELACAO, "1700000000", SEM_CORPO))
                 .isEqualTo("RES\n200\n" + CORRELACAO + "\n1700000000\n\n" + SHA256_VAZIO);
     }
 

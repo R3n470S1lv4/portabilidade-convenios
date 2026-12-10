@@ -37,7 +37,7 @@ class AutorizacaoApiTest extends TesteDeApi {
     @Test
     void autorizacoesSimultaneasCriamUmaSo() {
         List<Resposta> respostas = Stream.generate(() -> central.postAssincrono(
-                        "/autorizacoes", null, corpo("BENEF-PARALELO", "CONV-A")))
+                        "/autorizacoes", corpo("BENEF-PARALELO", "CONV-A")))
                 .limit(20).toList().stream().map(CompletableFuture::join).toList();
 
         assertThat(respostas).extracting(AutorizacaoApiTest::id).containsOnly(id(respostas.get(0)));
@@ -48,13 +48,13 @@ class AutorizacaoApiTest extends TesteDeApi {
     @ParameterizedTest
     @ValueSource(strings = {"{}", "{\"beneficiarioId\":\"B\"}", "{\"beneficiarioId\":\" \",\"convenioId\":\"C\"}", "{"})
     void recusaCorpoInvalido(String corpo) {
-        assertThat(central.post("/autorizacoes", null, corpo).codigo()).isEqualTo(400);
+        assertThat(central.post("/autorizacoes", corpo).codigo()).isEqualTo(400);
     }
 
     @Test
     void semAssinaturaNadaERegistrado() {
         String corpo = corpo("BENEF-SEM-ASSINATURA", "CONV-A");
-        HttpRequest adulterada = central.assinada("POST", "/autorizacoes", null, corpo)
+        HttpRequest adulterada = central.assinada("POST", "/autorizacoes", corpo)
                 .setHeader("X-Assinatura", "0".repeat(64)).build();
 
         assertThat(central.enviar(adulterada).join().codigo()).isEqualTo(401);
@@ -62,7 +62,7 @@ class AutorizacaoApiTest extends TesteDeApi {
     }
 
     private Resposta autorizar(String beneficiario, String convenio) {
-        return central.post("/autorizacoes", null, corpo(beneficiario, convenio));
+        return central.post("/autorizacoes", corpo(beneficiario, convenio));
     }
 
     private static String id(Resposta resposta) {
