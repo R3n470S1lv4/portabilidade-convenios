@@ -1,0 +1,18 @@
+package br.com.portabilidade.aplicacao.porta;
+
+import br.com.portabilidade.dominio.operacao.OperacaoPortabilidade;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface Operacoes {
+
+    Optional<OperacaoComEventos> buscarPelaChave(UUID chaveIdempotencia);
+
+    /**
+     * Grava, tudo ou nada, a operação nova, a reserva das suas parcelas e os seus eventos. Não chame dentro de uma
+     * transação: a colisão a inutilizaria.
+     *
+     * @throws RegistroDuplicadoException se a chave ou alguma das parcelas já estiver em outra operação
+     */
+    void registrar(OperacaoPortabilidade nova);
+}

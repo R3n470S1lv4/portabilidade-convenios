@@ -22,4 +22,14 @@ class ParcelaReservadaEntity {
     protected ParcelaReservadaEntity() {
         // Exigido pelo JPA.
     }
+
+    private ParcelaReservadaEntity(String beneficiarioId, String parcelaId, UUID operacaoId) {
+        this.beneficiarioId = beneficiarioId;
+        this.parcelaId = parcelaId;
+        this.operacaoId = operacaoId;
+    }
+
+    static ParcelaReservadaEntity de(String beneficiarioId, String parcelaId, UUID operacaoId) {
+        return new ParcelaReservadaEntity(beneficiarioId, parcelaId, operacaoId);
+    }
 }
