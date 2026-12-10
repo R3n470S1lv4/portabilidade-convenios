@@ -4,18 +4,15 @@ import br.com.portabilidade.aplicacao.ChaveIdempotenciaConflitoException;
 import br.com.portabilidade.aplicacao.ParcelasInelegiveisException;
 import br.com.portabilidade.aplicacao.SemAutorizacaoException;
 import br.com.portabilidade.aplicacao.porta.FalhaCentralException;
-import java.sql.SQLException;
+import br.com.portabilidade.infra.log.LogDeErros;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.core.MethodParameter;
-import org.springframework.core.NestedExceptionUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -63,7 +60,7 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler
     ProblemDetail responderErroInesperado(Exception erro) {
-        registrarNoLogSemAMensagem(erro);
+        LogDeErros.registrarSemAMensagem(LOG, "Erro inesperado", erro);
         return CodigoErro.ERRO_INTERNO.criarProblema();
     }
 
@@ -118,7 +115,7 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleExceptionInternal(Exception e, Object corpoDoSpring,
             HttpHeaders cabecalhos, HttpStatusCode status, WebRequest requisicao) {
         if (status.is5xxServerError()) {
-            registrarNoLogSemAMensagem(e);
+            LogDeErros.registrarSemAMensagem(LOG, "Erro inesperado", e);
         }
         return responder(e, criarProblemaPara(status), cabecalhos, status, requisicao);
     }
@@ -144,24 +141,5 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
         ProblemDetail problema = CodigoErro.VALIDACAO.criarProblema();
         problema.setProperty("campos", emOrdem);
         return problema;
-    }
-
-    // A mensagem pode trazer dados do usuário, como o valor recusado pelo banco.
-    private static void registrarNoLogSemAMensagem(Exception erro) {
-        Throwable causa = NestedExceptionUtils.getMostSpecificCause(erro);
-        Throwable semMensagem = new Throwable(causa.getClass().getName());
-        semMensagem.setStackTrace(causa.getStackTrace());
-        LOG.error("Erro inesperado: {}{}", erro.getClass().getName(), descreverErroSql(erro), semMensagem);
-    }
-
-    /** Devolve só os códigos do banco, ou vazio se a falha não veio dele. */
-    private static String descreverErroSql(Throwable erro) {
-        return buscarErroSql(erro)
-                .map(sql -> " (SQLState " + sql.getSQLState() + ", código " + sql.getErrorCode() + ")")
-                .orElse("");
-    }
-
-    private static Optional<SQLException> buscarErroSql(Throwable erro) {
-        return Optional.ofNullable(ExceptionUtils.throwableOfType(erro, SQLException.class));
     }
 }

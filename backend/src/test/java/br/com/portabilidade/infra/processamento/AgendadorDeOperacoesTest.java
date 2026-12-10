@@ -17,6 +17,7 @@ import static org.mockito.Mockito.when;
 import br.com.portabilidade.aplicacao.ProcessarOperacao;
 import br.com.portabilidade.aplicacao.porta.FilaDeOperacoes;
 import br.com.portabilidade.aplicacao.porta.VersaoDaOperacao;
+import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -32,6 +33,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @ExtendWith(OutputCaptureExtension.class)
 class AgendadorDeOperacoesTest {
@@ -120,6 +122,21 @@ class AgendadorDeOperacoesTest {
         assertProcessada(SEGUNDA);
         assertThat(saida).contains(PRIMEIRA.id().toString()).contains("IllegalStateException")
                 .doesNotContain("dado sensível");
+    }
+
+    @Test
+    void erroDoBancoVaiParaOLogComACausaEOsCodigosDoSql(CapturedOutput saida) {
+        prontas(PRIMEIRA);
+        SQLException erroSql = new SQLException("dado sensível", "22001", 12345);
+        doThrow(new DataIntegrityViolationException("dado sensível", erroSql))
+                .when(processarOperacao).processar(PRIMEIRA);
+
+        agendador.distribuirProntas();
+
+        await().untilAsserted(() -> assertThat(saida)
+                .contains("DataIntegrityViolationException", "java.sql.SQLException")
+                .contains("SQLState 22001", "código 12345"));
+        assertThat(saida).doesNotContain("dado sensível");
     }
 
     @Test

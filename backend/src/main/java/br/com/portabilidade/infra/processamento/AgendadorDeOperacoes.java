@@ -3,6 +3,7 @@ package br.com.portabilidade.infra.processamento;
 import br.com.portabilidade.aplicacao.ProcessarOperacao;
 import br.com.portabilidade.aplicacao.porta.FilaDeOperacoes;
 import br.com.portabilidade.aplicacao.porta.VersaoDaOperacao;
+import br.com.portabilidade.infra.log.LogDeErros;
 import jakarta.annotation.PreDestroy;
 import java.time.Clock;
 import java.time.Duration;
@@ -54,7 +55,7 @@ class AgendadorDeOperacoes {
             List<VersaoDaOperacao> prontas = fila.buscarProntas(relogio.instant(), lote);
             prontas.forEach(this::distribuir);
         } catch (RuntimeException e) {
-            LOG.error("Erro inesperado ao buscar as operações prontas: {}", nomeDoTipo(e), semMensagem(e));
+            LogDeErros.registrarSemAMensagem(LOG, "Erro inesperado ao buscar as operações prontas", e);
         }
     }
 
@@ -69,7 +70,7 @@ class AgendadorDeOperacoes {
         try {
             processarOperacao.processar(pronta);
         } catch (RuntimeException e) {
-            LOG.error("Erro inesperado ao processar a operação {}: {}", pronta.id(), nomeDoTipo(e), semMensagem(e));
+            LogDeErros.registrarSemAMensagem(LOG, "Erro inesperado ao processar a operação " + pronta.id(), e);
         } finally {
             distribuidas.remove(pronta.id());
         }
@@ -89,16 +90,5 @@ class AgendadorDeOperacoes {
             threads.shutdownNow();
             Thread.currentThread().interrupt();
         }
-    }
-
-    private static String nomeDoTipo(Throwable erro) {
-        return erro.getClass().getName();
-    }
-
-    // A mensagem pode trazer dados da operação, como um valor recusado pelo banco.
-    private static Throwable semMensagem(Throwable erro) {
-        Throwable copia = new Throwable(erro.getClass().getName());
-        copia.setStackTrace(erro.getStackTrace());
-        return copia;
     }
 }
