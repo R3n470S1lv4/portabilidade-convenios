@@ -1,0 +1,35 @@
+package br.com.portabilidade.infra.persistencia;
+
+import java.util.UUID;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+/** Prepara e confere as tabelas sem passar pelo código testado. */
+public final class BancoDeTeste {
+
+    private final JdbcTemplate jdbc;
+
+    public BancoDeTeste(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public void limpar() {
+        jdbc.update("delete from parcela_reservada");
+        jdbc.update("delete from autorizacao");
+    }
+
+    public void autorizar(String beneficiarioId, String convenioId) {
+        jdbc.update("""
+                insert into autorizacao (autorizacao_id, beneficiario_id, convenio_id, registrada_em)
+                values ('AUT-PREVIA', ?, ?, timestamp with time zone '2029-12-01 12:00:00+00:00')
+                """, beneficiarioId, convenioId);
+    }
+
+    public void reservar(String beneficiarioId, String parcelaId) {
+        jdbc.update("insert into parcela_reservada (beneficiario_id, parcela_id, operacao_id) values (?, ?, ?)",
+                beneficiarioId, parcelaId, UUID.randomUUID());
+    }
+
+    public int contarAutorizacoes() {
+        return jdbc.queryForObject("select count(*) from autorizacao", Integer.class);
+    }
+}
