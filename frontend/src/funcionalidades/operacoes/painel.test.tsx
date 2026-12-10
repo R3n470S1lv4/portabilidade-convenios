@@ -85,10 +85,12 @@ describe('painel de operações', () => {
   });
 
   it('avisa que está carregando', async () => {
-    simularPainel(naoResponder);
+    const consultas = simularPainel(naoResponder);
     renderizarAplicacao('/operacoes');
 
     expect(screen.getByRole('status')).toHaveTextContent('Carregando as operações...');
+    // Se o teste terminasse antes, a consulta gastaria a primeira resposta do teste seguinte.
+    await waitFor(() => expect(consultas).toHaveLength(1));
   });
 
   it('no erro inicial, "Tentar de novo" consulta outra vez e não perde o foco', async () => {

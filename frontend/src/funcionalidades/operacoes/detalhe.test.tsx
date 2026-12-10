@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -146,11 +146,13 @@ describe('detalhe da operação', () => {
     });
   });
 
-  it('avisa que está carregando', () => {
-    simularOperacao(naoResponder);
+  it('avisa que está carregando', async () => {
+    const consultas = simularOperacao(naoResponder);
     renderizarAplicacao('/operacoes/OP-1');
 
     expect(screen.getByRole('status')).toHaveTextContent('Carregando a operação...');
+    // Se o teste terminasse antes, a consulta gastaria a primeira resposta do teste seguinte.
+    await waitFor(() => expect(consultas).toHaveLength(1));
   });
 
   it('no erro inicial, permite tentar de novo', async () => {
