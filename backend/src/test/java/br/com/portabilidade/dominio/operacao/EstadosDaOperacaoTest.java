@@ -184,6 +184,17 @@ class EstadosDaOperacaoTest {
         }
 
         @Test
+        void aEsperaPedidaPelaCentralEhLimitadaAUmMinuto() {
+            OperacaoPortabilidade operacao = comProtocolo();
+
+            operacao.registrarAindaPendente(Duration.ofSeconds(60), POLITICA, AGORA);
+            validarProximaExecucao(operacao, AGORA.plusSeconds(60));
+
+            operacao.registrarAindaPendente(Duration.ofSeconds(Integer.MAX_VALUE), POLITICA, AGORA);
+            validarProximaExecucao(operacao, AGORA.plusSeconds(60));
+        }
+
+        @Test
         void aosCincoMinutosPausaMesmoComEsperaPedida() {
             OperacaoPortabilidade operacao = comProtocolo();
 

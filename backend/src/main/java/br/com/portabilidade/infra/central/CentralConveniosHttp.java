@@ -40,8 +40,9 @@ class CentralConveniosHttp implements CentralConvenios {
     private static final int SEM_CONTEUDO = 204;
     private static final int RECUSADO = 422;
 
-    // O tamanho da coluna que guarda o identificador.
+    // Os tamanhos das colunas que guardam os identificadores.
     private static final int TAMANHO_MAXIMO_DO_AUTORIZACAO_ID = 255;
+    private static final int TAMANHO_MAXIMO_DO_PROTOCOLO = 255;
 
     private final ClienteCentral cliente;
     private final URI url;
@@ -145,6 +146,9 @@ class CentralConveniosHttp implements CentralConvenios {
         String protocolo = obterCampoObrigatorio("protocolo", recebido.protocolo());
         if (mudariaOCaminho(protocolo)) {
             throw inesperada("protocolo inválido");
+        }
+        if (protocolo.length() > TAMANHO_MAXIMO_DO_PROTOCOLO) {
+            throw inesperada("protocolo longo demais");
         }
         return protocolo;
     }

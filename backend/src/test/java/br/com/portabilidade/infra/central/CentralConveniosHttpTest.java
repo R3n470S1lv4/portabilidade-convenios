@@ -183,6 +183,16 @@ class CentralConveniosHttpTest extends TesteDaCentral {
     }
 
     @Test
+    void protocoloTemNoMaximo255Caracteres() {
+        String noLimite = "P".repeat(255);
+        String acimaDoLimite = "P".repeat(256);
+
+        assertThat(registrar(aceiteComProtocolo(noLimite))).isEqualTo(new Aceito(noLimite));
+        assertThat(registrar(aceiteComProtocolo(acimaDoLimite)))
+                .isEqualTo(new ResultadoRegistro.Falha(RESPOSTA_INESPERADA, "protocolo longo demais"));
+    }
+
+    @Test
     void recusaDeNegocioDevolveOMotivo() {
         assertThat(registrar(RespostaDeTeste.com(422, "{\"motivo\":\"Parcela já liquidada\"}")))
                 .isEqualTo(new Recusado(MotivoRejeicao.informado("Parcela já liquidada")));
@@ -250,6 +260,10 @@ class CentralConveniosHttpTest extends TesteDaCentral {
 
         assertThat(resultado).isInstanceOfSatisfying(ResultadoConsulta.Falha.class,
                 falha -> assertThat(falha.tipo()).isEqualTo(RESPOSTA_INESPERADA));
+    }
+
+    private static RespostaDeTeste aceiteComProtocolo(String protocolo) {
+        return RespostaDeTeste.com(202, "{\"protocolo\":\"" + protocolo + "\"}");
     }
 
     private static RespostaDeTeste autorizacaoComId(String autorizacaoId) {

@@ -31,6 +31,23 @@ portabilidade:
     url: http://127.0.0.1:8081
     timeout-conexao: 2s
     timeout-resposta: 5s
+  processador:
+    habilitado: true
+    intervalo: 500ms
+    threads: 4
+    # Quantas operações prontas são buscadas de cada vez.
+    lote: 100
+    # Maior que os timeouts da Central: ao acabar, a operação pode ser retomada por outro.
+    duracao-da-tomada: 30s
+    prazo-de-encerramento: 10s
+  acompanhamento:
+    limite-de-falhas: 5
+    espera-inicial-entre-falhas: 1s
+    espera-inicial-de-pendente: 2s
+    espera-maxima-de-pendente: 30s
+    # Limite para a espera que a Central pede no Retry-After.
+    espera-maxima-pedida: 1m
+    duracao-maxima: 5m
 
 logging:
   level:

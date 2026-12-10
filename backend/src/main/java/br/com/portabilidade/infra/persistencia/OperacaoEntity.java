@@ -84,6 +84,16 @@ class OperacaoEntity {
         return new OperacaoEntity(operacao);
     }
 
+    /** Copia o que muda ao longo do acompanhamento. O que foi pedido não muda. */
+    void atualizarCom(OperacaoPortabilidade operacao) {
+        copiar(operacao.situacao());
+        copiar(operacao.acompanhamento());
+    }
+
+    boolean estaNaVersao(long esperada) {
+        return versao == esperada;
+    }
+
     OperacaoPortabilidade paraDominio() {
         List<ParcelaDaOperacao> parcelasDoDominio =
                 parcelas.stream().map(ParcelaDaOperacaoEmbeddable::paraDominio).toList();
