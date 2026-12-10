@@ -1,7 +1,9 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderizarAplicacao } from './testes/renderizarAplicacao';
+import { servidor } from './testes/servidor';
 
 const obterMenu = () => within(screen.getByRole('navigation', { name: 'Principal' }));
 
@@ -40,5 +42,42 @@ describe('rotas', () => {
     await userEvent.click(obterMenu().getByRole('link', { name: 'Autorizações' }));
 
     expect(screen.getByRole('heading', { level: 1, name: 'Registrar autorização' })).toBeVisible();
+  });
+
+  it('navegar leva o foco ao título da página', async () => {
+    renderizarAplicacao('/operacoes');
+
+    await userEvent.click(obterMenu().getByRole('link', { name: 'Autorizações' }));
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Registrar autorização' })).toHaveFocus();
+  });
+
+  it.each(['/', '/operacoes'])('a carga inicial de %s não move o foco', (endereco) => {
+    renderizarAplicacao(endereco);
+
+    expect(document.body).toHaveFocus();
+  });
+
+  describe('erro ao renderizar a página', () => {
+    beforeEach(() => {
+      // O React e o React Router registram o erro no console.
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    it('mostra uma página em português, com o menu, e permite voltar ao início', async () => {
+      servidor.use(http.post('/api/autorizacoes', () => HttpResponse.json(null, { status: 201 })));
+      renderizarAplicacao('/autorizacoes');
+      await userEvent.type(screen.getByLabelText('Beneficiário'), 'BEN-1');
+      await userEvent.type(screen.getByLabelText('Convênio'), 'CONV-1{Enter}');
+
+      expect(await screen.findByRole('heading', { level: 1, name: 'Algo deu errado' })).toBeVisible();
+      expect(screen.getByRole('alert')).toBeVisible();
+      expect(obterMenu().getAllByRole('link')).toHaveLength(3);
+
+      await userEvent.click(screen.getByRole('link', { name: 'Voltar ao início' }));
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Operações' })).toBeVisible();
+    });
   });
 });

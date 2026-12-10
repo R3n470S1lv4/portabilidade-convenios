@@ -1,7 +1,9 @@
 import { NavLink, Outlet } from 'react-router';
+import { useFocoNoTitulo } from './useFocoNoTitulo';
 
 /** Cabeçalho com o menu, comum a todas as páginas. */
 export function Estrutura() {
+  useFocoNoTitulo();
   return (
     <>
       <header className="cabecalho">
