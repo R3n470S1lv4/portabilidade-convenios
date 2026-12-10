@@ -33,4 +33,10 @@ record RequisicaoCentral(HttpMethod metodo, URI endereco, String chaveIdempotenc
     boolean temCorpo() {
         return corpo.length > 0;
     }
+
+    /** Protegido: o gerado pelo record exibiria a chave de idempotência em logs e exceções. */
+    @Override
+    public String toString() {
+        return "RequisicaoCentral[" + metodo + " " + caminho() + "]";
+    }
 }

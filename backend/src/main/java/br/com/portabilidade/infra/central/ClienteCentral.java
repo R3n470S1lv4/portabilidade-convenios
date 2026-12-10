@@ -93,12 +93,17 @@ class ClienteCentral {
         return corpo;
     }
 
-    // A causa não segue adiante: a mensagem dela traz o endereço completo chamado.
+    // Da causa segue só o nome da classe: a mensagem traz o endereço completo chamado.
     private FalhaCentralException falhaDeComunicacao(ResourceAccessException erro, Duration duracao) {
         if (tempoEsgotado(erro, duracao)) {
             return new FalhaCentralException(TIMEOUT, "tempo esgotado");
         }
-        return new FalhaCentralException(INDISPONIBILIDADE, "erro de rede");
+        return new FalhaCentralException(INDISPONIBILIDADE, "erro de rede (" + nomeDaClasseDeOrigem(erro) + ")");
+    }
+
+    private static String nomeDaClasseDeOrigem(ResourceAccessException erro) {
+        Throwable origem = erro.getCause();
+        return origem == null ? "origem desconhecida" : origem.getClass().getSimpleName();
     }
 
     // Se o prazo acaba durante a leitura do corpo, o Spring só fecha a conexão e o erro parece de rede.

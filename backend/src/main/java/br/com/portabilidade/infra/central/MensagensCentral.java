@@ -44,7 +44,7 @@ final class MensagensCentral {
     record ParcelaRecebida(String parcelaId, String convenioId, BigDecimal valor, LocalDate dataDesconto,
             String status) {
 
-        /** @throws IllegalArgumentException se a parcela estiver incompleta */
+        /** @throws IllegalArgumentException se a parcela for inválida */
         Parcela paraDominio() {
             return new Parcela(parcelaId, convenioId, valor, dataDesconto, status);
         }

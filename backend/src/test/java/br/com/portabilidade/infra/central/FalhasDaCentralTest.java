@@ -28,14 +28,16 @@ class FalhasDaCentralTest extends TesteDaCentral {
         CentralConvenios cliente = central.cliente();
         central.close();
 
-        assertThat(cliente.consultar("PROT-1")).isEqualTo(consultaComFalha(INDISPONIBILIDADE, "erro de rede"));
+        assertThat(cliente.consultar("PROT-1"))
+                .isEqualTo(consultaComFalha(INDISPONIBILIDADE, "erro de rede (ConnectException)"));
     }
 
     @Test
     void erroDeRedeEhIndisponibilidade() {
         CentralConvenios cliente = clienteCujaConexaoFalhaCom(new IOException("conexão perdida"));
 
-        assertThat(cliente.consultar("PROT-1")).isEqualTo(consultaComFalha(INDISPONIBILIDADE, "erro de rede"));
+        assertThat(cliente.consultar("PROT-1"))
+                .isEqualTo(consultaComFalha(INDISPONIBILIDADE, "erro de rede (IOException)"));
     }
 
     @ParameterizedTest

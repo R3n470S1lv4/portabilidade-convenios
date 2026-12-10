@@ -3,14 +3,15 @@ package br.com.portabilidade.dominio.operacao;
 public record ContaRecebimento(String banco, String agencia, String conta) {
 
     public ContaRecebimento {
-        exigirTexto(banco, "banco");
-        exigirTexto(agencia, "agencia");
-        exigirTexto(conta, "conta");
+        validarCampoObrigatorio("banco", banco);
+        validarCampoObrigatorio("agencia", agencia);
+        validarCampoObrigatorio("conta", conta);
     }
 
-    private static void exigirTexto(String texto, String campo) {
-        if (texto == null || texto.isBlank()) {
-            throw new IllegalArgumentException(campo + " é obrigatório");
+    private static void validarCampoObrigatorio(String nomeDoCampo, String valor) {
+        boolean naoFoiPreenchido = valor == null || valor.isBlank();
+        if (naoFoiPreenchido) {
+            throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
         }
     }
 

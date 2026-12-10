@@ -51,7 +51,7 @@ class CentralConveniosHttp implements CentralConvenios {
     @Override
     public String autorizar(String beneficiarioId, String convenioId) {
         byte[] corpo = json.writeValueAsBytes(new PedidoAutorizacao(beneficiarioId, convenioId));
-        RespostaCentral resposta = cliente.enviar(RequisicaoCentral.envio(endereco(AUTORIZACOES), corpo));
+        RespostaCentral resposta = cliente.enviar(RequisicaoCentral.envio(montarEndereco(AUTORIZACOES), corpo));
 
         return switch (resposta.codigo()) {
             case OK, CRIADO -> lerAutorizacaoId(resposta);
@@ -61,7 +61,7 @@ class CentralConveniosHttp implements CentralConvenios {
 
     @Override
     public List<Parcela> consultarAgenda(String beneficiarioId) {
-        RespostaCentral resposta = cliente.enviar(RequisicaoCentral.consulta(endereco(AGENDA, beneficiarioId)));
+        RespostaCentral resposta = cliente.enviar(RequisicaoCentral.consulta(montarEndereco(AGENDA, beneficiarioId)));
 
         return switch (resposta.codigo()) {
             case OK -> lerParcelas(resposta);
@@ -73,7 +73,7 @@ class CentralConveniosHttp implements CentralConvenios {
     public ResultadoRegistro registrar(PedidoPortabilidade pedido) {
         byte[] corpo = json.writeValueAsBytes(PedidoRegistro.de(pedido));
         RequisicaoCentral requisicao =
-                RequisicaoCentral.envioIdempotente(endereco(OPERACOES), pedido.chaveIdempotencia(), corpo);
+                RequisicaoCentral.envioIdempotente(montarEndereco(OPERACOES), pedido.chaveIdempotencia(), corpo);
         try {
             return interpretarRegistro(cliente.enviar(requisicao));
         } catch (FalhaCentralException e) {
@@ -83,7 +83,7 @@ class CentralConveniosHttp implements CentralConvenios {
 
     @Override
     public ResultadoConsulta consultar(String protocolo) {
-        RequisicaoCentral requisicao = RequisicaoCentral.consulta(endereco(OPERACAO, protocolo));
+        RequisicaoCentral requisicao = RequisicaoCentral.consulta(montarEndereco(OPERACAO, protocolo));
         try {
             return interpretarConsulta(cliente.enviar(requisicao));
         } catch (FalhaCentralException e) {
@@ -109,7 +109,7 @@ class CentralConveniosHttp implements CentralConvenios {
 
     private String lerAutorizacaoId(RespostaCentral resposta) {
         String autorizacaoId = ler(resposta, AutorizacaoRecebida.class).autorizacaoId();
-        return exigirTexto(autorizacaoId, "autorizacaoId ausente");
+        return obterCampoObrigatorio("autorizacaoId", autorizacaoId);
     }
 
     private List<Parcela> lerParcelas(RespostaCentral resposta) {
@@ -122,18 +122,22 @@ class CentralConveniosHttp implements CentralConvenios {
 
     private static Parcela converter(ParcelaRecebida recebida) {
         if (recebida == null) {
-            throw inesperada("parcela incompleta");
+            throw inesperada("parcela inválida");
         }
         try {
             return recebida.paraDominio();
         } catch (IllegalArgumentException e) {
-            throw inesperada("parcela incompleta");
+            throw inesperada("parcela inválida");
         }
     }
 
     private String lerProtocolo(RespostaCentral resposta) {
-        String protocolo = ler(resposta, ProtocoloRecebido.class).protocolo();
-        return exigirTexto(protocolo, "protocolo ausente");
+        ProtocoloRecebido recebido = ler(resposta, ProtocoloRecebido.class);
+        String protocolo = obterCampoObrigatorio("protocolo", recebido.protocolo());
+        if (mudariaOCaminho(protocolo)) {
+            throw inesperada("protocolo inválido");
+        }
+        return protocolo;
     }
 
     private MotivoRejeicao lerMotivoDaRecusa(RespostaCentral resposta) {
@@ -145,7 +149,7 @@ class CentralConveniosHttp implements CentralConvenios {
 
     private ResultadoConsulta lerSituacao(RespostaCentral resposta) {
         SituacaoRecebida situacao = ler(resposta, SituacaoRecebida.class);
-        String status = exigirTexto(situacao.status(), "status ausente");
+        String status = obterCampoObrigatorio("status", situacao.status());
 
         return switch (status) {
             case "PENDENTE" -> ResultadoConsulta.Pendente.semEspera();
@@ -183,11 +187,11 @@ class CentralConveniosHttp implements CentralConvenios {
         }
     }
 
-    private static String exigirTexto(String texto, String detalheSeAusente) {
-        if (!StringUtils.hasText(texto)) {
-            throw inesperada(detalheSeAusente);
+    private static String obterCampoObrigatorio(String nomeDoCampo, String valor) {
+        if (!StringUtils.hasText(valor)) {
+            throw inesperada(nomeDoCampo + " ausente");
         }
-        return texto;
+        return valor;
     }
 
     private static FalhaCentralException codigoInesperado(RespostaCentral resposta) {
@@ -198,8 +202,24 @@ class CentralConveniosHttp implements CentralConvenios {
         return new FalhaCentralException(RESPOSTA_INESPERADA, detalhe);
     }
 
-    /** Monta o endereço. Os valores são codificados para não alterarem o caminho chamado. */
-    private URI endereco(String caminho, String... valores) {
-        return UriComponentsBuilder.fromUri(url).path(caminho).encode().buildAndExpand((Object[]) valores).toUri();
+    /** Os identificadores são codificados para não alterarem o caminho chamado. */
+    private URI montarEndereco(String caminho, String... identificadores) {
+        for (String identificador : identificadores) {
+            validarIdentificadorNoCaminho(identificador);
+        }
+        return UriComponentsBuilder.fromUri(url).path(caminho).encode()
+                .buildAndExpand((Object[]) identificadores)
+                .toUri();
+    }
+
+    private static void validarIdentificadorNoCaminho(String identificador) {
+        if (mudariaOCaminho(identificador)) {
+            throw new IllegalArgumentException("identificador não pode ser . ou ..");
+        }
+    }
+
+    // Em um endereço, "." e ".." sobem ou repetem o nível, e a codificação não os altera.
+    private static boolean mudariaOCaminho(String identificador) {
+        return ".".equals(identificador) || "..".equals(identificador);
     }
 }

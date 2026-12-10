@@ -2,7 +2,9 @@ package br.com.portabilidade.infra.central;
 
 import static br.com.portabilidade.dominio.operacao.TipoFalha.RESPOSTA_INESPERADA;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 
 import br.com.portabilidade.aplicacao.porta.FalhaCentralException;
 import br.com.portabilidade.aplicacao.porta.ResultadoConsulta;
@@ -20,6 +22,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** Respostas assinadas: sucesso conforme o contrato e corpos fora dele (CA-06.5). */
@@ -78,13 +81,47 @@ class CentralConveniosHttpTest extends TesteDaCentral {
         "[{\"parcelaId\":\"P01\",\"convenioId\":\"CONV-A\",\"valor\":1,\"dataDesconto\":\"2030-01-10\"}]",
         "[{\"parcelaId\":\"P01\",\"convenioId\":\"CONV-A\",\"valor\":1,\"dataDesconto\":\"10/01\",\"status\":\"ABERTA\"}]"
     })
-    void agendaIlegivelOuComParcelaIncompletaEhRespostaInesperada(String corpo) {
+    void agendaIlegivelOuComParcelaInvalidaEhRespostaInesperada(String corpo) {
         assertAgendaInesperada(corpo);
     }
 
     @Test
-    void umaParcelaIncompletaInvalidaAAgendaInteira() {
-        assertAgendaInesperada("[" + PARCELA + ", {}]");
+    void umaParcelaInvalidaTornaAAgendaInteiraInvalida() {
+        FalhaCentralException falha = catchThrowableOfType(
+                FalhaCentralException.class, () -> agenda("[" + PARCELA + ", {}]"));
+
+        assertThat(falha.tipo()).isEqualTo(RESPOSTA_INESPERADA);
+        assertThat(falha.detalhe()).isEqualTo("parcela inválida");
+    }
+
+    @Test
+    void agendaComParcelaLiquidadaZeradaDevolveTodas() {
+        String liquidada = parcela("0", "LIQUIDADA");
+
+        assertThat(agenda("[" + PARCELA + ", " + liquidada + ", " + PARCELA + "]")).hasSize(3);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, ABERTA", "-0.01, ABERTA", "-0.01, LIQUIDADA"})
+    void agendaComValorForaDaRegraEhRespostaInesperada(String valor, String status) {
+        assertAgendaInesperada("[" + PARCELA + ", " + parcela(valor, status) + "]");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"1e50000000", "1e-50000000"})
+    void agendaComExpoenteExcessivoEhRecusadaRapidamente(String valor) {
+        String agenda = "[" + parcela(valor, "ABERTA") + "]";
+
+        assertTimeout(Duration.ofSeconds(5), () -> assertAgendaInesperada(agenda));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {".", ".."})
+    void identificadorQueMudariaOCaminhoNaoEhEnviado(String identificador) {
+        assertThatIllegalArgumentException().isThrownBy(() -> central.cliente().consultarAgenda(identificador));
+        assertThatIllegalArgumentException().isThrownBy(() -> central.cliente().consultar(identificador));
+
+        assertThat(central.recebidas()).isEmpty();
     }
 
     // --- registrar
@@ -95,8 +132,9 @@ class CentralConveniosHttpTest extends TesteDaCentral {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "{", "null", "{}", "{\"protocolo\":null}", "{\"protocolo\":\"\"}"})
-    void registroSemProtocoloEhRespostaInesperada(String corpo) {
+    @ValueSource(strings = {"", "{", "null", "{}", "{\"protocolo\":null}", "{\"protocolo\":\"\"}",
+        "{\"protocolo\":\".\"}", "{\"protocolo\":\"..\"}"})
+    void registroSemProtocoloValidoEhRespostaInesperada(String corpo) {
         ResultadoRegistro resultado = registrar(RespostaDeTeste.com(202, corpo));
 
         assertThat(resultado).isInstanceOfSatisfying(ResultadoRegistro.Falha.class,
@@ -159,7 +197,7 @@ class CentralConveniosHttpTest extends TesteDaCentral {
         ResultadoConsulta resultado = consultar(RespostaDeTeste.semCorpo(204).comRetryAfter(invalido));
 
         assertThat(resultado).isInstanceOfSatisfying(Pendente.class,
-                pendente -> assertThat(pendente.retryAfter()).isEmpty());
+                pendente -> assertThat(pendente.espera()).isZero());
     }
 
     @ParameterizedTest
@@ -171,6 +209,12 @@ class CentralConveniosHttpTest extends TesteDaCentral {
 
         assertThat(resultado).isInstanceOfSatisfying(ResultadoConsulta.Falha.class,
                 falha -> assertThat(falha.tipo()).isEqualTo(RESPOSTA_INESPERADA));
+    }
+
+    private static String parcela(String valor, String status) {
+        return """
+                {"parcelaId": "P02", "convenioId": "CONV-A", "valor": %s,
+                 "dataDesconto": "2030-01-10", "status": "%s"}""".formatted(valor, status);
     }
 
     private List<Parcela> agenda(String corpo) {

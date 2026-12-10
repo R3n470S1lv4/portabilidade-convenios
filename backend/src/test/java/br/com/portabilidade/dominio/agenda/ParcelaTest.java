@@ -2,8 +2,10 @@ package br.com.portabilidade.dominio.agenda;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -52,5 +54,53 @@ class ParcelaTest {
                 .isThrownBy(() -> new Parcela("P01", "CONV-A", semValor, DATA, "ABERTA"));
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> new Parcela("P01", "CONV-A", BigDecimal.TEN, semData, "ABERTA"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"1e50000000", "1e-50000000", "0e50000000", "0e-50000000", "1e2147483647"})
+    void recusaRapidamenteValorComExpoenteExcessivo(BigDecimal valor) {
+        assertTimeout(Duration.ofSeconds(2), () -> assertThatIllegalArgumentException()
+                .isThrownBy(() -> parcelaAberta(valor)));
+    }
+
+    @Test
+    void aceitaNoMaximoTrezeDigitosInteiros() {
+        BigDecimal comTrezeDigitos = new BigDecimal("9999999999999.99");
+        BigDecimal comQuatorzeDigitos = new BigDecimal("10000000000000.00");
+
+        assertThat(parcelaAberta(comTrezeDigitos).valor()).isEqualTo(comTrezeDigitos);
+        assertThatIllegalArgumentException().isThrownBy(() -> parcelaAberta(comQuatorzeDigitos));
+    }
+
+    @Test
+    void parcelaAbertaRecusaValorZero() {
+        assertThatIllegalArgumentException().isThrownBy(() -> parcelaAberta(BigDecimal.ZERO));
+    }
+
+    @Test
+    void parcelaAbertaAceitaOMenorValorPositivo() {
+        BigDecimal umCentavo = new BigDecimal("0.01");
+
+        assertThat(parcelaAberta(umCentavo).valor()).isEqualTo(umCentavo);
+    }
+
+    @Test
+    void parcelaNaoAbertaAceitaValorZero() {
+        Parcela liquidada = new Parcela("P01", "CONV-A", BigDecimal.ZERO, DATA, "LIQUIDADA");
+
+        assertThat(liquidada.valor()).isEqualByComparingTo(BigDecimal.ZERO);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ABERTA", "LIQUIDADA", "OUTRO"})
+    void recusaValorNegativoEmQualquerStatus(String status) {
+        BigDecimal negativo = new BigDecimal("-0.01");
+
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new Parcela("P01", "CONV-A", negativo, DATA, status));
+    }
+
+    private static Parcela parcelaAberta(BigDecimal valor) {
+        return new Parcela("P01", "CONV-A", valor, DATA, "ABERTA");
     }
 }

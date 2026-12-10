@@ -1,12 +1,18 @@
 package br.com.portabilidade.aplicacao.porta;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import br.com.portabilidade.dominio.operacao.ContaRecebimento;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class PedidoPortabilidadeTest {
 
@@ -30,5 +36,43 @@ class PedidoPortabilidadeTest {
         parcelas.add("P02");
 
         assertThat(pedido.parcelas()).containsExactly("P01");
+    }
+
+    @Test
+    void recusaChaveOuContaAusente() {
+        UUID semChave = null;
+        ContaRecebimento semConta = null;
+
+        assertThatIllegalArgumentException().isThrownBy(
+                () -> new PedidoPortabilidade(semChave, "BENEF-001", List.of("P01"), "CREDORA", CONTA));
+        assertThatIllegalArgumentException().isThrownBy(
+                () -> new PedidoPortabilidade(CHAVE, "BENEF-001", List.of("P01"), "CREDORA", semConta));
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", "  "})
+    void recusaBeneficiarioOuCessionarioAusente(String ausente) {
+        assertThatIllegalArgumentException().isThrownBy(
+                () -> new PedidoPortabilidade(CHAVE, ausente, List.of("P01"), "CREDORA", CONTA));
+        assertThatIllegalArgumentException().isThrownBy(
+                () -> new PedidoPortabilidade(CHAVE, "BENEF-001", List.of("P01"), ausente, CONTA));
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    void recusaListaDeParcelasNulaOuVazia(List<String> semParcelas) {
+        assertThatIllegalArgumentException().isThrownBy(
+                () -> new PedidoPortabilidade(CHAVE, "BENEF-001", semParcelas, "CREDORA", CONTA));
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", "  "})
+    void recusaParcelaSemIdentificador(String ausente) {
+        List<String> parcelas = Arrays.asList("P01", ausente);
+
+        assertThatIllegalArgumentException().isThrownBy(
+                () -> new PedidoPortabilidade(CHAVE, "BENEF-001", parcelas, "CREDORA", CONTA));
     }
 }
