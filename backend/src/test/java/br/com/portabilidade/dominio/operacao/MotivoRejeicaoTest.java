@@ -27,7 +27,7 @@ class MotivoRejeicaoTest {
     // O caractere U+202E inverte a ordem de exibição do texto seguinte.
     @Test
     void removeCaracteresDeControle() {
-        String comControle = "Saldo\u0000 \u001B[31minsu\u0085fi‮ciente";
+        String comControle = "Saldo\u0000 \u001B[31minsu\u0085fi\u202Eciente";
 
         assertThat(MotivoRejeicao.informado(comControle).texto()).contains("Saldo [31minsuficiente");
     }
