@@ -49,8 +49,7 @@ Sua responsabilidade é **implementar tarefas técnicas com alta qualidade de c�
 
      // Prefira: a chamada conta o que faz, validarCampoObrigatorio("banco", banco)
      private static void validarCampoObrigatorio(String nomeDoCampo, String valor) {
-         boolean naoFoiPreenchido = valor == null || valor.isBlank();
-         if (naoFoiPreenchido) {
+         if (StringUtils.isBlank(valor)) {
              throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
          }
      }
@@ -153,6 +152,21 @@ Sua responsabilidade é **implementar tarefas técnicas com alta qualidade de c�
 - Projete classes e colaboradores de forma **testável**: dependências via construtor, fronteiras claras e sem acoplamento desnecessário a estado global ou relógio/aleatoriedade soltos (injete `Clock` quando trabalhar com tempo/datas).
 - Injeção de dependência via **construtor** (nunca `@Autowired` em campos).
 - Transações (`@Transactional`) no nível apropriado de caso de uso/serviço de aplicação, sem vazar detalhes HTTP ou entidades JPA cruas para fora das fronteiras definidas no contrato.
+- **Classes utilitárias antes de código manual**: não escreva à mão uma checagem ou conversão que uma biblioteca consagrada já resolve com nome claro. Use o Apache Commons Lang (`org.apache.commons.lang3`):
+
+  | Em vez de | Use |
+  |---|---|
+  | `valor == null \|\| valor.isBlank()` | `StringUtils.isBlank(valor)` |
+  | `valor != null && !valor.isBlank()` | `StringUtils.isNotBlank(valor)` |
+  | `lista == null \|\| lista.isEmpty()` | `ObjectUtils.isEmpty(lista)` |
+  | `texto == null ? null : texto.trim()` | `StringUtils.trim(texto)` |
+  | `texto == null \|\| texto.isBlank() ? padrao : texto` | `StringUtils.defaultIfBlank(texto, padrao)` |
+  | `valor == null ? padrao : valor` | `Objects.requireNonNullElse(valor, padrao)`, do JDK (o padrão não pode ser nulo) |
+
+  - A tabela dá exemplos: em outros casos, procure antes um utilitário no JDK e no Commons Lang. Um `== null` sozinho já é claro e pode ficar.
+  - Vale em todas as camadas, inclusive no domínio. Use sempre o `StringUtils` do Commons, nunca o homônimo do Spring.
+  - O Commons Lang já está aprovado: declare `commons-lang3` no `pom.xml` do módulo que o usar, sem versão (o Spring Boot a define). Outra biblioteca é dependência nova e precisa ser escalada.
+  - Confira se o utilitário tem **o mesmo comportamento** do código que substitui. Não altere código fora do escopo da tarefa só para aplicar esta regra.
 - Validações de entrada na borda (DTOs/controllers) + invariantes de negócio no domínio.
 - Alinhe os testes à pirâmide do projeto (ex.: JUnit 5 + AssertJ/Mockito para domínio e casos de uso puros; testes de slice/integração como `@WebMvcTest` ou `@DataJpaTest` / integração quando o comportamento depender da camada web ou persistência).
 

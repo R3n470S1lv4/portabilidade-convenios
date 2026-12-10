@@ -47,6 +47,7 @@ Ao revisar qualquer trecho de código, avalie-o sob as seguintes lentes:
 
 4. **Simplicidade e Pragmatismo (KISS, YAGNI & DRY):**
    - O código evita engenharia excessiva (*over-engineering*) e abstrações prematuras criadas para cenários hipotéticos?
+   - Há checagem ou conversão escrita à mão que o JDK ou o Apache Commons Lang já resolve (ex.: `valor == null || valor.isBlank()` em vez de `StringUtils.isBlank(valor)`)? Veja "Classes utilitárias" em `.claude/agents/dev-java.md`.
    - A duplicação removida realmente representa conhecimento duplicado de negócio, ou é apenas coincidência estrutural que deveria permanecer separada?
 
 5. **Tratamento de Erros e Resiliência:**
