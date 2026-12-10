@@ -45,8 +45,9 @@ export class ErroDaApi extends Error {
 
 /** Sem resposta, ou resposta que não veio da nossa API (ex.: backend desligado). */
 export class ServidorInacessivel extends Error {
-  constructor() {
-    super(MENSAGEM_SERVIDOR_INACESSIVEL);
+  /** A causa serve só para diagnóstico; a tela mostra a mensagem. */
+  constructor(causa?: unknown) {
+    super(MENSAGEM_SERVIDOR_INACESSIVEL, { cause: causa });
     this.name = 'ServidorInacessivel';
   }
 }

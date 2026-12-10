@@ -63,4 +63,10 @@ describe('cliente HTTP', () => {
     expect(erro).toBeInstanceOf(ServidorInacessivel);
     expect(erro).toHaveProperty('message', MENSAGEM_SERVIDOR_INACESSIVEL);
   });
+
+  it('guarda a causa do servidor inacessível, para diagnóstico', async () => {
+    responder(() => new HttpResponse('{', { headers: { 'Content-Type': 'application/json' } }));
+
+    expect(await obterErro()).toHaveProperty('cause', expect.any(SyntaxError));
+  });
 });

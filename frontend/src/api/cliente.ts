@@ -27,7 +27,7 @@ async function obterJson(caminho: string, opcoes: RequestInit) {
     const resposta = await fetch(BASE + caminho, opcoes);
     const corpo: unknown = await resposta.json();
     return { ok: resposta.ok, status: resposta.status, corpo };
-  } catch {
-    throw new ServidorInacessivel();
+  } catch (causa) {
+    throw new ServidorInacessivel(causa);
   }
 }
