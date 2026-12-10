@@ -5,13 +5,18 @@ const MOTIVOS: ReadonlyMap<string, string> = new Map([
   ['NAO_ENCONTRADA', 'Não foi encontrada na agenda'],
 ]);
 
+const MOTIVO_DESCONHECIDO = 'Não pode ser portada';
+
 const STATUS: ReadonlyMap<string, string> = new Map([
   ['ABERTA', 'Aberta'],
   ['LIQUIDADA', 'Liquidada'],
 ]);
 
 export function descreverMotivo(motivo: string | null): string {
-  return (motivo !== null && MOTIVOS.get(motivo)) || 'Não pode ser portada';
+  if (motivo === null) {
+    return MOTIVO_DESCONHECIDO;
+  }
+  return MOTIVOS.get(motivo) ?? MOTIVO_DESCONHECIDO;
 }
 
 /** O status pertence à Central, que pode criar outros: o desconhecido é mostrado como veio. */

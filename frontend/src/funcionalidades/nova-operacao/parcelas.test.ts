@@ -17,6 +17,7 @@ describe('parcelas', () => {
     ['EM_OPERACAO', 'Já está em uma operação'],
     ['NAO_ENCONTRADA', 'Não foi encontrada na agenda'],
     ['NOVIDADE', 'Não pode ser portada'],
+    [null, 'Não pode ser portada'],
   ])('descreve o motivo %s', (motivo, texto) => {
     expect(descreverMotivo(motivo)).toBe(texto);
   });
