@@ -21,7 +21,8 @@ export function montarPedido(
 ): PedidoDeOperacao {
   return {
     beneficiarioId,
-    parcelaIds,
+    // A agenda pode vir em outra ordem, e o pedido seria o mesmo.
+    parcelaIds: [...parcelaIds].sort(),
     contaRecebimento: { banco: conta.banco.trim(), agencia: conta.agencia.trim(), conta: conta.conta.trim() },
   };
 }
