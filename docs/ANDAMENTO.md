@@ -1,13 +1,13 @@
 # Andamento: portabilidade-convenios
 
-Branch: `feature/t-06-criar-operacao` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
+Branch: `feature/refatoracao-nulos-excecoes` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
 
 ## Etapa atual
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
-   - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6)
-   - Em revisão pelo usuário, na PR: T-06
+   - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7)
+   - Em andamento: refatoração de nulos e exceções, antes da T-07
    - Pendentes: T-07 (próxima) a T-14
 
 ## Decisões aprovadas
@@ -37,8 +37,7 @@ Branch: `feature/t-06-criar-operacao` (uma branch e uma PR por tarefa, a partir 
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-1. O usuário revisa a PR #7 (T-06) e faz o merge.
-2. Antes da T-07, refatoração já autorizada, sem mudar o comportamento, em branch e PR próprias a partir da `main` atualizada. O `dev-java` aplica ao código existente duas regras do seu perfil: as 28 checagens `== null`/`!= null` e as 30 exceções genéricas de negócio, domínio ou integração. As 10 de falha técnica (ex.: SHA-256 indisponível, chave de configuração) ficam. Ex.: `CentralConveniosHttp` deve capturar `ParcelaInvalidaException`, não `IllegalArgumentException`.
-3. Depois, quando o usuário pedir, a T-07 (`docs/arquitetura/tarefas/T-07-estados.md`).
+1. Concluir a refatoração, sem mudar o comportamento. O `dev-java` aplica ao código existente duas regras do seu perfil: as 28 checagens `== null`/`!= null` e as 30 exceções genéricas de negócio, domínio ou integração. As 10 de falha técnica (ex.: SHA-256 indisponível, chave de configuração) ficam. Ex.: `CentralConveniosHttp` deve capturar `ParcelaInvalidaException`, não `IllegalArgumentException`.
+2. Depois, quando o usuário pedir, a T-07 (`docs/arquitetura/tarefas/T-07-estados.md`).
 
 Ao fim de cada uma: `revisor-codigo`, conferir os testes, apresentar e oferecer a PR.
