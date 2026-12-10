@@ -3,7 +3,7 @@
 **Agente**: dev-java · **Depende de**: T-04 · **Entrega**: API para registrar o opt-in e consultar só a agenda autorizada.
 
 ## Contexto
-Módulo `backend/`, pacotes `dominio`, `aplicacao` (casos de uso e `porta`) e `infra` (`web`, `persistencia`, `central`). A porta `CentralConvenios` (T-04) já oferece `autorizar` e `consultarAgenda`, que lançam `FalhaCentralException(TipoFalha)`. Persistência com `JdbcClient` e Flyway; nada de JPA.
+Módulo `backend/`, pacotes `dominio`, `aplicacao` (casos de uso e `porta`) e `infra` (`web`, `persistencia`, `central`). A porta `CentralConvenios` (T-04) já oferece `autorizar` e `consultarAgenda`, que lançam `FalhaCentralException(TipoFalha)`. Persistência com Spring Data JPA; só o Flyway altera o esquema (`ddl-auto=validate`, `open-in-view=false`, da T-01).
 
 ## Contrato
 | Método e caminho | Sucesso | Erros |
@@ -18,10 +18,17 @@ Ids: remova espaços das pontas e exija `^[A-Za-z0-9_-]{1,50}$` (vão para a URL
 
 ## Regras
 - Par já autorizado localmente: devolve o existente, sem chamar a Central.
-- Tabela `autorizacao` (`autorizacao_id`, `beneficiario_id`, `convenio_id`, `registrada_em`), com `UNIQUE (beneficiario_id, convenio_id)`. Dois registros simultâneos: quem perder a corrida devolve o existente.
+- Tabela `autorizacao` (`id` automático, `autorizacao_id`, `beneficiario_id`, `convenio_id`, `registrada_em`), com `UNIQUE (beneficiario_id, convenio_id)`. Dois registros simultâneos: quem perder a corrida devolve o existente (ver Persistência).
 - Agenda: sem nenhuma autorização, 403 **sem chamar a Central**. Com alguma, descarta as parcelas de convênios não autorizados, sem avisar que existem. Ordene por data.
 - **Elegibilidade** em `PoliticaElegibilidade` (domínio puro): status `ABERTA`, data posterior a hoje em `America/Sao_Paulo` (`Clock` injetado) e não reservada. Motivo, pela ordem: `STATUS_NAO_ABERTA`, `DATA_NAO_FUTURA`, `EM_OPERACAO`; nulo se elegível.
-- Reservas: crie já a tabela `parcela_reservada` (`beneficiario_id`, `parcela_id`, `operacao_id` UUID; PK nos dois primeiros) e a leitura dela; quem grava é a T-06.
+- Reservas: crie já a tabela `parcela_reservada` (`beneficiario_id`, `parcela_id`, `operacao_id` UUID; `id` automático e `UNIQUE (beneficiario_id, parcela_id)`) e a leitura dela; quem grava é a T-06.
+
+## Persistência (JPA)
+- O domínio não tem anotações JPA. Em `infra.persistencia`: entidades (`AutorizacaoEntity`, `ParcelaReservadaEntity`), repositórios Spring Data e adaptadores que implementam as portas e convertem entidade em domínio.
+- Use `id` automático (`IDENTITY`), **não** chave composta: com id atribuído, `save()` vira `merge()` e sobrescreveria a linha de outro em vez de falhar.
+- Corrida: grave com `saveAndFlush`. Ao violar o `UNIQUE`, a transação fica perdida: o caso de uso **não** é `@Transactional`, e o adaptador captura `DataIntegrityViolationException` fora da transação do repositório, relê e devolve o existente; se não houver, relança.
+- Para o `validate` passar: `Instant` ↔ `TIMESTAMP(6) WITH TIME ZONE`; textos em `VARCHAR`; enums com `@Enumerated(STRING)` e `@JdbcTypeCode(SqlTypes.VARCHAR)`.
+- Testes de corrida sem `@Transactional` nem `@DataJpaTest` (abrem uma transação por teste e escondem o problema); limpe as tabelas entre testes.
 
 ## Critérios de aceite e testes previstos
 - [ ] CA-01.1 a CA-01.4: novo, repetido (um só registro, inclusive simultâneo), campo vazio ou só espaços (Central não chamada) e Central em falha (nada gravado).

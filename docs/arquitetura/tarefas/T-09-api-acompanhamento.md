@@ -3,7 +3,7 @@
 **Agente**: dev-java · **Depende de**: T-08 · **Entrega**: API do painel, do detalhe com trilha e do botão "Tentar de novo". Fecha o backend.
 
 ## Contexto
-Módulo `backend/`. O `POST /api/operacoes` (T-06) já devolve o tipo `Operacao` completo: reutilize-o. Agregado com `tentarNovamente()` (T-07) e processador em segundo plano (T-08). Erros em `problem+json` com `codigo`.
+Módulo `backend/`, com Spring Data JPA (`open-in-view=false`; `OperacaoEntity` com `@Version` e parcelas em `@ElementCollection`). O `POST /api/operacoes` (T-06) já devolve o tipo `Operacao` completo: reutilize-o. Agregado com `tentarNovamente()` (T-07) e processador em segundo plano (T-08). Erros em `problem+json` com `codigo`.
 
 ## Contrato
 | Método e caminho | Sucesso | Erros |
@@ -14,7 +14,9 @@ Módulo `backend/`. O `POST /api/operacoes` (T-06) já devolve o tipo `Operacao`
 
 - A nova tentativa **só marca** a operação (`NOVA_TENTATIVA`, pronta agora); quem chama a Central é o processador. Se já estiver em `AUTOMATICO` ou `NOVA_TENTATIVA`, responde 202 sem efeito.
 - Exija `Content-Type: application/json` (corpo `{}`): sem login, isso impede que outro site dispare a ação por um formulário. Não habilite CORS.
-- O painel usa uma consulta agregada, sem uma busca por operação.
+- Carregar, marcar e salvar na mesma transação. Cliques simultâneos: o perdedor recebe `OptimisticLockingFailureException`; trate **fora** da transação, recarregando e reaplicando em uma nova (até 3 vezes), o que resulta em 202 sem efeito.
+- O painel usa uma consulta agregada (JPQL com projeção em DTO: contagem e soma das parcelas), sem uma busca por operação.
+- Leituras em `@Transactional(readOnly = true)`, com a conversão para DTO dentro dela (as parcelas são carregadas sob demanda).
 - Não existe endpoint para alterar ou apagar eventos.
 
 ## Critérios de aceite e testes previstos
@@ -22,7 +24,7 @@ Módulo `backend/`. O `POST /api/operacoes` (T-06) já devolve o tipo `Operacao`
 - [ ] CA-04.7: situação da conta em cada status.
 - [ ] CA-06.4: nova tentativa sem protocolo reenvia com a mesma chave; com protocolo, consulta.
 - [ ] CA-06.7: a situação persiste após reabrir o banco.
-- [ ] CA-06.8: dois cliques simultâneos geram uma só tentativa e um só evento.
+- [ ] CA-06.8 (sem `@Transactional` no teste): dois cliques simultâneos geram uma só tentativa e um só evento.
 - [ ] 404, 409 e tipo de conteúdo errado (415).
 - [ ] Teste de ponta a ponta do backend com Central substituída: autorizar, agenda, criar, processar, confirmar, consultar.
 

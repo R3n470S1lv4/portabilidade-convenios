@@ -16,7 +16,7 @@ flowchart LR
 
 | Pasta | O que é | Stack |
 |---|---|---|
-| `backend/` | Plataforma: regras, API, processamento em segundo plano | Java 17, Spring Boot 4.1.x, JdbcClient, Flyway, H2 |
+| `backend/` | Plataforma: regras, API, processamento em segundo plano | Java 17, Spring Boot 4.1.x, Spring Data JPA, Flyway, H2 |
 | `central-simulada/` | Central de Convênios fictícia, em memória | Java 17, Spring Boot 4.1.x |
 | `frontend/` | Telas do operador | React 19, TypeScript, Vite, React Router, TanStack Query |
 
@@ -56,7 +56,7 @@ br.com.portabilidade
   aplicacao/     casos de uso; porta/ com as interfaces CentralConvenios e Repositorio*
   infra/
     web/         controllers, DTOs, tratamento de erros
-    persistencia/ JdbcClient
+    persistencia/ entidades JPA, repositórios Spring Data e adaptadores das portas Repositorio*
     central/     cliente HTTP, assinatura
     processamento/ agendador
     config/
@@ -92,15 +92,17 @@ stateDiagram-v2
   NOVA_TENTATIVA --> ENCERRADO: decisão final
 ```
 
-## 4. Persistência (Flyway)
+## 4. Persistência (Spring Data JPA e Flyway)
+
+O Flyway cria o esquema; o Hibernate só o confere (`ddl-auto=validate`). Entidades JPA ficam em `infra/persistencia`, separadas do domínio. Regras de uso: ADR-03.
 
 | Tabela | Pontos importantes |
 |---|---|
-| `autorizacao` | `UNIQUE (beneficiario_id, convenio_id)` |
-| `operacao` | `UNIQUE (chave_idempotencia)`; `impressao_conteudo` (SHA-256); `versao` (concorrência otimista) |
+| `autorizacao` | `id` automático; `UNIQUE (beneficiario_id, convenio_id)` |
+| `operacao` | `UNIQUE (chave_idempotencia)`; `impressao_conteudo` (SHA-256); `versao` (`@Version`, concorrência otimista) |
 | `operacao_parcela` | Cópia da parcela no momento do pedido |
-| `parcela_reservada` | PK `(beneficiario_id, parcela_id)`: impede a mesma parcela em duas operações. Apagada só na rejeição |
-| `evento_operacao` | Só `INSERT` e `SELECT` no código |
+| `parcela_reservada` | `id` automático; `UNIQUE (beneficiario_id, parcela_id)`: impede a mesma parcela em duas operações. Apagada só na rejeição |
+| `evento_operacao` | Só inclusão e leitura: entidade `@Immutable` e repositório sem métodos de exclusão |
 
 Nenhuma transação de banco fica aberta durante chamada à Central.
 

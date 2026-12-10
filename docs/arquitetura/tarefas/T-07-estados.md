@@ -20,7 +20,7 @@ Todos recebem o instante atual. Em operação CONFIRMADA ou REJEITADA, os métod
 | `rejeitar(motivo?)` | `REJEITADA`, `ENCERRADO`, guarda o motivo. Evento `REJEITADA` (PENDENTE → REJEITADA; detalhe: motivo ou "Motivo não informado"). Permitido sem protocolo (recusa no registro) |
 | `tentarNovamente()` | De `FALHA_INTEGRACAO` ou `EM_ANALISE_PROLONGADA`: `NOVA_TENTATIVA`, zera falhas, próxima execução agora, evento `NOVA_TENTATIVA`. Em `AUTOMATICO` ou `NOVA_TENTATIVA`: nada. Em estado final: erro `OperacaoFinalizadaException` |
 
-Toda resposta da Central, falha ou não, atualiza `ultimaTentativaEm`. Eventos novos ficam no agregado até serem gravados. Inclua uma forma de reconstruir o agregado do banco sem gerar eventos.
+Toda resposta da Central, falha ou não, atualiza `ultimaTentativaEm`. Eventos novos ficam no agregado até serem gravados. Mantenha a reconstrução a partir do banco, sem gerar eventos (T-06). O agregado não tem anotações JPA nem `versao`: a entidade JPA é separada, em `infra.persistencia`.
 
 `TipoFalha` (T-04): INDISPONIBILIDADE, TIMEOUT, RESPOSTA_INESPERADA, RECUSA_TECNICA. Mova-o para o domínio se estiver fora.
 
