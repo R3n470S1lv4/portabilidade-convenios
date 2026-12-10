@@ -1,5 +1,6 @@
 package br.com.portabilidade.infra.persistencia;
 
+import br.com.portabilidade.aplicacao.porta.OperacaoLida;
 import br.com.portabilidade.dominio.operacao.Acompanhamento;
 import br.com.portabilidade.dominio.operacao.ContaRecebimento;
 import br.com.portabilidade.dominio.operacao.OperacaoPortabilidade;
@@ -92,6 +93,10 @@ class OperacaoEntity {
 
     boolean estaNaVersao(long esperada) {
         return versao == esperada;
+    }
+
+    OperacaoLida paraOperacaoLida() {
+        return new OperacaoLida(paraDominio(), versao);
     }
 
     OperacaoPortabilidade paraDominio() {

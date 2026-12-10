@@ -1,11 +1,10 @@
 package br.com.portabilidade.infra.web;
 
+import br.com.portabilidade.RelogioDeTeste;
 import br.com.portabilidade.aplicacao.porta.CentralConvenios;
 import br.com.portabilidade.config.ChaveDeTeste;
 import br.com.portabilidade.infra.persistencia.BancoDeTeste;
-import java.time.Clock;
 import java.time.Instant;
-import java.time.ZoneOffset;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,6 +13,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ContextConfiguration;
@@ -21,11 +22,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
-/** Base dos testes da API: aplicação completa, com a Central simulada, o relógio parado e o banco vazio. */
+/** Base dos testes da API: aplicação completa, com a Central simulada, o relógio do teste e o banco vazio. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ContextConfiguration(initializers = ChaveDeTeste.class)
-@Import(TesteDaApi.RelogioParado.class)
+@Import(TesteDaApi.RelogioControlado.class)
 abstract class TesteDaApi {
 
     /** Em Brasília ainda são 23:30 do dia 9. */
@@ -35,12 +36,16 @@ abstract class TesteDaApi {
     CentralConvenios central;
 
     @Autowired
+    RelogioDeTeste relogio;
+
+    @Autowired
     private MockMvcTester api;
 
     BancoDeTeste banco;
 
     @BeforeEach
-    void limparBanco(@Autowired JdbcTemplate jdbc) {
+    void prepararBancoERelogio(@Autowired JdbcTemplate jdbc) {
+        relogio.ajustarPara(AGORA);
         banco = new BancoDeTeste(jdbc);
         banco.limpar();
     }
@@ -68,6 +73,36 @@ abstract class TesteDaApi {
         return api.post().uri("/api/operacoes").contentType(MediaType.APPLICATION_JSON).content(corpo).exchange();
     }
 
+    MvcTestResult listarOperacoes() {
+        return consultar("/api/operacoes");
+    }
+
+    MvcTestResult consultarOperacao(String id) {
+        return consultar("/api/operacoes/" + id);
+    }
+
+    MvcTestResult tentarNovamente(String id) {
+        return api.post().uri("/api/operacoes/{id}/tentativas", id)
+                .contentType(MediaType.APPLICATION_JSON).content("{}").exchange();
+    }
+
+    MvcTestResult tentarNovamenteComTipo(String id, MediaType tipoDoConteudo) {
+        return api.post().uri("/api/operacoes/{id}/tentativas", id)
+                .contentType(tipoDoConteudo).content("{}").exchange();
+    }
+
+    MvcTestResult tentarNovamenteSemCorpo(String id) {
+        return api.post().uri("/api/operacoes/{id}/tentativas", id).exchange();
+    }
+
+    MvcTestResult enviar(HttpMethod metodo, String caminho) {
+        return api.method(metodo).uri(caminho).contentType(MediaType.APPLICATION_JSON).content("{}").exchange();
+    }
+
+    MvcTestResult consultarDeOutroSite(String caminho) {
+        return api.get().uri(caminho).header(HttpHeaders.ORIGIN, "https://outro-site.example").exchange();
+    }
+
     MvcTestResult consultarAgenda(String beneficiarioId) {
         return api.get().uri("/api/beneficiarios/{id}/agenda", beneficiarioId).exchange();
     }
@@ -77,12 +112,12 @@ abstract class TesteDaApi {
     }
 
     @TestConfiguration(proxyBeanMethods = false)
-    static class RelogioParado {
+    static class RelogioControlado {
 
         @Bean
         @Primary
-        Clock relogioParado() {
-            return Clock.fixed(AGORA, ZoneOffset.UTC);
+        RelogioDeTeste relogioDeTeste() {
+            return new RelogioDeTeste(AGORA);
         }
     }
 }

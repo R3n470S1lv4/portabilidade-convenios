@@ -3,6 +3,7 @@ package br.com.portabilidade.infra.persistencia;
 import br.com.portabilidade.aplicacao.porta.OperacaoComEventos;
 import br.com.portabilidade.aplicacao.porta.Operacoes;
 import br.com.portabilidade.aplicacao.porta.RegistroDuplicadoException;
+import br.com.portabilidade.aplicacao.porta.ResumoDaOperacao;
 import br.com.portabilidade.dominio.operacao.EventoOperacao;
 import br.com.portabilidade.dominio.operacao.OperacaoPortabilidade;
 import java.util.List;
@@ -30,6 +31,20 @@ class OperacoesJpa implements Operacoes {
 
     @Override
     @Transactional(readOnly = true)
+    public List<ResumoDaOperacao> listarResumos() {
+        return operacoes.listarResumos();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<OperacaoComEventos> buscarPeloId(UUID id) {
+        return operacoes.findById(id)
+                .map(OperacaoEntity::paraDominio)
+                .map(this::juntarEventos);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Optional<OperacaoComEventos> buscarPelaChave(UUID chaveIdempotencia) {
         return operacoes.findByChaveIdempotencia(chaveIdempotencia)
                 .map(OperacaoEntity::paraDominio)
@@ -51,7 +66,7 @@ class OperacoesJpa implements Operacoes {
     }
 
     private OperacaoComEventos juntarEventos(OperacaoPortabilidade operacao) {
-        List<EventoOperacao> historico = eventos.findByOperacaoIdOrderById(operacao.id()).stream()
+        List<EventoOperacao> historico = eventos.findByOperacaoIdOrderByOcorridoEmAscIdAsc(operacao.id()).stream()
                 .map(EventoOperacaoEntity::paraDominio)
                 .toList();
         return new OperacaoComEventos(operacao, historico);

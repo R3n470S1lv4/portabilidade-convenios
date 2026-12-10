@@ -1,5 +1,7 @@
 package br.com.portabilidade.infra.persistencia;
 
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -35,6 +37,16 @@ public final class BancoDeTeste {
     /** Como se outro processo tivesse gravado a operação. */
     public void incrementarVersao(UUID operacaoId) {
         jdbc.update("update operacao set versao = versao + 1 where id = ?", operacaoId);
+    }
+
+    /** Como se o relógio do servidor tivesse sido corrigido para trás: gravado agora, com data anterior. */
+    public void incluirEvento(UUID operacaoId, String tipo, Instant ocorridoEm) {
+        jdbc.update("insert into evento_operacao (operacao_id, tipo, ocorrido_em) values (?, ?, ?)",
+                operacaoId, tipo, ocorridoEm.atOffset(ZoneOffset.UTC));
+    }
+
+    public long obterVersao(UUID operacaoId) {
+        return jdbc.queryForObject("select versao from operacao where id = ?", Long.class, operacaoId);
     }
 
     public int contarAutorizacoes() {

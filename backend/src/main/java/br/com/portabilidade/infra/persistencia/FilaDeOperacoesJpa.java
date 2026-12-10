@@ -1,6 +1,7 @@
 package br.com.portabilidade.infra.persistencia;
 
 import br.com.portabilidade.aplicacao.porta.FilaDeOperacoes;
+import br.com.portabilidade.aplicacao.porta.OperacaoLida;
 import br.com.portabilidade.aplicacao.porta.VersaoDaOperacao;
 import br.com.portabilidade.dominio.operacao.EventoOperacao;
 import br.com.portabilidade.dominio.operacao.OperacaoPortabilidade;
@@ -8,6 +9,7 @@ import br.com.portabilidade.dominio.operacao.StatusOperacao;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Component;
@@ -44,6 +46,11 @@ class FilaDeOperacoesJpa implements FilaDeOperacoes {
             return Optional.empty();
         }
         return Optional.of(pronta.seguinte());
+    }
+
+    @Override
+    public Optional<OperacaoLida> buscar(UUID id) {
+        return operacoes.findById(id).map(OperacaoEntity::paraOperacaoLida);
     }
 
     @Override
