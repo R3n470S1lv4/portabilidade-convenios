@@ -9,5 +9,6 @@ interface EventoOperacaoRepository extends Repository<EventoOperacaoEntity, Long
 
     EventoOperacaoEntity save(EventoOperacaoEntity evento);
 
-    List<EventoOperacaoEntity> findByOperacaoIdOrderById(UUID operacaoId);
+    /** Em ordem cronológica; no mesmo instante, na ordem de gravação. */
+    List<EventoOperacaoEntity> findByOperacaoIdOrderByOcorridoEmAscIdAsc(UUID operacaoId);
 }

@@ -1,5 +1,6 @@
 package br.com.portabilidade.infra.persistencia;
 
+import br.com.portabilidade.aplicacao.porta.ResumoDaOperacao;
 import br.com.portabilidade.aplicacao.porta.VersaoDaOperacao;
 import br.com.portabilidade.dominio.operacao.StatusOperacao;
 import java.time.Instant;
@@ -14,6 +15,16 @@ import org.springframework.data.jpa.repository.Query;
 interface OperacaoRepository extends JpaRepository<OperacaoEntity, UUID> {
 
     Optional<OperacaoEntity> findByChaveIdempotencia(UUID chaveIdempotencia);
+
+    // O id só desempata, para a ordem ser sempre a mesma.
+    @Query("""
+            select new br.com.portabilidade.aplicacao.porta.ResumoDaOperacao(o.id, o.beneficiarioId,
+                count(p), sum(p.valor), o.status, o.situacaoAcompanhamento, o.criadaEm)
+            from OperacaoEntity o join o.parcelas p
+            group by o.id, o.beneficiarioId, o.status, o.situacaoAcompanhamento, o.criadaEm
+            order by o.criadaEm desc, o.id
+            """)
+    List<ResumoDaOperacao> listarResumos();
 
     @Query("""
             select new br.com.portabilidade.aplicacao.porta.VersaoDaOperacao(o.id, o.versao)

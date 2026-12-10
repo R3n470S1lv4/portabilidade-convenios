@@ -1,10 +1,16 @@
 package br.com.portabilidade.aplicacao.porta;
 
 import br.com.portabilidade.dominio.operacao.OperacaoPortabilidade;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface Operacoes {
+
+    /** Devolve todas, da mais recente à mais antiga. */
+    List<ResumoDaOperacao> listarResumos();
+
+    Optional<OperacaoComEventos> buscarPeloId(UUID id);
 
     Optional<OperacaoComEventos> buscarPelaChave(UUID chaveIdempotencia);
 

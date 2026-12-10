@@ -4,8 +4,12 @@ import br.com.portabilidade.dominio.operacao.OperacaoPortabilidade;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
-/** Operações à espera de uma chamada à Central. Fora a busca, só pode ser usada dentro de uma transação. */
+/**
+ * Operações à espera de uma chamada à Central, inclusive as que o operador pediu para tentar de novo. Fora
+ * buscarProntas, só pode ser usada dentro de uma transação.
+ */
 public interface FilaDeOperacoes {
 
     /** Pendentes cuja próxima execução já chegou, da mais atrasada à mais recente. */
@@ -16,6 +20,9 @@ public interface FilaDeOperacoes {
      * já a tomou ou alterou.
      */
     Optional<VersaoDaOperacao> tomar(VersaoDaOperacao pronta, Instant agora, Instant ate);
+
+    /** Devolve vazio se a operação não existe. */
+    Optional<OperacaoLida> buscar(UUID id);
 
     /** Devolve vazio se a operação já não está nessa versão. */
     Optional<OperacaoPortabilidade> buscarNaVersao(VersaoDaOperacao versao);

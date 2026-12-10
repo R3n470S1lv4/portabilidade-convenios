@@ -1,9 +1,11 @@
 package br.com.portabilidade.infra.web;
 
 import br.com.portabilidade.aplicacao.ChaveIdempotenciaConflitoException;
+import br.com.portabilidade.aplicacao.OperacaoNaoEncontradaException;
 import br.com.portabilidade.aplicacao.ParcelasInelegiveisException;
 import br.com.portabilidade.aplicacao.SemAutorizacaoException;
 import br.com.portabilidade.aplicacao.porta.FalhaCentralException;
+import br.com.portabilidade.dominio.operacao.OperacaoFinalizadaException;
 import br.com.portabilidade.infra.log.LogDeErros;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -47,8 +49,18 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler
+    ProblemDetail responderOperacaoInexistente(OperacaoNaoEncontradaException e) {
+        return CodigoErro.OPERACAO_NAO_ENCONTRADA.criarProblema();
+    }
+
+    @ExceptionHandler
     ProblemDetail responderConflitoDeChave(ChaveIdempotenciaConflitoException e) {
         return CodigoErro.CHAVE_IDEMPOTENCIA_CONFLITO.criarProblema();
+    }
+
+    @ExceptionHandler
+    ProblemDetail responderOperacaoFinalizada(OperacaoFinalizadaException e) {
+        return CodigoErro.OPERACAO_FINALIZADA.criarProblema();
     }
 
     @ExceptionHandler

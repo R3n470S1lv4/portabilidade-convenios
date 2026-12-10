@@ -11,6 +11,7 @@ import org.springframework.boot.logging.LogLevel;
 import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 /** Com o nível geral em DEBUG ou TRACE, os frameworks registram os objetos que manipulam. */
 class ContaForaDoLogTest extends TesteDeOperacoes {
@@ -32,7 +33,11 @@ class ContaForaDoLogTest extends TesteDeOperacoes {
         log.setLogLevel(LoggingSystem.ROOT_LOGGER_NAME, nivel);
 
         assertCriada(criarOperacao(CHAVE, pedidoDe("P01")));
-        assertThat(criarOperacao(CHAVE, pedidoDe("P01"))).hasStatus(200);
+        MvcTestResult repetida = criarOperacao(CHAVE, pedidoDe("P01"));
+        assertThat(repetida).hasStatus(200);
+        assertThat(listarOperacoes()).hasStatus(200);
+        assertThat(consultarOperacao(obterId(repetida))).hasStatus(200);
+        assertThat(tentarNovamente(obterId(repetida))).hasStatus(202);
         assertRecusada(criarOperacao(CHAVE, pedidoDe("P02")), 409, "CHAVE_IDEMPOTENCIA_CONFLITO");
         assertRecusada(criarOperacao(CHAVE, pedidoComConta(CONTA_INVALIDA, "P01")), 400, "VALIDACAO");
         assertRecusada(criarOperacao(CHAVE, pedidoComContaEmTexto()), 400, "VALIDACAO");
