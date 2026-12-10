@@ -16,6 +16,7 @@ Branch: `feature/t-05-autorizacao-agenda` (uma branch e uma PR por tarefa, a par
 - DB-03: autorização vale só para o convênio informado; o backend filtra os demais (evolução futura: filtro na própria Central)
 - DB-04: sem login; uso local, dados fictícios e limitação declarada no README
 - Persistência do backend: Spring Data JPA no lugar de JdbcClient, por ser o mais comum no mercado; H2 e Flyway continuam (ADR-03)
+- Sem Lombok, nem para o log: continua o `LoggerFactory` (motivo no ADR-12)
 - A Central não recusa parcela inexistente ou liquidada; quem checa é o backend, na T-06
 - Id de parcela fora do formato: falha da Central (502), mesmo derrubando a agenda inteira
 - Erros 4xx sem código próprio (404, 405, 415): `REQUISICAO_INVALIDA`

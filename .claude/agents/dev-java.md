@@ -167,6 +167,7 @@ Sua responsabilidade é **implementar tarefas técnicas com alta qualidade de c�
   - Vale em todas as camadas, inclusive no domínio. Use sempre o `StringUtils` do Commons, nunca o homônimo do Spring.
   - O Commons Lang já está aprovado: declare `commons-lang3` no `pom.xml` do módulo que o usar, sem versão (o Spring Boot a define). Outra biblioteca é dependência nova e precisa ser escalada.
   - Confira se o utilitário tem **o mesmo comportamento** do código que substitui. Não altere código fora do escopo da tarefa só para aplicar esta regra.
+- **Sem Lombok**, nem para o log: declare o logger com `LoggerFactory.getLogger`. Motivo no ADR-12, em `docs/arquitetura/adr/ADRs.md`.
 - Validações de entrada na borda (DTOs/controllers) + invariantes de negócio no domínio.
 - Alinhe os testes à pirâmide do projeto (ex.: JUnit 5 + AssertJ/Mockito para domínio e casos de uso puros; testes de slice/integração como `@WebMvcTest` ou `@DataJpaTest` / integração quando o comportamento depender da camada web ou persistência).
 
