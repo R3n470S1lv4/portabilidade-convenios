@@ -21,6 +21,8 @@ class FiltroAssinaturaTest {
     private static final String CAMINHO = "/autorizacoes";
     private static final String CORPO = "{\"nome\":\"ação\"}";
 
+    private static final int LIMITE_DO_CORPO = 64 * 1024;
+
     private final RelogioDeTeste relogio = new RelogioDeTeste();
     private final Assinador assinador = new Assinador(new ChaveAssinatura(ChaveDeTeste.aleatoria(64)));
     private final FiltroAssinatura filtro = new FiltroAssinatura(assinador, relogio);
@@ -60,6 +62,40 @@ class FiltroAssinaturaTest {
         filtro.doFilter(requisicaoComChave("chave-1"), resposta, responde(202));
 
         assertRespostaAssinada(202, "corpo");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"X-Timestamp", "X-Correlacao", "X-Assinatura"})
+    void recusaSemCabecalhoSemLerOCorpo(String cabecalho) throws Exception {
+        MockHttpServletRequest requisicao = requisicaoValida();
+        requisicao.removeHeader(cabecalho);
+
+        assertRecusada(requisicao);
+        assertThat(bytesNaoLidos(requisicao)).isEqualTo(requisicao.getContentLength());
+    }
+
+    @Test
+    void recusaTimestampVencidoSemLerOCorpo() throws Exception {
+        MockHttpServletRequest requisicao = requisicaoAssinada(String.valueOf(agora() - 301), correlacao);
+
+        assertRecusada(requisicao);
+        assertThat(bytesNaoLidos(requisicao)).isEqualTo(requisicao.getContentLength());
+    }
+
+    @Test
+    void recusaCorpoAcimaDoLimiteSemLerORestante() throws Exception {
+        int excedente = 1000;
+        MockHttpServletRequest requisicao = requisicaoComCorpo(new byte[LIMITE_DO_CORPO + excedente]);
+
+        assertRecusada(requisicao);
+        assertThat(bytesNaoLidos(requisicao)).isEqualTo(excedente - 1);
+    }
+
+    @Test
+    void aceitaCorpoNoLimite() throws Exception {
+        filtro.doFilter(requisicaoComCorpo(new byte[LIMITE_DO_CORPO]), resposta, responde(200));
+
+        assertRespostaAssinada(200, "corpo");
     }
 
     @Test
@@ -211,6 +247,21 @@ class FiltroAssinaturaTest {
         requisicao.addHeader("X-Assinatura", assinador.assinar(TextoAssinado.daRequisicao("POST", CAMINHO, timestamp,
                 correlacao, chave, CORPO.getBytes(StandardCharsets.UTF_8))));
         return requisicao;
+    }
+
+    private MockHttpServletRequest requisicaoComCorpo(byte[] corpo) {
+        String timestamp = String.valueOf(agora());
+        MockHttpServletRequest requisicao = new MockHttpServletRequest("POST", CAMINHO);
+        requisicao.setContent(corpo);
+        requisicao.addHeader("X-Timestamp", timestamp);
+        requisicao.addHeader("X-Correlacao", correlacao);
+        requisicao.addHeader("X-Assinatura", assinador.assinar(
+                TextoAssinado.daRequisicao("POST", CAMINHO, timestamp, correlacao, null, corpo)));
+        return requisicao;
+    }
+
+    private static int bytesNaoLidos(MockHttpServletRequest requisicao) throws Exception {
+        return requisicao.getInputStream().readAllBytes().length;
     }
 
     private static String textoDa(MockHttpServletRequest requisicao) {

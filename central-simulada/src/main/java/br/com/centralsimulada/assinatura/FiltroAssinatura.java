@@ -30,6 +30,8 @@ public class FiltroAssinatura extends OncePerRequestFilter {
     private static final String ASSINATURA = "X-Assinatura";
     private static final List<String> CABECALHOS_DA_ASSINATURA =
             List.of(TIMESTAMP, CORRELACAO, IDEMPOTENCIA, ASSINATURA);
+    // Um pedido comum ocupa menos de 1 KB; a folga permite milhares de parcelas.
+    private static final int LIMITE_DO_CORPO = 64 * 1024;
     private static final long TOLERANCIA_SEGUNDOS = 300;
 
     private final Assinador assinador;
@@ -43,10 +45,13 @@ public class FiltroAssinatura extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest requisicao, HttpServletResponse resposta, FilterChain cadeia)
             throws IOException {
-        byte[] corpo = requisicao.getInputStream().readAllBytes();
-        if (!autentica(requisicao, corpo)) {
-            LOG.warn("Requisição recusada: assinatura ausente ou inválida");
-            resposta.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        if (!cabecalhosValidos(requisicao)) {
+            recusar(resposta);
+            return;
+        }
+        byte[] corpo = requisicao.getInputStream().readNBytes(LIMITE_DO_CORPO + 1);
+        if (corpo.length > LIMITE_DO_CORPO || !assinaturaValida(requisicao, corpo)) {
+            recusar(resposta);
             return;
         }
 
@@ -67,14 +72,22 @@ public class FiltroAssinatura extends OncePerRequestFilter {
         }
     }
 
-    private boolean autentica(HttpServletRequest requisicao, byte[] corpo) {
-        String timestamp = requisicao.getHeader(TIMESTAMP);
-        String correlacao = requisicao.getHeader(CORRELACAO);
-        if (temCabecalhoRepetido(requisicao) || !StringUtils.hasText(correlacao) || !dentroDaJanela(timestamp)) {
-            return false;
-        }
-        String texto = TextoAssinado.daRequisicao(requisicao.getMethod(), requisicao.getRequestURI(), timestamp,
-                correlacao, requisicao.getHeader(IDEMPOTENCIA), corpo);
+    private static void recusar(HttpServletResponse resposta) {
+        LOG.warn("Requisição recusada: assinatura ausente ou inválida");
+        resposta.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+    }
+
+    private boolean cabecalhosValidos(HttpServletRequest requisicao) {
+        return !temCabecalhoRepetido(requisicao)
+                && StringUtils.hasText(requisicao.getHeader(CORRELACAO))
+                && StringUtils.hasText(requisicao.getHeader(ASSINATURA))
+                && dentroDaJanela(requisicao.getHeader(TIMESTAMP));
+    }
+
+    private boolean assinaturaValida(HttpServletRequest requisicao, byte[] corpo) {
+        String texto = TextoAssinado.daRequisicao(requisicao.getMethod(), requisicao.getRequestURI(),
+                requisicao.getHeader(TIMESTAMP), requisicao.getHeader(CORRELACAO),
+                requisicao.getHeader(IDEMPOTENCIA), corpo);
         return assinador.confere(texto, requisicao.getHeader(ASSINATURA));
     }
 
