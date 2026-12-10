@@ -1,16 +1,18 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { type ReactNode, useRef } from 'react';
-import { valeTentarDeNovo } from '../../api/erros';
+import { ErroDaApi, valeTentarDeNovo } from '../../api/erros';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 
 type Props<T> = {
   readonly consulta: UseQueryResult<T>;
   readonly carregando: string;
+  /** Mostrado no lugar do erro se a falha sem dados for um 404. */
+  readonly naoEncontrado?: ReactNode;
   readonly children: (dados: T) => ReactNode;
 };
 
 /** Mostra os dados, o carregamento ou o erro. Com dados na tela, a falha vira só um aviso. */
-export function ResultadoDaConsulta<T>({ consulta, carregando, children }: Props<T>) {
+export function ResultadoDaConsulta<T>({ consulta, carregando, naoEncontrado, children }: Props<T>) {
   const { data, error, isFetching, refetch } = consulta;
   const conteudo = useRef<HTMLDivElement>(null);
   const semDados = data === undefined;
@@ -29,9 +31,11 @@ export function ResultadoDaConsulta<T>({ consulta, carregando, children }: Props
         {!semDados && error && <p className="aviso-discreto">{descreverFalhaNaAtualizacao(error)}</p>}
       </div>
       {semDados && !isFetching && error && (
-        <AvisoDeErro erro={error}>
-          {valeTentarDeNovo(error) && <button type="button" onClick={tentarDeNovo}>Tentar de novo</button>}
-        </AvisoDeErro>
+        naoEncontrado !== undefined && ehNaoEncontrado(error) ? naoEncontrado : (
+          <AvisoDeErro erro={error}>
+            {valeTentarDeNovo(error) && <button type="button" onClick={tentarDeNovo}>Tentar de novo</button>}
+          </AvisoDeErro>
+        )
       )}
       {!semDados && children(data)}
     </div>
@@ -41,4 +45,8 @@ export function ResultadoDaConsulta<T>({ consulta, carregando, children }: Props
 function descreverFalhaNaAtualizacao(erro: Error): string {
   const explicacao = valeTentarDeNovo(erro) ? 'Os dados podem ter mudado; tentando de novo.' : erro.message;
   return `Não foi possível atualizar. ${explicacao}`;
+}
+
+function ehNaoEncontrado(erro: Error): boolean {
+  return erro instanceof ErroDaApi && erro.codigo === 'OPERACAO_NAO_ENCONTRADA';
 }

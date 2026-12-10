@@ -1,5 +1,4 @@
 import { Link, useParams } from 'react-router';
-import { ErroDaApi } from '../../api/erros';
 import { Pagina } from '../../componentes/Pagina';
 import { validarIdentificador } from '../../identificador';
 import { useOperacao } from './consultas';
@@ -18,13 +17,12 @@ export function PaginaOperacao() {
 }
 
 function OperacaoConsultada({ id }: { readonly id: string }) {
-  const consulta = useOperacao(id);
-  const { data, error } = consulta;
-  if (data === undefined && error instanceof ErroDaApi && error.codigo === 'OPERACAO_NAO_ENCONTRADA') {
-    return <OperacaoNaoEncontrada />;
-  }
   return (
-    <ResultadoDaConsulta consulta={consulta} carregando="Carregando a operação...">
+    <ResultadoDaConsulta
+      consulta={useOperacao(id)}
+      carregando="Carregando a operação..."
+      naoEncontrado={<OperacaoNaoEncontrada />}
+    >
       {(operacao) => <DetalheDaOperacao operacao={operacao} />}
     </ResultadoDaConsulta>
   );

@@ -175,6 +175,17 @@ describe('detalhe da operação', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Operações' })).toBeVisible();
   });
 
+  it('se a nova tentativa der 404, o foco não se perde', async () => {
+    simularOperacao(falhar, naoEncontrar);
+    renderizarAplicacao('/operacoes/OP-1');
+    (await screen.findByRole('button', { name: 'Tentar de novo' })).focus();
+
+    await userEvent.keyboard('{Enter}');
+
+    expect(await screen.findByText('Esta operação não foi encontrada.')).toBeVisible();
+    expect(document.body).not.toHaveFocus();
+  });
+
   it.each(['a%2Fb', '..%2Fautorizacoes', 'a%20b', '%C3%A9', 'x'.repeat(51)])(
     'o identificador inválido %s não chega à API', async (id) => {
       const relogio = simularRelogio();
