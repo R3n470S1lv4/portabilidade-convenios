@@ -10,7 +10,7 @@ Branch: `feature/docker` (uma branch e uma PR por tarefa, a partir da `main`; va
    - Todas as tarefas têm merge, e também as PRs #17 (`docs/uso-de-ia.md`) e #18 (perfil do revisor)
 4. Testes funcionais (demanda inteira): **executados em 10/12/2026**, **aprovado** após o reteste: os 70 cenários passaram. Relatório em `docs/testes/2026-12-10-demanda-inteira.html`
    - Ciclo QA → dev: 0 rodadas, 0 defeitos `Crítica`. DEF-01 (Baixa) corrigido, revisado e retestado; nenhum defeito aberto
-5. Docker Compose (nova demanda): arquitetura **feita e aprovada** (ADR-13); T-15 **implementada e revisada** (0 🔴, 0 🟡, 3 🔵), aguarda decisão do usuário (`docs/arquitetura/tarefas/T-15-docker.md`)
+5. Docker Compose (nova demanda): arquitetura **feita e aprovada** (ADR-13); T-15 **implementada, revisada e com os 3 🔵 corrigidos**; QA via Docker **em andamento** (rodada 0) (`docs/arquitetura/tarefas/T-15-docker.md`)
 
 ## Decisões aprovadas
 - Docker é opção adicional: Maven e Node continuam, e o H2 fica, em volume
@@ -49,4 +49,4 @@ Branch: `feature/docker` (uma branch e uma PR por tarefa, a partir da `main`; va
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-O usuário decide quais 🔵 da revisão da T-15 corrigir; depois, o QA testa a subida com Docker (já instalado na máquina). Por fim, tornar o repositório público (com o OK dele) e enviar o link.
+O QA testa imagens, contêineres e todos os cenários via Docker, a pedido do usuário; depois, push e PR quando ele pedir. Por fim, tornar o repositório público (com o OK dele) e enviar o link.
