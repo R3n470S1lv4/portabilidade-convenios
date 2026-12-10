@@ -345,6 +345,7 @@ class ProcessarOperacaoTest extends TesteDoProcessamento {
         processarOperacao.processar(antiga);
 
         verifyNoMoreInteractions(central);
+        assertThat(buscarProntas()).hasSize(1);
     }
 
     @Test
