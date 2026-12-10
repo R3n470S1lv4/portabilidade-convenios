@@ -1,14 +1,14 @@
 # Andamento: portabilidade-convenios
 
-Branch: `feature/t-05-autorizacao-agenda` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
+Branch: `feature/t-06-criar-operacao` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
 
 ## Etapa atual
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
 2. Arquitetura: **feita e aprovada** (`docs/arquitetura/arquitetura.md`), com Spring Data JPA
 3. Implementação: **em andamento** (tarefas em `docs/arquitetura/tarefas/`)
-   - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4)
-   - Em revisão pelo usuário, na PR: T-05
-   - Pendentes: T-06 (próxima) a T-14
+   - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6)
+   - Em andamento: T-06
+   - Pendentes: T-07 a T-14
 
 ## Decisões aprovadas
 - DB-01: sem resposta da Central, a operação continua PENDENTE, com aviso claro ao usuário final e botão "tentar de novo"
@@ -35,4 +35,4 @@ Branch: `feature/t-05-autorizacao-agenda` (uma branch e uma PR por tarefa, a par
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-O usuário revisa a PR da T-05 e faz o merge. Depois, quando ele pedir: criar a branch da T-06 a partir da `main` atualizada e chamar o `dev-java` (`docs/arquitetura/tarefas/T-06-criar-operacao.md`). Ao fim: `revisor-codigo`, conferir os testes, apresentar e oferecer a PR.
+Concluir a T-06 com o `dev-java` (`docs/arquitetura/tarefas/T-06-criar-operacao.md`). Ao fim: `revisor-codigo`, conferir os testes, apresentar e oferecer a PR; o usuário revisa e faz o merge.
