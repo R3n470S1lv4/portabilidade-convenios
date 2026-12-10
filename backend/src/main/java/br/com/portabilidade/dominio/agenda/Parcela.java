@@ -3,6 +3,7 @@ package br.com.portabilidade.dominio.agenda;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.Objects;
 import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
 
@@ -50,14 +51,14 @@ public record Parcela(String parcelaId, String convenioId, BigDecimal valor, Loc
     }
 
     private static void validarDataDesconto(LocalDate dataDesconto) {
-        if (dataDesconto == null) {
+        if (Objects.isNull(dataDesconto)) {
             throw new IllegalArgumentException("dataDesconto é obrigatória");
         }
     }
 
     // Antes da conversão: com um expoente enorme, como 1e50000000, o setScale levaria dezenas de segundos.
     private static void validarGrandezaDoValor(BigDecimal valor) {
-        if (valor == null) {
+        if (Objects.isNull(valor)) {
             throw new IllegalArgumentException("valor é obrigatório");
         }
         // Em long, porque com expoentes extremos a subtração não cabe em int.

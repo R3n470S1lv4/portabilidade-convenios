@@ -3,6 +3,7 @@ package br.com.portabilidade.aplicacao.porta;
 import br.com.portabilidade.dominio.operacao.MotivoRejeicao;
 import br.com.portabilidade.dominio.operacao.TipoFalha;
 import java.time.Duration;
+import java.util.Objects;
 
 public sealed interface ResultadoConsulta {
 
@@ -10,7 +11,7 @@ public sealed interface ResultadoConsulta {
     record Pendente(Duration espera) implements ResultadoConsulta {
 
         public Pendente {
-            boolean esperaInvalida = espera == null || espera.isNegative();
+            boolean esperaInvalida = Objects.isNull(espera) || espera.isNegative();
             if (esperaInvalida) {
                 throw new IllegalArgumentException("espera deve ser zero ou positiva");
             }

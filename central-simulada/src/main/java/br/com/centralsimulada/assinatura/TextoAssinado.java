@@ -3,6 +3,7 @@ package br.com.centralsimulada.assinatura;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.Objects;
 
 /** Texto canônico coberto pela assinatura. Campos ausentes (nulos) viram linhas vazias. */
 public final class TextoAssinado {
@@ -34,7 +35,7 @@ public final class TextoAssinado {
     }
 
     private static String vazioSeAusente(String campo) {
-        return campo == null ? CAMPO_AUSENTE : campo;
+        return Objects.requireNonNullElse(campo, CAMPO_AUSENTE);
     }
 
     private static String sha256(byte[] corpo) {

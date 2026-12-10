@@ -19,6 +19,7 @@ import br.com.portabilidade.infra.central.MensagensCentral.SituacaoRecebida;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.util.StringUtils;
 import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.core.JacksonException;
@@ -128,7 +129,7 @@ class CentralConveniosHttp implements CentralConvenios {
     }
 
     private static Parcela converter(ParcelaRecebida recebida) {
-        if (recebida == null) {
+        if (Objects.isNull(recebida)) {
             throw inesperada("parcela inválida");
         }
         try {
@@ -173,13 +174,13 @@ class CentralConveniosHttp implements CentralConvenios {
     }
 
     private static MotivoRejeicao motivo(String textoRecebido) {
-        return textoRecebido == null ? MotivoRejeicao.naoInformado() : MotivoRejeicao.informado(textoRecebido);
+        return Objects.isNull(textoRecebido) ? MotivoRejeicao.naoInformado() : MotivoRejeicao.informado(textoRecebido);
     }
 
     private <T> T ler(RespostaCentral resposta, Class<T> tipo) {
         T conteudo = converterJson(resposta.corpo(), tipo);
         // O JSON "null" é válido para o Jackson, mas não traz conteúdo.
-        if (conteudo == null) {
+        if (Objects.isNull(conteudo)) {
             throw inesperada("corpo ilegível");
         }
         return conteudo;

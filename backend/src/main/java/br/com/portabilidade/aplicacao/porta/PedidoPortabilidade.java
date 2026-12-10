@@ -2,6 +2,7 @@ package br.com.portabilidade.aplicacao.porta;
 
 import br.com.portabilidade.dominio.operacao.ContaRecebimento;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -19,7 +20,7 @@ public record PedidoPortabilidade(UUID chaveIdempotencia, String beneficiarioId,
     }
 
     private static void validarChaveIdempotencia(UUID chaveIdempotencia) {
-        if (chaveIdempotencia == null) {
+        if (Objects.isNull(chaveIdempotencia)) {
             throw new IllegalArgumentException("chaveIdempotencia é obrigatória");
         }
     }
@@ -34,7 +35,7 @@ public record PedidoPortabilidade(UUID chaveIdempotencia, String beneficiarioId,
     }
 
     private static void validarContaRecebimento(ContaRecebimento contaRecebimento) {
-        if (contaRecebimento == null) {
+        if (Objects.isNull(contaRecebimento)) {
             throw new IllegalArgumentException("contaRecebimento é obrigatória");
         }
     }

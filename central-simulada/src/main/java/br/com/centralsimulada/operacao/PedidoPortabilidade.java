@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
+import java.util.Objects;
 
 public record PedidoPortabilidade(
         @NotBlank String beneficiarioId,
@@ -23,7 +24,7 @@ public record PedidoPortabilidade(
         }
 
         private String finalDaConta() {
-            if (conta == null) {
+            if (Objects.isNull(conta)) {
                 return "";
             }
             String digitos = conta.replaceAll("\\D", "");

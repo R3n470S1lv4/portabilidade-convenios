@@ -1,6 +1,7 @@
 package br.com.portabilidade.dominio.operacao;
 
 import java.time.Instant;
+import java.util.Objects;
 import java.util.Optional;
 
 /** Status da operação, com o que a Central informou até agora. */
@@ -58,19 +59,19 @@ public final class SituacaoOperacao {
     }
 
     private static void validarStatus(StatusOperacao status) {
-        if (status == null) {
+        if (Objects.isNull(status)) {
             throw new IllegalArgumentException("status é obrigatório");
         }
     }
 
     private static void validarMotivoSoNaRejeicao(StatusOperacao status, String motivoRejeicao) {
-        if (motivoRejeicao != null && status != StatusOperacao.REJEITADA) {
+        if (Objects.nonNull(motivoRejeicao) && status != StatusOperacao.REJEITADA) {
             throw new IllegalArgumentException("só a operação rejeitada tem motivo de rejeição");
         }
     }
 
     private static void validarContaVigenteSoNaConfirmacao(StatusOperacao status, Instant contaVigenteDesde) {
-        if (contaVigenteDesde != null && status != StatusOperacao.CONFIRMADA) {
+        if (Objects.nonNull(contaVigenteDesde) && status != StatusOperacao.CONFIRMADA) {
             throw new IllegalArgumentException("só a operação confirmada tem conta vigente");
         }
     }

@@ -9,6 +9,7 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 
 /** Devolve o corpo já lido na verificação da assinatura, que o fluxo original só entrega uma vez. */
 class RequisicaoComCorpo extends HttpServletRequestWrapper {
@@ -53,9 +54,8 @@ class RequisicaoComCorpo extends HttpServletRequestWrapper {
 
     @Override
     public BufferedReader getReader() {
-        Charset codificacao = getCharacterEncoding() == null
-                ? StandardCharsets.UTF_8
-                : Charset.forName(getCharacterEncoding());
+        String nomeDaCodificacao = Objects.requireNonNullElse(getCharacterEncoding(), StandardCharsets.UTF_8.name());
+        Charset codificacao = Charset.forName(nomeDaCodificacao);
         return new BufferedReader(new InputStreamReader(getInputStream(), codificacao));
     }
 }

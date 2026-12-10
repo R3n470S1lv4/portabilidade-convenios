@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.hibernate.validator.constraints.UniqueElements;
 
@@ -27,7 +28,7 @@ record OperacaoRequest(
 
     /** Lista ausente continua nula, para a validação recusá-la. */
     private static List<String> removerEspacosDasPontas(List<String> textos) {
-        if (textos == null) {
+        if (Objects.isNull(textos)) {
             return null;
         }
         return textos.stream().map(EspacosDasPontas::remover).toList();

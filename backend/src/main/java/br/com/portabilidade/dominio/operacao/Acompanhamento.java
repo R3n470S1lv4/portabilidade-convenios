@@ -1,6 +1,7 @@
 package br.com.portabilidade.dominio.operacao;
 
 import java.time.Instant;
+import java.util.Objects;
 import java.util.Optional;
 
 /** Como a aplicação está acompanhando a operação junto à Central. */
@@ -46,7 +47,7 @@ public final class Acompanhamento {
     }
 
     private static void validarCampoObrigatorio(String nomeDoCampo, Object valor) {
-        if (valor == null) {
+        if (Objects.isNull(valor)) {
             throw new IllegalArgumentException(nomeDoCampo + " é obrigatório");
         }
     }
