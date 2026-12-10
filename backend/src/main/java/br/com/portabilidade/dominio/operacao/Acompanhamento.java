@@ -55,7 +55,7 @@ public final class Acompanhamento {
                 primeiraConsultaEm, agora);
     }
 
-    /** A Central respondeu, sem decisão. A espera pedida por ela vale mais que a da política; zero se não pediu. */
+    /** A Central respondeu, sem decisão. A espera pedida por ela, até um máximo, substitui a da política; zero se não pediu. */
     Acompanhamento aposConsultaPendente(Duration esperaPedida, PoliticaAcompanhamento politica, Instant agora) {
         if (estaParado()) {
             return comUltimaTentativaEm(agora);
@@ -69,7 +69,7 @@ public final class Acompanhamento {
             return new Acompanhamento(SituacaoAcompanhamento.EM_ANALISE_PROLONGADA, NENHUMA_FALHA, consultas, desde,
                     SEM_PROXIMA_EXECUCAO, agora);
         }
-        Duration espera = escolherEspera(esperaPedida, politica.calcularEsperaAposPendente(consultas));
+        Duration espera = calcularEspera(esperaPedida, consultas, politica);
         return new Acompanhamento(situacao, NENHUMA_FALHA, consultas, desde, agora.plus(espera), agora);
     }
 
@@ -118,9 +118,13 @@ public final class Acompanhamento {
         return new Acompanhamento(situacao, falhasConsecutivas, consultasPendentes, desde, proximaExecucaoEm, agora);
     }
 
-    private static Duration escolherEspera(Duration pedidaPelaCentral, Duration daPolitica) {
+    private static Duration calcularEspera(Duration pedidaPelaCentral, int consultas,
+            PoliticaAcompanhamento politica) {
         boolean foiPedida = pedidaPelaCentral.compareTo(Duration.ZERO) > 0;
-        return foiPedida ? pedidaPelaCentral : daPolitica;
+        if (foiPedida) {
+            return politica.limitarEsperaPedida(pedidaPelaCentral);
+        }
+        return politica.calcularEsperaAposPendente(consultas);
     }
 
     private static void validarCampoObrigatorio(String nomeDoCampo, Object valor) {

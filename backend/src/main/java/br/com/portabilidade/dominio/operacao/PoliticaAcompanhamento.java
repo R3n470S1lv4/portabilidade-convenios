@@ -6,13 +6,15 @@ import org.apache.commons.lang3.ObjectUtils;
 
 /** Quanto esperar entre as chamadas à Central e quando parar de chamá-la sozinho. */
 public record PoliticaAcompanhamento(int limiteDeFalhas, Duration esperaInicialEntreFalhas,
-        Duration esperaInicialDePendente, Duration esperaMaximaDePendente, Duration duracaoMaxima) {
+        Duration esperaInicialDePendente, Duration esperaMaximaDePendente, Duration esperaMaximaPedida,
+        Duration duracaoMaxima) {
 
     public PoliticaAcompanhamento {
         validarLimiteDeFalhas(limiteDeFalhas);
         validarDuracaoPositiva("esperaInicialEntreFalhas", esperaInicialEntreFalhas);
         validarDuracaoPositiva("esperaInicialDePendente", esperaInicialDePendente);
         validarDuracaoPositiva("esperaMaximaDePendente", esperaMaximaDePendente);
+        validarDuracaoPositiva("esperaMaximaPedida", esperaMaximaPedida);
         validarDuracaoPositiva("duracaoMaxima", duracaoMaxima);
         validarEsperaMaximaDePendente(esperaInicialDePendente, esperaMaximaDePendente);
     }
@@ -22,9 +24,10 @@ public record PoliticaAcompanhamento(int limiteDeFalhas, Duration esperaInicialE
         Duration esperaInicialEntreFalhas = Duration.ofSeconds(1);
         Duration esperaInicialDePendente = Duration.ofSeconds(2);
         Duration esperaMaximaDePendente = Duration.ofSeconds(30);
+        Duration esperaMaximaPedida = Duration.ofMinutes(1);
         Duration duracaoMaxima = Duration.ofMinutes(5);
         return new PoliticaAcompanhamento(limiteDeFalhas, esperaInicialEntreFalhas, esperaInicialDePendente,
-                esperaMaximaDePendente, duracaoMaxima);
+                esperaMaximaDePendente, esperaMaximaPedida, duracaoMaxima);
     }
 
     public boolean atingiuLimiteDeFalhas(int falhasConsecutivas) {
@@ -51,6 +54,11 @@ public record PoliticaAcompanhamento(int limiteDeFalhas, Duration esperaInicialE
             espera = ObjectUtils.min(espera.multipliedBy(2), esperaMaximaDePendente);
         }
         return espera;
+    }
+
+    /** A Central não pode adiar a próxima consulta além do máximo. */
+    public Duration limitarEsperaPedida(Duration pedida) {
+        return ObjectUtils.min(pedida, esperaMaximaPedida);
     }
 
     private static void validarLimiteDeFalhas(int limiteDeFalhas) {
