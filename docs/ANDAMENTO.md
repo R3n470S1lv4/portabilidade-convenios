@@ -37,4 +37,8 @@ Branch: `feature/t-06-criar-operacao` (uma branch e uma PR por tarefa, a partir 
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-O usuário revisa a PR da T-06 e faz o merge. Depois, quando ele pedir: criar a branch da T-07 a partir da `main` atualizada e chamar o `dev-java` (`docs/arquitetura/tarefas/T-07-estados.md`). Ao fim: `revisor-codigo`, conferir os testes, apresentar e oferecer a PR.
+1. O usuário revisa a PR #7 (T-06) e faz o merge.
+2. Antes da T-07, refatoração já autorizada, sem mudar o comportamento, em branch e PR próprias a partir da `main` atualizada. O `dev-java` aplica ao código existente duas regras do seu perfil: as 28 checagens `== null`/`!= null` e as 30 exceções genéricas de negócio, domínio ou integração. As 10 de falha técnica (ex.: SHA-256 indisponível, chave de configuração) ficam. Ex.: `CentralConveniosHttp` deve capturar `ParcelaInvalidaException`, não `IllegalArgumentException`.
+3. Depois, quando o usuário pedir, a T-07 (`docs/arquitetura/tarefas/T-07-estados.md`).
+
+Ao fim de cada uma: `revisor-codigo`, conferir os testes, apresentar e oferecer a PR.
