@@ -131,9 +131,9 @@ Alternativas descartadas nos [ADRs](docs/arquitetura/adr/ADRs.md).
 - **Sem login** e sem HTTPS: uso local, com dados fictícios.
 - **Conta bancária sem criptografia** no H2 local, pois é necessária para reenviar o pedido. Nas telas e na API aparece mascarada.
 - **Queda de energia** pode perder as últimas gravações, inclusive uma operação já aceita: o H2 não força a escrita física no disco. Se só o processo do backend morre, nada confirmado se perde.
-- **Central em memória**: se só ela reiniciar, esquece os protocolos, e as operações pendentes que já tinham protocolo ficam com falha de integração, sem recuperação. As sem protocolo são reenviadas.
+- **Central em memória**: ao parar, sozinha ou com o resto (`Ctrl+C` ou `docker compose down`), ela esquece os protocolos. O banco fica, e as operações pendentes que já tinham protocolo ficam com falha de integração, sem recuperação. As sem protocolo são reenviadas.
 - **Sem a Central não se cria operação**: a elegibilidade é sempre conferida nela.
-- **Sem tempo limite nas chamadas da tela**: se o backend aceitar a conexão e não responder, a tela espera até ser recarregada.
+- **Sem tempo limite nas chamadas da tela**: se o backend aceitar a conexão e não responder, a tela só avisa depois de 60 s, quando o Nginx desiste.
 - **Erro inesperado nosso** em uma operação se repete a cada 30 s, sem limite, só com registro no log.
 - **Painel sem paginação** e backend em uma só instância.
 
@@ -156,4 +156,4 @@ Só para mexer no código; para usar, siga [Como executar](#como-executar). Prec
 (cd frontend && npm ci && npm test)    # frontend
 ```
 
-Para rodar cada aplicação ao programar, com a chave criada e o Compose parado (a porta 5173 é a mesma), use um terminal para cada: `./mvnw -pl central-simulada spring-boot:run`, `./mvnw -pl backend spring-boot:run` e, em `frontend/`, depois do `npm ci`, `npm run dev`.
+Para rodar cada aplicação ao programar, com a chave criada e o Compose parado (a porta 5173 é a mesma), use um terminal para cada: `./mvnw -pl central-simulada spring-boot:run`, `./mvnw -pl backend spring-boot:run` e, em `frontend/`, depois do `npm ci`, `npm run dev`. O banco fica em `backend/dados/`, separado do volume do Docker. No Windows, use `.\mvnw.cmd` no lugar de `./mvnw` e um comando por linha no lugar do `&&`.
