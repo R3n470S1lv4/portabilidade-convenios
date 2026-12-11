@@ -1,6 +1,6 @@
 # Andamento: portabilidade-convenios
 
-Branch: `docs/andamento-docker` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
+Branch: `docs/andamento-publicacao` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
 
 ## Etapa atual
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
@@ -8,6 +8,7 @@ Branch: `docs/andamento-docker` (uma branch e uma PR por tarefa, a partir da `ma
 3. Implementação: **concluída** (tarefas em `docs/arquitetura/tarefas/`)
    - Feitas e com merge: T-01 (PR #1), T-02 (PR #2), T-03 (PR #3), T-04 (PR #4), T-05 (PR #6), T-06 (PR #7), refatoração de nulos e exceções (PR #8), T-07 (PR #9), T-08 (PR #10), T-09 (PR #11), T-10 (PR #12), T-11 (PR #13), T-12 (PR #14), T-13 (PR #15), T-14 (PR #16); backend e frontend estão completos
    - Todas as tarefas têm merge, e também as PRs #17 (`docs/uso-de-ia.md`) e #18 (perfil do revisor)
+6. Publicação: **feita em 11/12/2026**; o repositório é público, com o `git clone` sem login conferido. Antes, a PR #23 corrigiu a atuação do QA no `docs/uso-de-ia.md` e destacou a participação humana
 4. Testes funcionais (demanda inteira): **executados em 10/12/2026**, **aprovado** após o reteste: os 70 cenários passaram. Relatório em `docs/testes/2026-12-10-demanda-inteira.html`
    - Ciclo QA → dev: 0 rodadas, 0 defeitos `Crítica`. DEF-01 (Baixa) corrigido, revisado e retestado; nenhum defeito aberto
 5. Docker Compose, agora a única forma de subir os serviços: **concluído**, com merge (PR #21); tarefas T-15 e T-16, ADR-13
@@ -50,4 +51,4 @@ Branch: `docs/andamento-docker` (uma branch e uma PR por tarefa, a partir da `ma
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-Tornar o repositório público, só com o OK do usuário, que pediu para **não publicar ainda**; depois, conferir o link e o `git clone` sem login e enviar o link. A busca por segredos em todo o histórico foi feita em 11/12/2026, até a PR #21, e nada foi encontrado.
+Enviar o link do repositório (https://github.com/R3n470S1lv4/portabilidade-convenios), o que cabe ao usuário. A busca por segredos em todo o histórico foi refeita em 11/12/2026, até a PR #23, antes de publicar, e nada foi encontrado.
