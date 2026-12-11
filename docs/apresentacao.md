@@ -1,7 +1,7 @@
 # Roteiro da apresentação
 
 ## Preparação
-- Subir as três aplicações e zerar os dados ([README](../README.md)).
+- Na raiz do projeto, com a chave já criada ([README](../README.md#como-executar)): zerar os dados com `docker compose down -v` e subir com `docker compose up --build`.
 - Registrar antes o opt-in de `BENEF-CONFIRMA`, `BENEF-REJEITA`, `BENEF-INDISPONIVEL` e `BENEF-LENTO`, todos com `CONV-A`.
 - Se quiser mostrar também o aviso de análise prolongada, criar uma operação de `BENEF-LENTO` 5 min antes.
 
@@ -14,7 +14,9 @@
 | 3. `BENEF-CONFIRMA`: criar e acompanhar | Status muda sozinho; conta passa a vigente; trilha |
 | 4. `BENEF-REJEITA` | Motivo da Central; parcelas voltam a ficar livres |
 | 5. Voltar ao `BENEF-INDISPONIVEL` | PENDENTE, nunca rejeitada; trilha com as 5 falhas; **Tentar de novo** |
-| 6. Criar uma operação de `BENEF-LENTO`, esperar o protocolo e reiniciar o backend (`Ctrl+C` e subir de novo) | Continua pendente, com o mesmo protocolo e a mesma trilha |
+| 6. Criar uma operação de `BENEF-LENTO`, esperar o protocolo e reiniciar só o backend, em outro terminal: `docker compose restart backend` | Continua pendente, com o mesmo protocolo e a mesma trilha |
+
+No passo 6, **não use `Ctrl+C`**: ele para também a Central, que esquece os protocolos. A tela pode mostrar erro por alguns segundos, até o backend voltar.
 
 ## Decisões: defesa e crítica
 
@@ -25,7 +27,7 @@
 | Falha não é rejeição (ADR-06) | O operador sabe se a Central negou ou se não respondeu | Duas situações por operação; exige explicação |
 | Central separada (ADR-01) | Timeout e assinatura são reais | Um processo a mais; memória se perde ao reiniciar |
 | Domínio separado do JPA (ADR-02) | Regras testadas em Java puro | Conversões que um CRUD dispensaria |
-| H2 (ADR-03) | Nada a instalar | Uma queda de energia pode perder as últimas gravações; em produção, PostgreSQL |
+| H2 (ADR-03) | Atende ao uso local; trocá-lo exigiria mexer em migrações e testes aprovados | Uma queda de energia pode perder as últimas gravações; em produção, PostgreSQL |
 
 ## Perguntas prováveis
 
@@ -47,7 +49,7 @@
 
 **Cai no meio, perde algo?** Se o processo morre, nada confirmado se perde. Perdia até a verificação final, que o matou de propósito: o H2 gravava com atraso. A correção foi `WRITE_DELAY=0`, com teste que mata o processo (`QuedaAbruptaTest`). Se a resposta não chegou à tela, **Tentar de novo** usa a mesma chave e não duplica. Falta a queda de energia, pois o H2 não força a escrita física: uma operação já aceita poderia sumir, e um pedido novo, com outra chave, duplicaria o que a Central já tivesse recebido.
 
-**Por que H2 e JPA?** H2 para o avaliador não instalar nada; JPA por ser o mais comum. Trocar de banco afeta só `infra/persistencia` e as migrações.
+**Por que H2 e JPA?** O H2 atende ao uso local, e trocá-lo exigiria mexer em migrações e testes aprovados; JPA por ser o mais comum. Trocar de banco afeta só `infra/persistencia` e as migrações.
 
 **A trilha é mesmo imutável?** Pela aplicação, sim: não há método de alteração nem exclusão. Quem tem acesso direto ao banco ainda pode alterar.
 
