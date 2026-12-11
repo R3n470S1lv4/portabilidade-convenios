@@ -10,7 +10,7 @@ Branch: `feature/docker` (uma branch e uma PR por tarefa, a partir da `main`; va
    - Todas as tarefas têm merge, e também as PRs #17 (`docs/uso-de-ia.md`) e #18 (perfil do revisor)
 4. Testes funcionais (demanda inteira): **executados em 10/12/2026**, **aprovado** após o reteste: os 70 cenários passaram. Relatório em `docs/testes/2026-12-10-demanda-inteira.html`
    - Ciclo QA → dev: 0 rodadas, 0 defeitos `Crítica`. DEF-01 (Baixa) corrigido, revisado e retestado; nenhum defeito aberto
-5. Docker Compose (nova demanda): arquitetura **feita e aprovada** (ADR-13); T-15 **implementada, revisada e com os 3 🔵 corrigidos**; QA via Docker **aprovado com ressalvas**: 89 de 90 cenários (`docs/testes/2026-12-10-docker.html`); 0 rodadas, 0 defeitos `Crítica`; DEF-02 (Baixa) **em correção**, autorizada. T-16 (`docs/arquitetura/tarefas/T-16-so-docker.md`) **aprovada, a seguir** (`docs/arquitetura/tarefas/T-15-docker.md`)
+5. Docker Compose (nova demanda): arquitetura **feita e aprovada** (ADR-13); T-15 **implementada, revisada e com os 3 🔵 corrigidos**; QA via Docker **aprovado** após o reteste: 90 de 90 cenários (`docs/testes/2026-12-10-docker.html`); 0 rodadas, 0 defeitos `Crítica`; DEF-02 (Baixa) corrigido e retestado. T-16 (`docs/arquitetura/tarefas/T-16-so-docker.md`) **em andamento** (`docs/arquitetura/tarefas/T-15-docker.md`)
 
 ## Decisões aprovadas
 - Docker Compose é a única forma de subir os serviços (antes, era opção adicional); o README mantém no fim uma seção curta "Para desenvolver", com Maven e Node; Docker 28 ou mais novo é recomendado, não exigido; o H2 fica, em volume
@@ -49,4 +49,4 @@ Branch: `feature/docker` (uma branch e uma PR por tarefa, a partir da `main`; va
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-O `dev-java` corrige o DEF-02 e o QA retesta só esse caso; depois, T-16 e revisão das duas mudanças. Em seguida, push e PR quando ele pedir. Por fim, tornar o repositório público (com o OK dele) e enviar o link.
+O `dev-java` implementa a T-16; depois, o revisor confere a T-16 e a correção do DEF-02. Em seguida, push e PR quando ele pedir. Por fim, tornar o repositório público (com o OK dele) e enviar o link.
