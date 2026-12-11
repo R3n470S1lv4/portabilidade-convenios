@@ -1,6 +1,6 @@
 # Andamento: portabilidade-convenios
 
-Branch: `feature/docker` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
+Branch: `docs/andamento-docker` (uma branch e uma PR por tarefa, a partir da `main`; vale sobre a branch citada nas tarefas)
 
 ## Etapa atual
 1. Requisitos: **feita e aprovada** (`docs/requisitos/requisitos.md`)
@@ -10,7 +10,8 @@ Branch: `feature/docker` (uma branch e uma PR por tarefa, a partir da `main`; va
    - Todas as tarefas têm merge, e também as PRs #17 (`docs/uso-de-ia.md`) e #18 (perfil do revisor)
 4. Testes funcionais (demanda inteira): **executados em 10/12/2026**, **aprovado** após o reteste: os 70 cenários passaram. Relatório em `docs/testes/2026-12-10-demanda-inteira.html`
    - Ciclo QA → dev: 0 rodadas, 0 defeitos `Crítica`. DEF-01 (Baixa) corrigido, revisado e retestado; nenhum defeito aberto
-5. Docker Compose (nova demanda): arquitetura **feita e aprovada** (ADR-13); T-15 **implementada, revisada e com os 3 🔵 corrigidos**; QA via Docker **aprovado** após o reteste: 90 de 90 cenários (`docs/testes/2026-12-10-docker.html`); 0 rodadas, 0 defeitos `Crítica`; DEF-02 (Baixa) corrigido e retestado. T-16 (`docs/arquitetura/tarefas/T-16-so-docker.md`) **concluída**: revisada, com os três apontamentos corrigidos (`docs/arquitetura/tarefas/T-15-docker.md`)
+5. Docker Compose, agora a única forma de subir os serviços: **concluído**, com merge (PR #21); tarefas T-15 e T-16, ADR-13
+   - QA via Docker: **aprovado** após o reteste, 90 de 90 cenários (`docs/testes/2026-12-10-docker.html`); 0 rodadas, 0 defeitos `Crítica`; DEF-02 (Baixa) corrigido, nenhum defeito aberto
 
 ## Decisões aprovadas
 - Docker Compose é a única forma de subir os serviços (antes, era opção adicional); o README mantém no fim uma seção curta "Para desenvolver", com Maven e Node; Docker 28 ou mais novo é recomendado, não exigido; o H2 fica, em volume
@@ -49,4 +50,4 @@ Branch: `feature/docker` (uma branch e uma PR por tarefa, a partir da `main`; va
 - Extrair `ChaveAssinatura` e `ChaveAssinaturaConfig`, hoje repetidas no `backend` e na `central-simulada`, para uma dependência usada pelos dois. Implica rever a regra de não compartilhar código entre os módulos (pedido do usuário na revisão da PR #1)
 
 ## Próximo passo
-Demanda do Docker pronta: push e PR quando o usuário pedir. Por fim, tornar o repositório público (com o OK dele) e enviar o link.
+Tornar o repositório público, só com o OK do usuário, que pediu para **não publicar ainda**; depois, conferir o link e o `git clone` sem login e enviar o link. A busca por segredos em todo o histórico foi feita em 11/12/2026, até a PR #21, e nada foi encontrado.
