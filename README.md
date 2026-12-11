@@ -4,21 +4,26 @@ Plataforma para uma empresa assumir, como nova credora, parcelas de desconto em 
 
 A Central não existe de verdade: este repositório também traz uma, simulada.
 
-> **Só para uso local, com dados fictícios.** Não há login. As aplicações só aceitam conexões da própria máquina (`127.0.0.1`).
+> **Só para uso local, com dados fictícios.** Não há login. Só a porta 5173 é acessível, e apenas na própria máquina (`127.0.0.1`).
 
 ```mermaid
 flowchart LR
-  N[Navegador] --> F["frontend<br/>React + TypeScript<br/>127.0.0.1:5173"]
-  F -- "/api (proxy do Vite)" --> B["backend<br/>Spring Boot<br/>127.0.0.1:8080"]
-  B -- "HTTP assinado (HMAC)" --> C["central-simulada<br/>Spring Boot<br/>127.0.0.1:8081"]
-  B --> D[("H2 em arquivo")]
+  N[Navegador] -- "127.0.0.1:5173" --> F
+  subgraph Docker["Docker Compose (rede interna)"]
+    F["frontend<br/>React + TS, servido pelo Nginx"]
+    F -- "/api (Nginx)" --> B["backend<br/>Spring Boot, 8080"]
+    B -- "HTTP assinado (HMAC)" --> C["central-simulada<br/>Spring Boot, 8081"]
+    B --> D[("H2 em arquivo<br/>(volume)")]
+  end
 ```
 
 Outros documentos: [uso de IA](docs/uso-de-ia.md) · [roteiro da apresentação](docs/apresentacao.md) · [requisitos](docs/requisitos/requisitos.md) · [arquitetura](docs/arquitetura/arquitetura.md) · [ADRs](docs/arquitetura/adr/ADRs.md)
 
 ## Como executar
 
-**Pré-requisitos**: Java 17, Node 24 (24.15 ou mais novo) e internet na primeira vez. O Maven vem pelo `mvnw`; não é preciso instalar banco. As portas 8080, 8081 e 5173 devem estar livres.
+**Pré-requisitos**: Git, Docker com Compose v2 (no Windows, o Docker Desktop), internet na primeira vez e a porta 5173 livre.
+
+> **Docker 28 ou mais novo é recomendado.** Nos anteriores, outra máquina da rede local poderia alcançar a porta, e não há login.
 
 ### 1. Clonar e criar a chave (uma vez)
 
@@ -28,25 +33,9 @@ cd portabilidade-convenios
 ./scripts/gerar-chave.sh
 ```
 
-O script usa o `openssl` para criar o `.env`, ignorado pelo Git, com a chave que assina as mensagens. Sem ela, o backend e a Central não sobem.
+O script usa o `openssl` para criar o `.env`, ignorado pelo Git, com a chave que assina as mensagens. Todos os comandos do Docker precisam dele, inclusive para parar.
 
-### 2. Subir, cada comando em um terminal, a partir da raiz
-
-```bash
-./mvnw -pl central-simulada spring-boot:run    # Central, 8081
-```
-```bash
-./mvnw -pl backend spring-boot:run             # backend, 8080
-```
-```bash
-cd frontend && npm ci && npm run dev           # frontend, 5173
-```
-
-Abra **http://127.0.0.1:5173**. Para encerrar, use `Ctrl+C` em cada terminal.
-
-### Windows
-
-No PowerShell, crie a chave assim (substitui um `.env` existente):
+**No Windows**, em vez do script, crie a chave no PowerShell, na pasta do projeto (substitui um `.env` existente):
 
 ```powershell
 $bytes = New-Object byte[] 32
@@ -54,20 +43,27 @@ $bytes = New-Object byte[] 32
 "CENTRAL_HMAC_SECRET=" + -join ($bytes | ForEach-Object { $_.ToString('x2') }) | Set-Content -Encoding ascii .env
 ```
 
-Ou copie `.env.example` para `.env` e preencha com um texto aleatório de 32 caracteres ou mais. Depois, use os comandos acima com `.\mvnw.cmd` no lugar de `./mvnw` e, no frontend, um comando por linha (`cd frontend`, `npm ci`, `npm run dev`). O passo a passo foi testado só no Linux.
+Ou copie `.env.example` para `.env` e preencha com um texto aleatório de 32 caracteres ou mais, só com letras e números. Os comandos do Docker são iguais no Windows, mas o passo a passo foi testado só no Linux.
 
-### Testes
+### 2. Subir
 
 ```bash
-./mvnw test                          # backend e Central
-cd frontend && npm ci && npm test    # frontend
+docker compose up --build
 ```
 
-Não exigem chave nem aplicações no ar.
+Abra **http://127.0.0.1:5173**.
 
-### Zerar os dados
+### 3. Parar, reiniciar e zerar
 
-Pare o backend e a Central, apague a pasta `backend/dados/` e suba os dois de novo. Reinicie **também a Central**, que guarda tudo em memória: assim os cenários recomeçam do zero.
+Para parar, use `Ctrl+C` no terminal da aplicação. Os demais comandos rodam em outro terminal, na pasta do projeto:
+
+| Para | Comando | Banco | Memória da Central |
+|---|---|---|---|
+| Parar | `Ctrl+C` ou `docker compose down` | Mantém | **Apaga** |
+| Reiniciar só o backend | `docker compose restart backend` | Mantém | Mantém |
+| Zerar os dados | `docker compose down -v` e subir de novo | **Apaga** | **Apaga** |
+
+Antes de parar, espere as operações pendentes terminarem: sem a memória da Central, elas podem ficar com falha de integração (ver [limitações](#trade-offs-e-limitações)).
 
 ## Roteiro de demonstração
 
@@ -91,7 +87,7 @@ O identificador do beneficiário escolhe o comportamento da Central. Use sempre 
 | `BENEF-AGENDA-FORA` | A agenda sempre falha |
 | `BENEF-001` | Falhas sorteadas: 10% de atraso, 10% de indisponibilidade, 20% de rejeição. Tem parcelas inelegíveis e de `CONV-B` |
 
-Outros testes: consultar um beneficiário sem autorização; registrar o convênio `CONV-FORA` (sempre falha); reiniciar o backend durante uma operação.
+Outros testes: consultar um beneficiário sem autorização; registrar o convênio `CONV-FORA` (sempre falha); reiniciar o backend durante uma operação, com `docker compose restart backend` em outro terminal.
 
 ## Como a Central foi simulada
 
@@ -105,7 +101,7 @@ Outros testes: consultar um beneficiário sem autorização; registrar o convên
 | Decisão | Motivo | Custo aceito |
 |---|---|---|
 | Hexagonal leve, regras em Java puro | Regras críticas testadas sem Spring nem rede | Interfaces e conversões a mais |
-| H2 em arquivo, com JPA e Flyway | Nada a instalar | Não é banco de produção |
+| H2 em arquivo, com JPA e Flyway | Atende ao uso local; trocá-lo exigiria mexer em migrações e testes aprovados | Não é banco de produção |
 | Idempotência garantida pelo banco (`UNIQUE`) | Vale para cliques simultâneos e após reinício | Tratar a colisão em nova transação |
 | A tabela de operações é a fila de trabalho | Retoma após reinício, sem Kafka nem RabbitMQ | Até 500 ms de atraso e consultas periódicas |
 | Status separado do acompanhamento | Falha nossa nunca parece rejeição da Central | Duas informações por operação |
@@ -120,7 +116,7 @@ Alternativas descartadas nos [ADRs](docs/arquitetura/adr/ADRs.md).
 | Spring Boot 4.1 (Web MVC, Validation, RestClient) | Padrão de mercado; linha estável com suporte |
 | Spring Data JPA | Acesso a dados mais comum no mercado Java |
 | Flyway | Esquema do banco versionado |
-| H2 | Banco embutido, sem instalação |
+| H2 | Banco embutido; atende ao uso local, e trocá-lo exigiria mexer em migrações e testes aprovados |
 | Apache Commons Lang | Checagens de texto sem código manual |
 | React 19, TypeScript, Vite | Telas com tipos conferidos e ambiente rápido |
 | React Router | Rotas |
@@ -135,18 +131,29 @@ Alternativas descartadas nos [ADRs](docs/arquitetura/adr/ADRs.md).
 - **Sem login** e sem HTTPS: uso local, com dados fictícios.
 - **Conta bancária sem criptografia** no H2 local, pois é necessária para reenviar o pedido. Nas telas e na API aparece mascarada.
 - **Queda de energia** pode perder as últimas gravações, inclusive uma operação já aceita: o H2 não força a escrita física no disco. Se só o processo do backend morre, nada confirmado se perde.
-- **Central em memória**: se só ela reiniciar, esquece os protocolos, e as operações pendentes que já tinham protocolo ficam com falha de integração, sem recuperação. As sem protocolo são reenviadas.
+- **Central em memória**: ao parar, sozinha ou com o resto (`Ctrl+C` ou `docker compose down`), ela esquece os protocolos. O banco fica, e as operações pendentes que já tinham protocolo ficam com falha de integração, sem recuperação. As sem protocolo são reenviadas.
 - **Sem a Central não se cria operação**: a elegibilidade é sempre conferida nela.
-- **Sem tempo limite nas chamadas da tela**: se o backend aceitar a conexão e não responder, a tela espera até ser recarregada.
+- **Sem tempo limite nas chamadas da tela**: se o backend aceitar a conexão e não responder, a tela só avisa depois de 60 s, quando o Nginx desiste.
 - **Erro inesperado nosso** em uma operação se repete a cada 30 s, sem limite, só com registro no log.
 - **Painel sem paginação** e backend em uma só instância.
 
 ## Com mais tempo
 
 1. **Login e perfis**, com o operador registrado na trilha.
-2. **PostgreSQL**, que também resiste à queda de energia, contêineres e CI.
+2. **PostgreSQL**, que também resiste à queda de energia, e CI.
 3. **Criptografia da conta** no banco.
 4. **Agenda filtrada na própria Central.** O desafio não prevê agenda com convênios não autorizados; tratamos o opt-in como válido só para o convênio informado, e o backend descarta os demais. Melhor seria a Central nem os enviar (ex.: `GET /beneficiarios/{id}/agenda?convenioId=...`), com o nosso filtro como proteção extra.
 5. **Revogação do opt-in**.
 6. **Métricas e alertas**: falhas da Central e operações paradas.
 7. **Tempo limite na tela, paginação** e testes automáticos de ponta a ponta no navegador.
+
+## Para desenvolver
+
+Só para mexer no código; para usar, siga [Como executar](#como-executar). Precisa de Java 17 e Node 24 (24.15 ou mais novo). Os testes não exigem chave nem Docker:
+
+```bash
+./mvnw test                            # backend e Central
+(cd frontend && npm ci && npm test)    # frontend
+```
+
+Para rodar cada aplicação ao programar, com a chave criada e o Compose parado (a porta 5173 é a mesma), use um terminal para cada: `./mvnw -pl central-simulada spring-boot:run`, `./mvnw -pl backend spring-boot:run` e, em `frontend/`, depois do `npm ci`, `npm run dev`. O banco fica em `backend/dados/`, separado do volume do Docker. No Windows, use `.\mvnw.cmd` no lugar de `./mvnw` e um comando por linha no lugar do `&&`.

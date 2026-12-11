@@ -1,0 +1,53 @@
+name: portabilidade-convenios
+
+# Sem "restart": a Central reiniciada sozinha perderia os protocolos sem ninguém notar.
+services:
+  central-simulada:
+    build:
+      context: .
+      dockerfile: docker/java.Dockerfile
+      args:
+        MODULO: central-simulada
+    environment:
+      # Só dentro da rede do Compose: nenhuma porta desta aplicação é publicada.
+      SERVER_ADDRESS: 0.0.0.0
+      TZ: America/Sao_Paulo
+      CENTRAL_HMAC_SECRET: ${CENTRAL_HMAC_SECRET:?crie a chave com ./scripts/gerar-chave.sh e tente de novo}
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/java.Dockerfile
+      args:
+        MODULO: backend
+    environment:
+      # Só dentro da rede do Compose: nenhuma porta desta aplicação é publicada.
+      SERVER_ADDRESS: 0.0.0.0
+      TZ: America/Sao_Paulo
+      CENTRAL_HMAC_SECRET: ${CENTRAL_HMAC_SECRET:?crie a chave com ./scripts/gerar-chave.sh e tente de novo}
+      PORTABILIDADE_CENTRAL_URL: http://central-simulada:8081
+      PORTABILIDADE_DADOS: /dados
+    volumes:
+      - dados:/dados
+    # O processador leva até 10 s para encerrar.
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8080"]
+      interval: 2s
+      timeout: 2s
+      retries: 60
+    depends_on:
+      - central-simulada
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  dados:

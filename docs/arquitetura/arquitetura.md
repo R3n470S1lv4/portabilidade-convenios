@@ -4,21 +4,24 @@ Entrada: `docs/requisitos/requisitos.md`. Decisões e trade-offs: `adr/ADRs.md`.
 
 ## 1. Visão geral
 
-Três aplicações em um repositório, todas acessíveis só na máquina local:
+Três aplicações em um repositório, que sobem com Docker Compose (ADR-13). Só a porta 5173 é acessível, e apenas na máquina local:
 
 ```mermaid
 flowchart LR
-  N[Navegador] --> F["frontend<br/>React + TS, 127.0.0.1:5173"]
-  F -- "/api (proxy do Vite)" --> B["backend<br/>Spring Boot, 127.0.0.1:8080"]
-  B -- "HTTP assinado (HMAC)" --> C["central-simulada<br/>Spring Boot, 127.0.0.1:8081"]
-  B --> D[("H2 em arquivo")]
+  N[Navegador] -- "127.0.0.1:5173" --> F
+  subgraph Docker["Docker Compose (rede interna)"]
+    F["frontend<br/>React + TS, servido pelo Nginx"]
+    F -- "/api (Nginx)" --> B["backend<br/>Spring Boot, 8080"]
+    B -- "HTTP assinado (HMAC)" --> C["central-simulada<br/>Spring Boot, 8081"]
+    B --> D[("H2 em arquivo<br/>(volume)")]
+  end
 ```
 
 | Pasta | O que é | Stack |
 |---|---|---|
 | `backend/` | Plataforma: regras, API, processamento em segundo plano | Java 17, Spring Boot 4.1.x, Spring Data JPA, Flyway, H2 |
 | `central-simulada/` | Central de Convênios fictícia, em memória | Java 17, Spring Boot 4.1.x |
-| `frontend/` | Telas do operador | React 19, TypeScript, Vite, React Router, TanStack Query |
+| `frontend/` | Telas do operador | React 19, TypeScript, Vite, React Router, TanStack Query; Nginx no Docker |
 
 `backend` e `central-simulada` são módulos Maven de um `pom.xml` raiz e **não compartilham código**: representam empresas diferentes e só têm em comum o contrato.
 
@@ -111,7 +114,7 @@ Nenhuma transação de banco fica aberta durante chamada à Central.
 - **Idempotência e concorrência**: chave gerada pela tela, com unicidade garantida pelo banco; a mesma chave segue até a Central (ADR-04).
 - **Falhas da Central**: `INDISPONIBILIDADE`, `TIMEOUT`, `RESPOSTA_INESPERADA`, `RECUSA_TECNICA`. Só uma resposta com assinatura válida pode confirmar ou rejeitar.
 - **Segredo**: `CENTRAL_HMAC_SECRET`, por variável de ambiente ou `.env` (ignorado pelo Git). Sem ela, as aplicações não sobem. Nenhum valor no repositório.
-- **Sem login [DB-04]**: serviços só em `127.0.0.1`, sem CORS, sem Actuator e sem console H2.
+- **Sem login [DB-04]**: só a porta do frontend é publicada, e em `127.0.0.1`; o Nginx recusa outro `Host` (ADR-13). Fora do Docker, ao desenvolver, os serviços também só aceitam a própria máquina. Sem CORS, sem Actuator e sem console H2.
 - **Tempo e sorte**: `Clock` e `RandomGenerator` injetados; agendador desligado nos testes.
 
 ## 6. Rastreabilidade
@@ -125,7 +128,7 @@ Nenhuma transação de banco fica aberta durante chamada à Central.
 | RF-06, RNF-03, RNF-04 | T-04, T-07 a T-09, T-13 |
 | RF-07 | T-02, T-03 |
 | RNF-01, RNF-08 | T-01, T-02, T-04 |
-| Entregáveis | T-14 |
+| Entregáveis | T-14, T-15 (Docker), T-16 (só Docker) |
 
 ## 7. Riscos e dívidas aceitas
 
@@ -135,4 +138,4 @@ Nenhuma transação de banco fica aberta durante chamada à Central.
 | Central simulada em memória | Se só ela reiniciar, operações pendentes viram "com falha de integração". Declarar no README |
 | `POST /api/operacoes` depende da agenda da Central | Sem ela, responde erro e nada é criado; a tela reenvia com a mesma chave |
 | Painel sem paginação; uma instância do backend | Aceitável no volume de demonstração |
-| Node.js ausente na máquina de desenvolvimento | Instalar Node 24 LTS (24.15 ou mais novo) antes da T-10 |
+| Docker anterior ao 28 pode expor a porta à rede local, e não há login | Recomendar 28 ou mais novo, com alerta no README (ADR-13) |

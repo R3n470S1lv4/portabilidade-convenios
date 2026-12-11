@@ -78,8 +78,8 @@ Teste pela interface só o que depende dela; regras e limites, pela API, que é 
 ## Etapa 3: Execução dos Testes e Coleta de Evidências
 **Prepare o ambiente:**
 - O passo a passo e os beneficiários que simulam cada comportamento da Central estão no `README.md`. O Node está fora do PATH: veja `docs/ANDAMENTO.md`.
-- **Não toque nos dados do usuário**: suba o backend com `PORTABILIDADE_DADOS` apontando para uma pasta temporária (caminho absoluto) e nunca apague `backend/dados/`.
-- **Portas ocupadas** (8080, 8081, 5173): não encerre o processo, que pode ser do usuário. Se não puder usar outra porta, marque os cenários como `BLOQUEADO`. Ao final, encerre **só o que você iniciou**.
+- **Suba a aplicação só com Docker e não toque nos dados do usuário**: use um projeto próprio em **todos** os comandos (`docker compose -p qa-<tarefa> ...`), porque o volume padrão é o do usuário. Nunca rode `down -v` sem `-p` nem use `prune`. Trabalhe com uma chave descartável, sem ler, exibir nem alterar o `.env`, e evite comandos que mostrem variáveis (`docker compose config` sem `--quiet`, `docker inspect`). Ao final, remova **só** os contêineres, volumes e imagens que criou.
+- **Porta 5173 ocupada**: não encerre o processo ou contêiner, que pode ser do usuário. Se não puder usar outra porta, marque os cenários como `BLOQUEADO`.
 - Rode as suítes existentes (`./mvnw test` e `npm test`) uma vez, como regressão. Elas **complementam** os cenários na aplicação real, não os substituem.
 - Scripts, dados e saídas ficam em uma pasta temporária, fora do repositório. Não instale ferramentas nem dependências: para a interface, use o Chrome já instalado em modo *headless* (captura de tela ou DevTools Protocol, com perfil temporário). Se não bastar, marque `BLOQUEADO`.
 - Nunca teste contra sistemas fora da própria máquina.
