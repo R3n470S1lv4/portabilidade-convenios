@@ -2,6 +2,21 @@
 
 Ferramenta: Claude Code, com agentes especializados. A IA produziu requisitos, arquitetura, código, testes e documentos; **uma pessoa decidiu cada passo**, revisou as PRs e fez os merges. Os commits feitos com IA trazem `Co-Authored-By`.
 
+## Participação humana
+
+**Os agentes propõem e executam; a pessoa decide.** Nenhuma etapa ou tarefa avança sem o OK dela.
+
+| Momento | O que a pessoa faz |
+|---|---|
+| Requisitos e arquitetura | Responde às dúvidas de negócio, questiona as propostas e aprova |
+| Cada tarefa | Autoriza o início e avalia a entrega |
+| Revisão de código | Decide quais apontamentos serão corrigidos |
+| Testes funcionais | Decide sobre os defeitos não críticos e desempata quando os agentes discordam |
+| PRs | Revisa e faz o merge |
+| Os próprios agentes | Ajusta os perfis e as regras conforme os resultados |
+
+Exemplos estão em [Resultados que orientaram a implementação](#resultados-que-orientaram-a-implementação).
+
 ## Fluxo
 
 ```mermaid
@@ -24,13 +39,20 @@ flowchart LR
 
 O `revisor-codigo` entrou depois da T-03 (PR #5). As primeiras PRs foram revisadas sem ele.
 
-O `qa-funcional` entrou depois da T-14 e **não participou das entregas descritas aqui**. Pela regra nova, um defeito crítico achado por ele vai ao dev sem esperar o OK. O ciclo tem limite de rodadas e volta para a pessoa quando não avança, quando há dúvida ou quando os agentes discordam. Os demais defeitos, a revisão das PRs e os merges seguem com ela. As regras estão no [CLAUDE.md](../CLAUDE.md).
+O `qa-funcional` entrou depois da T-14 (PR #19) e testou as entregas em duas etapas. Nas duas, a aplicação foi aprovada após o reteste:
+
+| O que testou | Resultado | Defeito encontrado, já corrigido |
+|---|---|---|
+| Demanda inteira, T-01 a T-14 (PR #20) | [70 de 70 cenários](testes/2026-12-10-demanda-inteira.html) | [DEF-01](testes/2026-12-10-demanda-inteira-defeitos.md), Baixa: a trilha mostrava o nome de uma classe Java |
+| Execução via Docker, T-15 (PR #21) | [90 de 90 cenários](testes/2026-12-10-docker.html) | [DEF-02](testes/2026-12-10-docker-defeitos.md), Baixa: com o backend parado, a tela podia ficar até 60 s sem avisar |
+
+Um defeito crítico iria ao dev sem esperar o OK, com limite de rodadas ([CLAUDE.md](../CLAUDE.md)). Como nenhum foi encontrado, **esse ciclo automático nunca foi acionado**.
 
 ## Prompts e restrições
 
 Os prompts permanentes estão versionados: [CLAUDE.md](../CLAUDE.md) (fluxo) e [.claude/agents/](../.claude/agents/) (um perfil por agente). O pedido de cada tarefa é o próprio arquivo em [tarefas/](arquitetura/tarefas/). As restrições principais:
 
-- **OK humano** entre etapas e tarefas; dúvida bloqueante volta para a pessoa. Única exceção, criada depois das entregas: o ciclo de correção do QA, com limites.
+- **OK humano** entre etapas e tarefas; dúvida bloqueante volta para a pessoa. Única exceção: o ciclo de correção de defeitos críticos do QA, com limites e até hoje não acionado.
 - **Segredos**: regra acima de todas as outras, reforçada por bloqueios de leitura em [.claude/settings.json](../.claude/settings.json).
 - **Escopo**: só a tarefa recebida; decisão não prevista é escalada, não inventada.
 - **TDD**: o teste falha antes do código.
